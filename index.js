@@ -1063,7 +1063,7 @@ function startAutofind(userId, channel) {
   const user = getUser(userId);
   const now = Date.now();
   const COST = 10000;
-  const DURATION = 60 * 60 * 1000;
+  const DURATION = 10 * 60 * 60 * 1000;
 
   if (user.money < COST) {
     return { error: `❌ Not enough money. Need $${COST}, you have $${user.money}.` };
@@ -1154,7 +1154,7 @@ function startAutocast(userId, channel) {
   const user = getUser(userId);
   const now = Date.now();
   const COST = 30000;
-  const DURATION = 60 * 60 * 1000;
+  const DURATION = 10 * 60 * 60 * 1000;
 
   if (user.money < COST) {
     return { error: `❌ Not enough money. Need $${COST}, you have $${user.money}.` };
@@ -1253,7 +1253,7 @@ function addActiveEffect(user, type, minutes) {
   const now = Date.now();
   const cur = user.activeEffects[type] || 0;
   const base = Math.max(now, cur);
-  const MAX = 24 * 60 * 60 * 1000;
+  const MAX = 24 * 10 * 60 * 60 * 1000;
   const newExp = Math.min(base + minutes * 60 * 1000, now + MAX);
   user.activeEffects[type] = newExp;
   saveData();
@@ -2914,7 +2914,7 @@ client.on('messageCreate', async (message) => {
   // ─── !daily ───────────────────────────────────────────────────────────────
   if (cmd === 'daily') {
     const now = Date.now();
-    const cooldown = 24 * 60 * 60 * 1000;
+    const cooldown = 24 * 10 * 60 * 60 * 1000;
     if (now - user.lastDaily < cooldown) {
       const left = cooldown - (now - user.lastDaily);
       const h = Math.floor(left / 3600000);
