@@ -114,6 +114,7 @@ function getUser(userId) {
       lastAutofindStats: null,
       pendingConfirm: null,
       lastWeatherSeen: null,
+      eventQuests: {}, lastAdvent: 0,
     };
     saveData();
   }
@@ -148,6 +149,8 @@ function getUser(userId) {
   if (typeof u.travelUntil !== 'number') u.travelUntil = 0;
   if (!u.travelTarget) u.travelTarget = null;
   if (u.pendingConfirm === undefined) u.pendingConfirm = null;
+  if (!u.eventQuests) u.eventQuests = {};
+  if (typeof u.lastAdvent !== 'number') u.lastAdvent = 0;
 
   return u;
 }
@@ -194,7 +197,7 @@ const ISLAND_IMAGES = {
 };
 
 const IMG = {
-  Minnow: wiki('https://static.wikitide.net/fischwiki/thumb/8/8e/Minnow.png/250px-Minnow.png'),
+  Minnow: 'https://static.wikitide.net/fischwiki/thumb/8/8e/Minnow.png/200px-Minnow.png',
   Bluegill: 'https://static.wikitide.net/fischwiki/thumb/a/a2/Bluegill.png/250px-Bluegill.png',
   Carp: 'https://static.wikitide.net/fischwiki/thumb/a/a8/Carp.png/250px-Carp.png',
   Sardine: 'https://static.wikitide.net/fischwiki/thumb/0/04/Sardine.png/250px-Sardine.png',
@@ -213,71 +216,71 @@ const IMG = {
   Starfish: 'https://static.wikitide.net/fischwiki/thumb/5/52/Starfish.png/250px-Starfish.png',
   Mackerel: 'https://static.wikitide.net/fischwiki/thumb/7/7e/Mackerel.png/250px-Mackerel.png',
   RedSnapper: 'https://static.wikitide.net/fischwiki/thumb/d/d3/Red_Snapper.png/250px-Red_Snapper.png',
-  SockeyeSalmon: wiki('...'),
-  Barracuda: wiki('...'),
-  Eel: wiki('...'),
-  Flounder: wiki('...'),
-  Snook: wiki('...'),
-  BullShark: wiki('...'),
-  WhiskerBill: wiki('...'),
-  Chub: wiki('...'),
-  Perch: wiki('...'),
-  SeaBass: wiki('...'),
-  BlueTang: wiki('...'),
-  Butterflyfish: wiki('...'),
-  Clownfish: wiki('...'),
+  SockeyeSalmon: 'https://static.wikitide.net/fischwiki/thumb/f/f8/Sockeye_Salmon.png/200px-Sockeye_Salmon.png',
+  Barracuda: 'https://static.wikitide.net/fischwiki/thumb/6/62/Barracuda.png/200px-Barracuda.png',
+  Eel: 'https://static.wikitide.net/fischwiki/thumb/9/91/Eel.png/200px-Eel.png',
+  Flounder: 'https://static.wikitide.net/fischwiki/thumb/8/85/Flounder.png/200px-Flounder.png',
+  Snook: 'https://static.wikitide.net/fischwiki/thumb/5/55/Snook.png/200px-Snook.png',
+  BullShark: 'https://static.wikitide.net/fischwiki/thumb/9/90/Bull_Shark.png/200px-Bull_Shark.png',
+  WhiskerBill: 'https://static.wikitide.net/fischwiki/thumb/d/da/Whisker_Bill.png/200px-Whisker_Bill.png',
+  Chub: 'https://static.wikitide.net/fischwiki/thumb/b/bd/Chub.png/200px-Chub.png',
+  Perch: 'https://static.wikitide.net/fischwiki/thumb/4/43/Perch.png/200px-Perch.png',
+  SeaBass: 'https://static.wikitide.net/fischwiki/thumb/3/35/Sea_Bass.png/200px-Sea_Bass.png',
+  BlueTang: 'https://static.wikitide.net/fischwiki/thumb/5/58/Blue_Tang.png/200px-Blue_Tang.png',
+  Butterflyfish: 'https://static.wikitide.net/fischwiki/thumb/1/16/Butterflyfish.png/200px-Butterflyfish.png',
+  Clownfish: 'https://static.wikitide.net/fischwiki/thumb/c/ca/Clownfish.png/200px-Clownfish.png',
   Pufferfish: 'https://static.wikitide.net/fischwiki/thumb/b/ba/Pufferfish.png/250px-Pufferfish.png',
-  RibbonEel: wiki('...'),
-  DumboOctopus: wiki('...'),
-  MantaRay: wiki('...'),
-  SwampBass: wiki('...'),
-  WhitePerch: wiki('...'),
-  Bowfin: wiki('...'),
-  GreyCarp: wiki('...'),
-  MarshGar: wiki('...'),
-  Alligator: wiki('...'),
-  Handfish: wiki('...'),
-  Herring: wiki('...'),
-  Pollock: wiki('...'),
-  RedDrum: wiki('...'),
-  Burbot: wiki('...'),
-  ArcticChar: wiki('...'),
-  Lingcod: wiki('...'),
-  Sturgeon: wiki('...'),
-  GlacierPike: wiki('...'),
-  PondEmperor: wiki('...'),
-  Glacierfish: wiki('...'),
-  Ringle: wiki('...'),
-  Cladoselache: wiki('...'),
-  Piranha: wiki('...'),
-  Anomalocaris: wiki('...'),
-  Onychodus: wiki('...'),
-  Acanthodii: wiki('...'),
-  Xiphactinus: wiki('...'),
-  Cobia: wiki('...'),
-  Dunkleosteus: wiki('...'),
-  GinsuShark: wiki('...'),
-  Helicoprion: wiki('...'),
-  Mosasaurus: wiki('...'),
-  Megalodon: wiki('...'),
-  AncientMegalodon: wiki('...'),
-  CursedEel: wiki('...'),
-  Ghostfish: wiki('...'),
-  Wraithfin: wiki('...'),
-  Terrapin: wiki('...'),
-  SeaTurtle: wiki('...'),
-  GiantTortoise: wiki('...'),
-  Lanternfish: wiki('...'),
-  GulperEel: wiki('...'),
-  Anglerfish: wiki('...'),
-  AbyssalLeviathan: wiki('...'),
-  ShadowShark: wiki('...'),
-  VoidFish: wiki('...'),
-  ElderKraken: wiki('...'),
-  KeeperFish: wiki('...'),
-  SacredKoi: wiki('...'),
-  SeraphOfTheSea: wiki('...'),
-  AetherFish: wiki('...'),
+  RibbonEel: 'https://static.wikitide.net/fischwiki/thumb/e/ed/Ribbon_Eel.png/200px-Ribbon_Eel.png',
+  DumboOctopus: 'https://static.wikitide.net/fischwiki/thumb/1/1b/Dumbo_Octopus.png/200px-Dumbo_Octopus.png',
+  MantaRay: 'https://static.wikitide.net/fischwiki/thumb/e/e6/Manta_Ray.png/200px-Manta_Ray.png',
+  SwampBass: 'https://static.wikitide.net/fischwiki/thumb/e/ee/Swamp_Bass.png/200px-Swamp_Bass.png',
+  WhitePerch: 'https://static.wikitide.net/fischwiki/thumb/0/0b/White_Perch.png/200px-White_Perch.png',
+  Bowfin: 'https://static.wikitide.net/fischwiki/thumb/3/34/Bowfin.png/200px-Bowfin.png',
+  GreyCarp: 'https://static.wikitide.net/fischwiki/thumb/6/63/Grey_Carp.png/200px-Grey_Carp.png',
+  MarshGar: 'https://static.wikitide.net/fischwiki/thumb/e/e0/Marsh_Gar.png/200px-Marsh_Gar.png',
+  Alligator: 'https://static.wikitide.net/fischwiki/thumb/a/a4/Alligator.png/200px-Alligator.png',
+  Handfish: 'https://static.wikitide.net/fischwiki/thumb/f/fb/Handfish.png/200px-Handfish.png',
+  Herring: 'https://static.wikitide.net/fischwiki/thumb/f/f1/Herring.png/200px-Herring.png',
+  Pollock: 'https://static.wikitide.net/fischwiki/thumb/2/25/Pollock.png/200px-Pollock.png',
+  RedDrum: 'https://static.wikitide.net/fischwiki/thumb/0/05/Red_Drum.png/200px-Red_Drum.png',
+  Burbot: 'https://static.wikitide.net/fischwiki/thumb/6/62/Burbot.png/200px-Burbot.png',
+  ArcticChar: 'https://static.wikitide.net/fischwiki/thumb/e/ed/Arctic_Char.png/200px-Arctic_Char.png',
+  Lingcod: 'https://static.wikitide.net/fischwiki/thumb/8/87/Lingcod.png/200px-Lingcod.png',
+  Sturgeon: 'https://static.wikitide.net/fischwiki/thumb/4/42/Sturgeon.png/200px-Sturgeon.png',
+  GlacierPike: 'https://static.wikitide.net/fischwiki/thumb/b/b7/Glacier_Pike.png/200px-Glacier_Pike.png',
+  PondEmperor: 'https://static.wikitide.net/fischwiki/thumb/1/1b/Pond_Emperor.png/200px-Pond_Emperor.png',
+  Glacierfish: 'https://static.wikitide.net/fischwiki/thumb/f/fd/Glacierfish.png/200px-Glacierfish.png',
+  Ringle: 'https://static.wikitide.net/fischwiki/thumb/8/8c/Ringle.png/200px-Ringle.png',
+  Cladoselache: 'https://static.wikitide.net/fischwiki/thumb/3/38/Cladoselache.png/200px-Cladoselache.png',
+  Piranha: 'https://static.wikitide.net/fischwiki/thumb/4/43/Piranha.png/200px-Piranha.png',
+  Anomalocaris: 'https://static.wikitide.net/fischwiki/thumb/5/54/Anomalocaris.png/200px-Anomalocaris.png',
+  Onychodus: 'https://static.wikitide.net/fischwiki/thumb/f/ff/Onychodus.png/200px-Onychodus.png',
+  Acanthodii: 'https://static.wikitide.net/fischwiki/thumb/2/29/Acanthodii.png/200px-Acanthodii.png',
+  Xiphactinus: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Xiphactinus.png/200px-Xiphactinus.png',
+  Cobia: 'https://static.wikitide.net/fischwiki/thumb/3/37/Cobia.png/200px-Cobia.png',
+  Dunkleosteus: 'https://static.wikitide.net/fischwiki/thumb/e/e5/Dunkleosteus.png/200px-Dunkleosteus.png',
+  GinsuShark: 'https://static.wikitide.net/fischwiki/thumb/1/1b/Ginsu_Shark.png/200px-Ginsu_Shark.png',
+  Helicoprion: 'https://static.wikitide.net/fischwiki/thumb/3/30/Helicoprion.png/200px-Helicoprion.png',
+  Mosasaurus: 'https://static.wikitide.net/fischwiki/thumb/b/b0/Mosasaurus.png/200px-Mosasaurus.png',
+  Megalodon: 'https://static.wikitide.net/fischwiki/thumb/3/36/Megalodon.png/200px-Megalodon.png',
+  AncientMegalodon: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Ancient_Megalodon.png/200px-Ancient_Megalodon.png',
+  CursedEel: 'https://static.wikitide.net/fischwiki/thumb/4/4b/Cursed_Eel.png/200px-Cursed_Eel.png',
+  Ghostfish: 'https://static.wikitide.net/fischwiki/thumb/d/d3/Voidglow_Ghostfish.png/200px-Voidglow_Ghostfish.png',
+  Wraithfin: 'https://static.wikitide.net/fischwiki/thumb/8/86/Wraithfin.png/200px-Wraithfin.png',
+  Terrapin: 'https://static.wikitide.net/fischwiki/thumb/3/39/TerrapinFar.png/200px-TerrapinFar.png',
+  SeaTurtle: 'https://static.wikitide.net/fischwiki/thumb/f/f0/Sea_Turtle.png/200px-Sea_Turtle.png',
+  GiantTortoise: 'https://static.wikitide.net/fischwiki/thumb/b/b5/Basketback_Tortoise.png/200px-Basketback_Tortoise.png',
+  Lanternfish: 'https://static.wikitide.net/fischwiki/thumb/d/d6/Lanternfish.png/200px-Lanternfish.png',
+  GulperEel: 'https://static.wikitide.net/fischwiki/thumb/c/cd/Gulper_Eel.png/200px-Gulper_Eel.png',
+  Anglerfish: 'https://static.wikitide.net/fischwiki/thumb/6/64/Anglerfish.png/200px-Anglerfish.png',
+  AbyssalLeviathan: 'https://static.wikitide.net/fischwiki/thumb/0/0a/Leviathan.png/200px-Leviathan.png',
+  ShadowShark: 'https://static.wikitide.net/fischwiki/thumb/4/46/Great_White_Shark.png/200px-Great_White_Shark.png',
+  VoidFish: 'https://static.wikitide.net/fischwiki/thumb/d/d2/Spiderfish.png/200px-Spiderfish.png',
+  ElderKraken: 'https://static.wikitide.net/fischwiki/thumb/b/b9/Kraken_of_the_Void_Render.png/200px-Kraken_of_the_Void_Render.png',
+  KeeperFish: 'https://static.wikitide.net/fischwiki/thumb/d/d8/Keeper_Warden_NPC.png/200px-Keeper_Warden_NPC.png',
+  SacredKoi: 'https://static.wikitide.net/fischwiki/thumb/4/46/Phantom_Koi.png/200px-Phantom_Koi.png',
+  SeraphOfTheSea: 'https://static.wikitide.net/fischwiki/thumb/e/e1/Seraphfin.png/200px-Seraphfin.png',
+  AetherFish: 'https://static.wikitide.net/fischwiki/thumb/3/35/Aetherfin.png/200px-Aetherfin.png',
 
   // Sunstone Island
   Glassfish: wiki('0/01/Glassfish.png'),
@@ -325,7 +328,7 @@ const IMG = {
   AuroraTrout: wiki('0/09/Aurora_Aurora_Trout.png'),
   IcebeardShark: wiki('9/92/Icebeard_Shark.png'),
 
-  BasicRod: wiki('1/1a/Basic_Rod.png'),
+  BasicRod: 'https://static.wikitide.net/fischwiki/thumb/e/e5/Flimsy_Rod.png/200px-Flimsy_Rod.png',
   FlimsyRod: 'https://static.wikitide.net/fischwiki/thumb/e/e5/Flimsy_Rod.png/200px-Flimsy_Rod.png',
   CarbonRod: 'https://static.wikitide.net/fischwiki/thumb/d/dc/Carbon_Rod.png/200px-Carbon_Rod.png',
   LuckyRod: 'https://static.wikitide.net/fischwiki/thumb/6/65/Lucky_Rod.png/200px-Lucky_Rod.png',
@@ -343,7 +346,7 @@ const IMG = {
   FungalRod: 'https://static.wikitide.net/fischwiki/thumb/1/19/Fungal_Rod.png/200px-Fungal_Rod.png',
   StoneRod: 'https://static.wikitide.net/fischwiki/thumb/1/17/Stone_Rod.png/200px-Stone_Rod.png',
   MagnetRod: 'https://static.wikitide.net/fischwiki/thumb/0/03/Magnet_Rod.png/200px-Magnet_Rod.png',
-  SteadyRod: 'https://static.wikitide.net/fischwiki/thumb/4/4e/Steady_Rod.png/26px-Steady_Rod.png',
+  SteadyRod: 'https://static.wikitide.net/fischwiki/thumb/4/4e/Steady_Rod.png/200px-Steady_Rod.png',
   RapidRod: 'https://static.wikitide.net/fischwiki/thumb/9/98/Rapid_Rod.png/200px-Rapid_Rod.png',
   AuroraRod: 'https://static.wikitide.net/fischwiki/thumb/0/04/Aurora_Rod.png/200px-Aurora_Rod.png',
   ArcticRod: 'https://static.wikitide.net/fischwiki/thumb/6/63/Arctic_Rod.png/200px-Arctic_Rod.png',
@@ -354,12 +357,84 @@ const IMG = {
   TempestRod: wiki('3/3a/TempestRodRender.png'),
   PoseidonRod: wiki('f/fe/PoseidonRodRender.png'),
   ZeusRod: wiki('6/61/ZeusRodRender.png'),
-  RodOfNevermoor: null,
+  RodOfNevermoor: 'https://static.wikitide.net/fischwiki/thumb/c/c9/Nevermoor.png/200px-Nevermoor.png',
+  CorsairGrouper: 'https://static.wikitide.net/fischwiki/thumb/d/d4/Corsair_Grouper.png/200px-Corsair_Grouper.png',
+  ShortfinMakoShark: 'https://static.wikitide.net/fischwiki/thumb/d/da/Shortfin_Mako_Shark.png/200px-Shortfin_Mako_Shark.png',
+  BuccaneerBarracuda: 'https://static.wikitide.net/fischwiki/thumb/5/5e/Buccaneer_Barracuda.png/200px-Buccaneer_Barracuda.png',
+  GalleonGoliath: 'https://static.wikitide.net/fischwiki/thumb/9/96/Galleon_Goliath.png/200px-Galleon_Goliath.png',
+  CutlassFish: 'https://static.wikitide.net/fischwiki/thumb/b/b6/Cutlass_Fish.png/200px-Cutlass_Fish.png',
+  ReefrunnerSnapper: 'https://static.wikitide.net/fischwiki/thumb/7/7a/Reefrunner_Snapper.png/200px-Reefrunner_Snapper.png',
+  Gudgeon: 'https://static.wikitide.net/fischwiki/thumb/5/52/Gudgeon.png/200px-Gudgeon.png',
+  SmallmouthBass: 'https://static.wikitide.net/fischwiki/thumb/a/a5/Smallmouth_Bass.png/200px-Smallmouth_Bass.png',
+  Walleye: 'https://static.wikitide.net/fischwiki/thumb/0/05/Walleye.png/200px-Walleye.png',
+  WhiteBass: 'https://static.wikitide.net/fischwiki/thumb/2/27/White_Bass.png/200px-White_Bass.png',
+  ChinookSalmon: 'https://static.wikitide.net/fischwiki/thumb/6/69/Chinook_Salmon.png/200px-Chinook_Salmon.png',
+  RedeyeBass: 'https://static.wikitide.net/fischwiki/thumb/8/86/Redeye_Bass.png/200px-Redeye_Bass.png',
+  GoldenSmallmouthBass: 'https://static.wikitide.net/fischwiki/thumb/b/b0/Golden_Smallmouth_Bass.png/200px-Golden_Smallmouth_Bass.png',
+  DeepSeaDragonfish: 'https://static.wikitide.net/fischwiki/thumb/6/6c/Deep-sea_Dragonfish.png/200px-Deep-sea_Dragonfish.png',
+  DeepSeaHatchetfish: 'https://static.wikitide.net/fischwiki/thumb/c/c2/Deep-sea_Hatchetfish.png/200px-Deep-sea_Hatchetfish.png',
+  DepthOctopus: 'https://static.wikitide.net/fischwiki/thumb/b/b2/Depth_Octopus.png/200px-Depth_Octopus.png',
+  FrilledShark: 'https://static.wikitide.net/fischwiki/thumb/a/af/Frilled_Shark.png/200px-Frilled_Shark.png',
+  LuminescentMinnow: 'https://static.wikitide.net/fischwiki/thumb/5/51/Luminescent_Minnow.png/200px-Luminescent_Minnow.png',
+  ThreeEyedFish: 'https://static.wikitide.net/fischwiki/thumb/2/2e/Three-eyed_Fish.png/200px-Three-eyed_Fish.png',
+  GoblinShark: 'https://static.wikitide.net/fischwiki/thumb/1/13/Goblin_Shark.png/200px-Goblin_Shark.png',
+  HorseshoeCrab: 'https://static.wikitide.net/fischwiki/thumb/c/c4/Horseshoe_Crab.png/200px-Horseshoe_Crab.png',
+  SlateTuna: 'https://static.wikitide.net/fischwiki/thumb/4/4e/Slate_Tuna.png/200px-Slate_Tuna.png',
+  PhantomRay: 'https://static.wikitide.net/fischwiki/thumb/1/14/Phantom_Ray.png/200px-Phantom_Ray.png',
+  CockatooSquid: 'https://static.wikitide.net/fischwiki/thumb/0/0d/Cockatoo_Squid.png/200px-Cockatoo_Squid.png',
+  Banditfish: 'https://static.wikitide.net/fischwiki/thumb/3/34/Banditfish.png/200px-Banditfish.png',
+  MidnightAxolotl: 'https://static.wikitide.net/fischwiki/thumb/0/02/Midnight_Axolotl.png/200px-Midnight_Axolotl.png',
+  BarbedShark: 'https://static.wikitide.net/fischwiki/thumb/5/56/Barbed_Shark.png/200px-Barbed_Shark.png',
+  PaleTang: 'https://static.wikitide.net/fischwiki/thumb/0/0c/Pale_Tang.png/200px-Pale_Tang.png',
+  Bluefish: 'https://static.wikitide.net/fischwiki/thumb/8/88/Bluefish.png/200px-Bluefish.png',
+  KeepersGuardian: 'https://static.wikitide.net/fischwiki/thumb/f/fe/Keepers_Guardian.png/200px-Keepers_Guardian.png',
+  Lapisjack: 'https://static.wikitide.net/fischwiki/thumb/3/34/Lapisjack.png/200px-Lapisjack.png',
+  UmbralShark: 'https://static.wikitide.net/fischwiki/thumb/8/82/Umbral_Shark.png/200px-Umbral_Shark.png',
+  PoseidonsPerch: 'https://static.wikitide.net/fischwiki/thumb/9/98/Poseidon%27s_Perch.png/200px-Poseidon%27s_Perch.png',
+  NeptunesNibbler: 'https://static.wikitide.net/fischwiki/thumb/8/81/Neptune%27s_Nibbler.png/200px-Neptune%27s_Nibbler.png',
+  DeepOne: 'https://static.wikitide.net/fischwiki/thumb/1/16/Deep_One.png/200px-Deep_One.png',
+  BrownTrout: 'https://static.wikitide.net/fischwiki/thumb/4/40/Brown_Trout.png/200px-Brown_Trout.png',
+  BrookTrout: 'https://static.wikitide.net/fischwiki/thumb/b/b6/Brook_Trout.png/200px-Brook_Trout.png',
+  Crappie: 'https://static.wikitide.net/fischwiki/thumb/5/55/Crappie.png/200px-Crappie.png',
+  ChannelCatfish: 'https://static.wikitide.net/fischwiki/thumb/7/73/Channel_Catfish.png/200px-Channel_Catfish.png',
+  FurredSalmon: 'https://static.wikitide.net/fischwiki/thumb/2/27/Furred_Salmon.png/200px-Furred_Salmon.png',
+  NevermoorChunk: 'https://static.wikitide.net/fischwiki/thumb/4/47/Nevermoor_Chunk.png/200px-Nevermoor_Chunk.png',
+  PermafrostHydra: 'https://static.wikitide.net/fischwiki/thumb/5/56/Permafrost_Hydra.png/200px-Permafrost_Hydra.png',
+  MistletoeMinnow: 'https://static.wikitide.net/fischwiki/thumb/9/9b/Mistletoe_Minnow.png/200px-Mistletoe_Minnow.png',
+  FrozenPike: 'https://static.wikitide.net/fischwiki/thumb/7/77/Frozen_Pike.png/200px-Frozen_Pike.png',
+  CandyCaneCarp: 'https://static.wikitide.net/fischwiki/thumb/d/d2/Candy_Cane_Carp.png/200px-Candy_Cane_Carp.png',
+  Snowfish: 'https://static.wikitide.net/fischwiki/thumb/9/93/Snowfish.png/200px-Snowfish.png',
+  OrnamentFish: 'https://static.wikitide.net/fischwiki/thumb/a/a5/Ornament_Fish.png/200px-Ornament_Fish.png',
+  MistletoeMullet: 'https://static.wikitide.net/fischwiki/thumb/7/79/Mistletoe_Mullet.png/200px-Mistletoe_Mullet.png',
+  SantaSalmon: 'https://static.wikitide.net/fischwiki/thumb/6/68/Santa_Salmon.png/200px-Santa_Salmon.png',
+  Olmdeer: 'https://static.wikitide.net/fischwiki/thumb/0/01/Olmdeer.png/200px-Olmdeer.png',
+  SantaPufferfish: 'https://static.wikitide.net/fischwiki/thumb/0/0a/Santa_Pufferfish.png/200px-Santa_Pufferfish.png',
+  CandyCaneRod: 'https://static.wikitide.net/fischwiki/e/e8/Candy_Cane_Rod.png',
+  AntlerRod: 'https://static.wikitide.net/fischwiki/thumb/5/57/Antler_Rod.png/200px-Antler_Rod.png',
+  GingerbreadRod: 'https://static.wikitide.net/fischwiki/thumb/3/3a/Gingerbread_Rod.png/200px-Gingerbread_Rod.png',
+  PeppermintRod: 'https://static.wikitide.net/fischwiki/thumb/3/32/Peppermint_Rod.png/200px-Peppermint_Rod.png',
+  ChristmasTreeRod: 'https://static.wikitide.net/fischwiki/thumb/4/4e/Christmas_Tree_Rod.png/200px-Christmas_Tree_Rod.png',
+  TomElf: 'https://static.wikitide.net/fischwiki/thumb/c/ca/Fischmas_3_Tom_Elf_NPC.png/200px-Fischmas_3_Tom_Elf_NPC.png',
+  BenElf: 'https://static.wikitide.net/fischwiki/thumb/f/fa/Fischmas_2_Ben_Elf_NPC.png/200px-Fischmas_2_Ben_Elf_NPC.png',
+  StationElf: 'https://static.wikitide.net/fischwiki/thumb/d/dc/Station_Elf_NPC.png/200px-Station_Elf_NPC.png',
+  CargoElf: 'https://static.wikitide.net/fischwiki/thumb/c/c1/Cargo_Elf_NPC.png/200px-Cargo_Elf_NPC.png',
+  CrumbsMcGee: 'https://static.wikitide.net/fischwiki/thumb/1/1a/Crumbs_McGee_NPC.png/200px-Crumbs_McGee_NPC.png',
+  CinnamonCindy: 'https://static.wikitide.net/fischwiki/thumb/1/1d/Cinnamon_Cindy_NPC.png/200px-Cinnamon_Cindy_NPC.png',
+  MolassesMolly: 'https://static.wikitide.net/fischwiki/thumb/e/ef/Molasses_Molly_NPC.png/200px-Molasses_Molly_NPC.png',
+  GingerbreadMan: 'https://static.wikitide.net/fischwiki/thumb/d/dc/Gingerbread_Man_NPC.png/200px-Gingerbread_Man_NPC.png',
+  MayorMolasses: 'https://static.wikitide.net/fischwiki/thumb/2/2a/Mayor_Molasses_NPC.png/200px-Mayor_Molasses_NPC.png',
+  MistletoeMax: 'https://static.wikitide.net/fischwiki/thumb/3/3a/Mistletoe_Max_NPC.png/200px-Mistletoe_Max_NPC.png',
+  MrsMittens: 'https://static.wikitide.net/fischwiki/thumb/d/d9/Mrs._Mittens_NPC.png/200px-Mrs._Mittens_NPC.png',
+  SantaNpc: 'https://static.wikitide.net/fischwiki/thumb/4/4e/Fischmas_3_Santa_NPC.png/200px-Fischmas_3_Santa_NPC.png',
+  Fischmas: 'https://static.wikitide.net/fischwiki/thumb/6/66/Fischmas_3.png/200px-Fischmas_3.png',
+  NorthPole: 'https://static.wikitide.net/fischwiki/thumb/d/d4/North_Pole.png/200px-North_Pole.png',
+  PeppermintPatty: 'https://static.wikitide.net/fischwiki/thumb/9/96/Peppermint_Patty_NPC.png/200px-Peppermint_Patty_NPC.png',
 };
 
 const QUEST_RODS = [
   'Magma Rod', 'Fungal Rod', 'Stone Rod', 'Rod Of The Depths',
   'Castbound Rod', 'Nates Blade', 'Tempest Rod', 'Poseidon Rod', 'Zeus Rod', 'Rod of Nevermoor',
+  'Candy Cane Rod', 'Antler Rod', 'Gingerbread Rod', 'Peppermint Rod', 'Christmas Tree Rod',
 ];
 
 const EXCLAMATION_BY_RARITY = {
@@ -935,8 +1010,8 @@ const FISH = [
   // Atlantis
   { name: 'Aqua Scribe', rarity: 'Common', weight: [2, 5], price: 45, xp: 5, island: 'Atlantis', image: IMG.AquaScribe },
   { name: 'Atlantean Anchovy', rarity: 'Common', weight: [0.2, 0.6], price: 38, xp: 5, island: 'Atlantis', image: IMG.AtlanteanAnchovy },
-  { name: "Poseidon's Perch", rarity: 'Common', weight: [1, 3], price: 42, xp: 5, island: 'Atlantis', image: null },
-  { name: "Neptune's Nibbler", rarity: 'Common', weight: [0.5, 1.5], price: 40, xp: 5, island: 'Atlantis', image: null },
+  { name: "Poseidon's Perch", rarity: 'Common', weight: [1, 3], price: 42, xp: 5, island: 'Atlantis', image: IMG.PoseidonsPerch },
+  { name: "Neptune's Nibbler", rarity: 'Common', weight: [0.5, 1.5], price: 40, xp: 5, island: 'Atlantis', image: IMG.NeptunesNibbler },
   { name: 'Static Ray', rarity: 'Uncommon', weight: [3, 8], price: 90, xp: 12, island: 'Atlantis', image: IMG.StaticRay },
   { name: 'Temple Drifter', rarity: 'Uncommon', weight: [2, 6], price: 95, xp: 12, island: 'Atlantis', image: IMG.TempleDrifter },
   { name: 'Titan Tuna', rarity: 'Uncommon', weight: [50, 150], price: 160, xp: 15, island: 'Atlantis', image: IMG.TitanTuna },
@@ -946,7 +1021,7 @@ const FISH = [
   { name: 'Storm Eel', rarity: 'Rare', weight: [5, 15], price: 320, xp: 32, island: 'Atlantis', image: IMG.StormEel },
   { name: 'Thunder Bass', rarity: 'Rare', weight: [4, 12], price: 300, xp: 32, island: 'Atlantis', image: IMG.ThunderBass },
   { name: 'Lightning Pike', rarity: 'Rare', weight: [6, 18], price: 280, xp: 30, island: 'Atlantis', image: IMG.LightningPike },
-  { name: 'Deep One', rarity: 'Rare', weight: [10, 30], price: 660, xp: 35, island: 'Atlantis', image: null },
+  { name: 'Deep One', rarity: 'Rare', weight: [10, 30], price: 660, xp: 35, island: 'Atlantis', image: IMG.DeepOne },
   { name: 'Eldritch Horror', rarity: 'Rare', weight: [8, 25], price: 885, xp: 38, island: 'Atlantis', image: IMG.EldritchHorror },
   { name: "Triton's Herald", rarity: 'Rare', weight: [10, 25], price: 350, xp: 32, island: 'Atlantis', image: IMG.TritonsHerald },
   { name: 'Stormcloud Angelfish', rarity: 'Rare', weight: [1.5, 4], price: 420, xp: 34, island: 'Atlantis', image: IMG.StormcloudAngelfish },
@@ -964,10 +1039,10 @@ const FISH = [
   { name: 'The Kraken', rarity: 'Secret', weight: [1500, 5000], price: 37500, xp: 3000, island: 'Atlantis', image: IMG.Kraken },
 
   // Nevermoor (Northern Expedition / Frozen Furnace)
-  { name: 'Brown Trout', rarity: 'Common', weight: [1, 4], price: 49, xp: 5, island: 'Nevermoor', image: null },
-  { name: 'Brook Trout', rarity: 'Common', weight: [0.7, 2.5], price: 70, xp: 5, island: 'Nevermoor', image: null },
-  { name: 'Crappie', rarity: 'Common', weight: [0.5, 2.0], price: 15, xp: 5, island: 'Nevermoor', image: null },
-  { name: 'Channel Catfish', rarity: 'Uncommon', weight: [2, 6], price: 36, xp: 12, island: 'Nevermoor', image: null },
+  { name: 'Brown Trout', rarity: 'Common', weight: [1, 4], price: 49, xp: 5, island: 'Nevermoor', image: IMG.BrownTrout },
+  { name: 'Brook Trout', rarity: 'Common', weight: [0.7, 2.5], price: 70, xp: 5, island: 'Nevermoor', image: IMG.BrookTrout },
+  { name: 'Crappie', rarity: 'Common', weight: [0.5, 2.0], price: 15, xp: 5, island: 'Nevermoor', image: IMG.Crappie },
+  { name: 'Channel Catfish', rarity: 'Uncommon', weight: [2, 6], price: 36, xp: 12, island: 'Nevermoor', image: IMG.ChannelCatfish },
   { name: 'Icebreaker Haddock', rarity: 'Uncommon', weight: [3, 8], price: 261, xp: 14, island: 'Nevermoor', image: IMG.IcebreakerHaddock },
   { name: 'Aurora Trout', rarity: 'Rare', weight: [2, 6], price: 240, xp: 30, island: 'Nevermoor', image: IMG.AuroraTrout },
   { name: 'Frostjaw Cod', rarity: 'Rare', weight: [5, 15], price: 1395, xp: 40, island: 'Nevermoor', image: IMG.FrostjawCod },
@@ -975,9 +1050,20 @@ const FISH = [
   { name: 'Frozen Walnut', rarity: 'Epic', weight: [1, 3], price: 600, xp: 80, island: 'Nevermoor', image: IMG.FrozenWalnut },
   { name: 'Glass Diamond', rarity: 'Epic', weight: [1, 3], price: 1125, xp: 90, island: 'Nevermoor', image: IMG.GlassDiamond },
   { name: 'Icebeard Shark', rarity: 'Mythic', weight: [300, 700], price: 2543, xp: 400, island: 'Nevermoor', image: IMG.IcebeardShark },
-  { name: 'Furred Salmon', rarity: 'Divine', weight: [2, 6], price: 10000, xp: 1500, island: 'Nevermoor', image: null },
-  { name: 'Nevermoor Chunk', rarity: 'Divine', weight: [0.1, 1.0], price: 32000, xp: 3200, island: 'Nevermoor', image: null },
-  { name: 'Permafrost Hydra', rarity: 'Secret', weight: [100000, 300000], price: 51064, xp: 5000, island: 'Nevermoor', image: null },
+  { name: 'Furred Salmon', rarity: 'Divine', weight: [2, 6], price: 10000, xp: 1500, island: 'Nevermoor', image: IMG.FurredSalmon },
+  { name: 'Nevermoor Chunk', rarity: 'Divine', weight: [0.1, 1.0], price: 32000, xp: 3200, island: 'Nevermoor', image: IMG.NevermoorChunk },
+  { name: 'Permafrost Hydra', rarity: 'Secret', weight: [100000, 300000], price: 51064, xp: 5000, island: 'Nevermoor', image: IMG.PermafrostHydra },
+
+  // ── Fischmas Winter Event (event-only fish, catchable anywhere while the event is active)
+  { name: 'Mistletoe Minnow', rarity: 'Common', weight: [0.2, 0.8], price: 120, xp: 15, island: 'Fischmas Village', event: true, image: IMG.MistletoeMinnow },
+  { name: 'Frozen Pike', rarity: 'Uncommon', weight: [1.5, 4.0], price: 260, xp: 25, island: 'Fischmas Village', event: true, image: IMG.FrozenPike },
+  { name: 'Candy Cane Carp', rarity: 'Uncommon', weight: [2.0, 6.0], price: 300, xp: 25, island: 'Fischmas Village', event: true, image: IMG.CandyCaneCarp },
+  { name: 'Snowfish', rarity: 'Rare', weight: [3.0, 8.0], price: 520, xp: 45, island: 'Fischmas Village', event: true, image: IMG.Snowfish },
+  { name: 'Ornament Fish', rarity: 'Rare', weight: [1.0, 3.0], price: 650, xp: 50, island: 'Fischmas Village', event: true, image: IMG.OrnamentFish },
+  { name: 'Mistletoe Mullet', rarity: 'Rare', weight: [4.0, 10.0], price: 700, xp: 55, island: 'Fischmas Village', event: true, image: IMG.MistletoeMullet },
+  { name: 'Santa Pufferfish', rarity: 'Epic', weight: [2.0, 5.0], price: 1200, xp: 110, island: 'Fischmas Village', event: true, image: IMG.SantaPufferfish },
+  { name: 'Santa Salmon', rarity: 'Legendary', weight: [15, 40], price: 1800, xp: 160, island: 'Fischmas Village', event: true, image: IMG.SantaSalmon },
+  { name: 'Olmdeer', rarity: 'Legendary', weight: [30, 80], price: 2400, xp: 200, island: 'Fischmas Village', event: true, image: IMG.Olmdeer },
 ];
 
 // ─── Удочки ─────────────────────────────────────────────────────────────────
@@ -1012,6 +1098,13 @@ const RODS = {
   'Poseidon Rod':    { name: 'Poseidon Rod', price: 450000, lure: 75, luck: 165, progress: 1.7, weight: 999999999, xpMult: 2.0, image: IMG.PoseidonRod, desc: 'Quest reward (Atlantis — Poseidon\'s Trial). Blessed by the God of the Sea.' },
   'Zeus Rod':        { name: 'Zeus Rod', price: 850000, lure: 70, luck: 90, progress: 1.6, weight: 65000, xpMult: 1.8, image: IMG.ZeusRod, desc: 'Quest reward (Atlantis — Zeus Trial). Summons thunderstorms that boost lure and rare catches.' },
   'Rod of Nevermoor': { name: 'Rod of Nevermoor', price: 3000000, lure: 120, luck: 280, progress: 1.9, weight: 12232008, xpMult: 2.5, image: IMG.RodOfNevermoor, desc: 'Quest reward (Nevermoor — Yorick\'s trials). Crafted for $3,000,000 in Fisch.' },
+
+  // ── Fischmas Winter Event rods (obtained from event NPC quests, never sold in the shop)
+  'Candy Cane Rod':    { name: 'Candy Cane Rod', price: 0, lure: 15, luck: 35, progress: 1.15, weight: 250, xpMult: 1.1, image: IMG.CandyCaneRod, desc: 'Fischmas reward (Tom Elf — Fischmas Countdown). 10% chance for the Festive mutation (2.4×).', eventMutation: 'Festive', eventMutationChance: 0.10 },
+  'Antler Rod':        { name: 'Antler Rod', price: 0, lure: 30, luck: 55, progress: 1.25, weight: 400, xpMult: 1.2, image: IMG.AntlerRod, desc: 'Fischmas reward (Station Elf — Some Assembly Required). 25% chance for the Jolly mutation (2.2×).', eventMutation: 'Jolly', eventMutationChance: 0.25 },
+  'Gingerbread Rod':   { name: 'Gingerbread Rod', price: 0, lure: 55, luck: 75, progress: 1.35, weight: 2000, xpMult: 1.35, image: IMG.GingerbreadRod, desc: 'Fischmas reward (Crumbs McGee — A Small Problem). 25% chance for the Gingerbread mutation (5×).', eventMutation: 'Gingerbread', eventMutationChance: 0.25 },
+  'Peppermint Rod':    { name: 'Peppermint Rod', price: 0, lure: 90, luck: 100, progress: 1.5, weight: 10000, xpMult: 1.5, image: IMG.PeppermintRod, desc: 'Fischmas reward (Cinnamon Cindy — Spice Rush). 25% chance for the Peppermint mutation (5×).', eventMutation: 'Peppermint', eventMutationChance: 0.25 },
+  'Christmas Tree Rod': { name: 'Christmas Tree Rod', price: 0, lure: 60, luck: 140, progress: 1.6, weight: 999999, xpMult: 1.8, image: IMG.ChristmasTreeRod, desc: 'Fischmas reward (Santa — Trouble at the North Pole). 25% chance for the Merry mutation (5×).', eventMutation: 'Merry', eventMutationChance: 0.25 },
 };
 
 // ─── Хелперы Shake / Reel ───────────────────────────────────────────────────
@@ -1127,7 +1220,36 @@ const MUTATIONS = [
   { name: 'Electric',    mult: 1.45, chance: 0 },
   { name: 'Abyssal',     mult: 3.5, chance: 0 },
   { name: 'Empyrean',    mult: 2.0, chance: 0 },
+  // ── Fischmas winter event mutations (never rolled by the base roll; applied by event rolls / rods / enchants)
+  { name: 'Frozen',      mult: 1.5,  chance: 0, event: true },
+  { name: 'Festive',     mult: 2.4,  chance: 0, event: true },
+  { name: 'Jolly',       mult: 2.2,  chance: 0, event: true },
+  { name: 'Gingerbread', mult: 5,    chance: 0, event: true },
+  { name: 'Peppermint',  mult: 5,    chance: 0, event: true },
+  { name: 'Merry',       mult: 5,    chance: 0, event: true },
+  { name: 'Baubled',     mult: 5,    chance: 0, event: true },
+  { name: 'Ribboned',    mult: 5.5,  chance: 0, event: true },
+  { name: 'Holly',       mult: 6,    chance: 0, event: true },
+  { name: 'Holiday',     mult: 7,    chance: 0, event: true },
+  { name: 'Jingle Bell', mult: 8,    chance: 0, event: true },
+  { name: 'Northstar',   mult: 10,   chance: 0, event: true },
 ];
+
+const MUTATION_BY_NAME = Object.fromEntries(MUTATIONS.map(m => [m.name, m]));
+const EVENT_MUTATION_POOL = MUTATIONS.filter(m => m.event);
+const EVENT_MUTATION_NAMES = EVENT_MUTATION_POOL.map(m => m.name);
+
+function getMutation(name) {
+  return MUTATION_BY_NAME[name] || null;
+}
+
+function rollEventMutation(poolNames) {
+  const pool = Array.isArray(poolNames) && poolNames.length
+    ? poolNames.map(getMutation).filter(Boolean)
+    : EVENT_MUTATION_POOL;
+  if (pool.length === 0) return null;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
 
 function rollMutation(midasBonus = 0) {
   const result = [];
@@ -1163,7 +1285,7 @@ const ROD_ENCHANTS = {
   Empyrean: {
     name: 'Empyrean', emoji: '☀️',
     desc: '25% chance to duplicate caught fish with Empyrean, +1.3 progress speed, + 5% Shiny/Sparkling chance',
-    buff: { progress: 1.3, duplicateChance: 0.25, shinychance: 0.05, duplicateMutation: 'Empyrean' },
+    buff: { progress: 1.3, duplicateChance: 0.25, shinyChance: 0.05, duplicateMutation: 'Empyrean' },
   },
   Clever: {
     name: 'Clever', emoji: '🧠',
@@ -1205,6 +1327,38 @@ const ROD_ENCHANTS = {
     desc: '+30% Fish Weight',
     buff: { weight: 1.3 },
   },
+
+  // ── Unique Fischmas / winter-themed enchantments (inspired by Fisch's Holiday, Northstar & Ribboned)
+  'Sub-Zero': {
+    name: 'Sub-Zero', emoji: '🧊',
+    desc: '+20% Luck, +15% Lure Speed, 20% chance to freeze catches with the Frozen mutation (1.5×)',
+    buff: { luck: 1.2, lure: 1.15, freezeChance: 0.2 },
+  },
+  Holiday: {
+    name: 'Holiday', emoji: '🎄',
+    desc: '+40% Progress Speed, +40% Fish Weight, 20% chance to add Holiday (7×) or Holly (6×) mutation',
+    buff: { progress: 1.4, weight: 1.4, eventMutationChance: 0.2, eventMutations: ['Holiday', 'Holly'] },
+  },
+  Northstar: {
+    name: 'Northstar', emoji: '🌟',
+    desc: '+9% Shiny/Sparkling chance, 10% chance to duplicate caught fish with the Northstar mutation (10×)',
+    buff: { shinyChance: 0.09, duplicateChance: 0.10, duplicateMutation: 'Northstar', duplicateMutationMult: 10 },
+  },
+  Ribboned: {
+    name: 'Ribboned', emoji: '🎀',
+    desc: '+10% Progress Speed, 10% chance to add the Ribboned mutation (5.5×)',
+    buff: { progress: 1.1, eventMutationChance: 0.10, eventMutations: ['Ribboned'] },
+  },
+  Santa: {
+    name: 'Santa', emoji: '🎅',
+    desc: '+30% Luck, +30% sell price, 6% chance to add the Jingle Bell mutation (8×)',
+    buff: { luck: 1.3, money: 1.3, eventMutationChance: 0.06, eventMutations: ['Jingle Bell'] },
+  },
+  'Frostbite': {
+    name: 'Frostbite', emoji: '❄️',
+    desc: '+35% Luck, +20% Lure Speed, +15% Progress Speed, 12% chance to add a random Fischmas mutation',
+    buff: { luck: 1.35, lure: 1.2, progress: 1.15, eventMutationChance: 0.12 },
+  },
 };
 const ROD_ENCHANT_LIST = Object.values(ROD_ENCHANTS);
 
@@ -1218,6 +1372,7 @@ const WEATHERS = [
   { name: 'Eclipse',         emoji: '🌑', rarityBoost: 25,  weightBoost: 0.25, desc: 'Rare fish appear more.' },
   { name: 'Aurora Borealis', emoji: '🌌', rarityBoost: 50,  weightBoost: 0.3,  desc: 'Legendary / Mythic boosted.' },
   { name: 'Rainbow',         emoji: '🌈', rarityBoost: 67, weightBoost: 0.5,  desc: 'Best luck weather.' },
+  { name: 'Northstar Borealis', emoji: '🌟', rarityBoost: 80, weightBoost: 0.45, desc: 'Fischmas weather — event fish and festive mutations appear far more often.' },
 ];
 
 let currentWeather = WEATHERS[0];
@@ -1230,11 +1385,12 @@ function rollWeather() {
   if (r < 0.25) return WEATHERS[0];
   if (r < 0.45) return WEATHERS[1];
   if (r < 0.62) return WEATHERS[2];
-  if (r < 0.80) return WEATHERS[3];
-  if (r < 0.92) return WEATHERS[4];
-  if (r < 0.97) return WEATHERS[5];
-  if (r < 0.99) return WEATHERS[6];
-  return WEATHERS[7];
+  if (r < 0.79) return WEATHERS[3];
+  if (r < 0.90) return WEATHERS[4];
+  if (r < 0.95) return WEATHERS[5];
+  if (r < 0.97) return WEATHERS[6];
+  if (r < 0.985) return WEATHERS[8]; // Northstar Borealis
+  return WEATHERS[7];                // Rainbow
 }
 
 function broadcastWeather(prev, next) {
@@ -1280,6 +1436,401 @@ function startWeatherLoop() {
   setInterval(() => {
     getWeather();
   }, 60 * 1000);
+}
+
+// ─── Зимний ивент «Fischmas» ─────────────────────────────────────────────────
+// Эльфы, пряничные человечки и Санта со своими квестами; ивентовая рыба ловится
+// на любой локации с шансом, а новогодние мутации добавляются ивентовыми роллами,
+// пассивками ивентовых удочек и зачарованиями (Holiday, Northstar, Ribboned, Santa...).
+const WINTER_EVENT = {
+  name: 'Fischmas',
+  hub: 'Fischmas Village',
+  island: 'Fischmas Village',
+  fishChance: 0.15,            // шанс поймать ивентовую рыбу вместо обычной
+  stormFishChanceMult: 2.0,    // во время Northstar Borealis
+  naturalMutationChance: 0.08, // шанс естественной новогодней мутации на улов
+  stormMutationChanceMult: 2.5,
+  fishNames: FISH.filter(f => f.event).map(f => f.name),
+  groups: {
+    elves: { name: 'Elf NPCs', emoji: '🧝', desc: 'Elves of the North Pole and the Northstar Express.' },
+    gingerbread: { name: 'Gingerbread Folk', emoji: '🍪', desc: 'Citizens of Gingerbread Town.' },
+    others: { name: 'Fischmas Regulars', emoji: '🎁', desc: 'Other festive faces around Fischmas Village.' },
+    santa: { name: 'Santa', emoji: '🎅', desc: 'Santa Claus himself — the final Fischmas questline.' },
+  },
+  quests: [
+    // ── Эльфы ──
+    {
+      id: 'tom_elf', npc: 'Tom Elf', group: 'elves', npcImage: IMG.TomElf,
+      name: 'Fischmas Countdown',
+      dialogue: 'Oh! A fischer! Perfect timing — the countdown to Fischmas has officially begun. Help me get the Northstar Express ready!',
+      stages: [
+        { name: 'Advent Preparations', requirements: [
+          { fish: 'Mistletoe Minnow', count: 3 },
+          { fish: 'Frozen Pike', count: 2 },
+        ] },
+        { name: 'Northstar Express', requirements: [
+          { fish: 'Candy Cane Carp', count: 2 },
+          { fish: 'Snowfish', count: 1 },
+        ] },
+      ],
+      rewardMoney: 5000, rewardXP: 3000, rewardRod: 'Candy Cane Rod', rewardItems: [],
+    },
+    {
+      id: 'ben_elf', npc: 'Ben Elf', group: 'elves', npcImage: IMG.BenElf,
+      name: 'Deck the Docks',
+      dialogue: 'Fischmas is here! I stayed up all night decorating the docks. Bring me something shiny for the tree!',
+      stages: [
+        { name: 'Shiny for the Tree', requirements: [
+          { fish: 'Ornament Fish', count: 1 },
+          { fish: 'Mistletoe Minnow', count: 2 },
+        ] },
+      ],
+      rewardMoney: 3000, rewardXP: 2500, rewardRod: null, rewardItems: [{ name: 'Enchant Relic', count: 1 }],
+    },
+    {
+      id: 'station_elf', npc: 'Station Elf', group: 'elves', npcImage: IMG.StationElf,
+      name: 'Some Assembly Required',
+      dialogue: 'Gingerbread Town Station — elves only, I\'m afraid. It\'s a height thing. Bring the supplies and I\'ll stamp your ticket!',
+      stages: [
+        { name: 'Ticket to Gingerbread Town', requirements: [
+          { fish: 'Mistletoe Minnow', count: 2 },
+          { fish: 'Ornament Fish', count: 2 },
+        ] },
+        { name: 'Hot Cocoa Run', requirements: [
+          { fish: 'Candy Cane Carp', count: 3 },
+          { fish: 'Santa Salmon', count: 1 },
+        ] },
+      ],
+      rewardMoney: 8000, rewardXP: 4000, rewardRod: 'Antler Rod', rewardItems: [],
+    },
+    {
+      id: 'cargo_elf', npc: 'Cargo Elf', group: 'elves', npcImage: IMG.CargoElf,
+      name: 'Special Delivery',
+      dialogue: 'Cargo only past this point! Unless you\'re cargo. Are you cargo? Then help me load this present — it\'s heavier than it looks.',
+      stages: [
+        { name: 'Heavy Cargo', requirements: [
+          { fish: 'Santa Pufferfish', count: 1 },
+          { fish: 'Frozen Pike', count: 3 },
+        ] },
+      ],
+      rewardMoney: 5000, rewardXP: 3000, rewardRod: null, rewardItems: [{ name: 'Enchant Relic', count: 2 }],
+    },
+
+    // ── Пряничные человечки (Gingerbread Town) ──
+    {
+      id: 'crumbs_mcgee', npc: 'Crumbs McGee', group: 'gingerbread', npcImage: IMG.CrumbsMcGee,
+      name: 'A Small Problem',
+      dialogue: 'Welcome to Gingerbread Town! Please don\'t lean on the walls. We have a crumbly little problem — and only fresh Fischmas fish can fix it.',
+      stages: [
+        { name: 'Cookie Foundations', requirements: [
+          { fish: 'Mistletoe Mullet', count: 2 },
+          { fish: 'Mistletoe Minnow', count: 3 },
+        ] },
+        { name: 'Sweet Repairs', requirements: [
+          { fish: 'Ornament Fish', count: 2 },
+          { fish: 'Candy Cane Carp', count: 2 },
+        ] },
+      ],
+      rewardMoney: 10000, rewardXP: 5000, rewardRod: 'Gingerbread Rod', rewardItems: [],
+    },
+    {
+      id: 'cinnamon_cindy', npc: 'Cinnamon Cindy', group: 'gingerbread', npcImage: IMG.CinnamonCindy,
+      name: 'Spice Rush',
+      dialogue: 'I run the spice stall and I\'m out of the only spice anyone here buys. Fish, quickly — before the lunch rush!',
+      stages: [
+        { name: 'Lunch Rush', requirements: [
+          { fish: 'Candy Cane Carp', count: 3 },
+        ] },
+        { name: 'Five-Star Spice', requirements: [
+          { fish: 'Mistletoe Mullet', count: 2 },
+          { fish: 'Santa Salmon', count: 1 },
+        ] },
+      ],
+      rewardMoney: 6000, rewardXP: 3000, rewardRod: 'Peppermint Rod', rewardItems: [],
+    },
+    {
+      id: 'molasses_molly', npc: 'Molasses Molly', group: 'gingerbread', npcImage: IMG.MolassesMolly,
+      name: 'Slow and Sweet',
+      dialogue: 'Welcome to Gingerbread Town! I move slowly, but I get there. Could you fetch something warm from the freezing waters?',
+      stages: [
+        { name: 'Something Warm', requirements: [
+          { fish: 'Snowfish', count: 2 },
+          { fish: 'Frozen Pike', count: 1 },
+        ] },
+      ],
+      rewardMoney: 2500, rewardXP: 1500, rewardRod: null, rewardItems: [{ name: 'XP Potion', count: 1 }],
+    },
+    {
+      id: 'gingerbread_man', npc: 'Gingerbread Man', group: 'gingerbread', npcImage: IMG.GingerbreadMan,
+      name: 'A Present for My Boy',
+      dialogue: 'The large red present on my porch? My son wished for it all year. If you want it opened, you make it right — bring what the town needs.',
+      stages: [
+        { name: 'The Red Present', requirements: [
+          { fish: 'Santa Pufferfish', count: 1 },
+          { fish: 'Olmdeer', count: 1 },
+        ] },
+      ],
+      rewardMoney: 12000, rewardXP: 6000, rewardRod: null, rewardItems: [{ name: 'Enchant Relic', count: 2 }],
+    },
+    {
+      id: 'mayor_molasses', npc: 'Mayor Molasses', group: 'gingerbread', npcImage: IMG.MayorMolasses,
+      name: 'Town Feast',
+      dialogue: 'Welcome to Gingerbread Town. As mayor, I move slowly, but I get there. Our town feast needs stocking — bring 15 Fischmas fish, any kind!',
+      stages: [
+        { name: 'Stock the Feast', requirements: [
+          { eventAny: true, count: 15 },
+        ] },
+      ],
+      rewardMoney: 20000, rewardXP: 10000, rewardRod: null, rewardItems: [{ name: 'Enchant Relic', count: 3 }],
+    },
+
+    // ── Другие жители ──
+    {
+      id: 'mistletoe_max', npc: 'Mistletoe Max', group: 'others', npcImage: IMG.MistletoeMax,
+      name: 'Mistletoe Romance',
+      dialogue: 'I\'m Mistletoe Max, and I have a bit of a... romantic situation that needs resolving. A Mistletoe Minnow would add that special touch!',
+      stages: [
+        { name: 'Romantic Catch', requirements: [
+          { fish: 'Mistletoe Minnow', count: 1 },
+        ] },
+      ],
+      rewardMoney: 1500, rewardXP: 1000, rewardRod: null, rewardItems: [],
+    },
+    {
+      id: 'mrs_mittens', npc: 'Mrs. Mittens', group: 'others', npcImage: IMG.MrsMittens,
+      name: 'Cocoa Run',
+      dialogue: 'The night shift elves are freezing out there, poor dears. Bring three Candy Cane Carp for them and one Santa Salmon for me — I\'ve earned it.',
+      stages: [
+        { name: 'Night Shift Cocoa', requirements: [
+          { fish: 'Candy Cane Carp', count: 3 },
+          { fish: 'Santa Salmon', count: 1 },
+        ] },
+      ],
+      rewardMoney: 4000, rewardXP: 2500, rewardRod: null, rewardItems: [{ name: 'Enchant Relic', count: 1 }],
+    },
+
+    // ── Санта ──
+    {
+      id: 'santa', npc: 'Santa', group: 'santa', npcImage: IMG.SantaNpc,
+      name: 'Trouble at the North Pole',
+      dialogue: 'Ho ho ho... or rather, oh no no no. Everyone at the North Pole is worried, and my elves are too small to fix it. Will you help me save Fischmas?',
+      stages: [
+        { name: 'Trouble at the North Pole', requirements: [
+          { fish: 'Snowfish', count: 3 },
+          { fish: 'Frozen Pike', count: 2 },
+        ] },
+        { name: 'Minor Issues', requirements: [
+          { fish: 'Ornament Fish', count: 2 },
+          { fish: 'Mistletoe Mullet', count: 2 },
+        ] },
+        { name: 'Fischmas Spirit', requirements: [
+          { fish: 'Santa Salmon', count: 2 },
+          { fish: 'Santa Pufferfish', count: 1 },
+          { fish: 'Olmdeer', count: 1 },
+        ] },
+      ],
+      rewardMoney: 25000, rewardXP: 12000, rewardRod: 'Christmas Tree Rod', rewardItems: [{ name: 'Enchant Relic', count: 1 }],
+    },
+  ],
+};
+
+function isWinterEventActive() {
+  return true; // Fischmas Village is always open in the bot
+}
+
+function getEventQuestState(user, questId) {
+  if (!user.eventQuests) user.eventQuests = {};
+  const q = WINTER_EVENT.quests.find(x => x.id === questId);
+  const total = q ? q.stages.length : 0;
+  const cur = user.eventQuests[questId];
+  const state = {
+    stage: Number.isInteger(cur && cur.stage) ? Math.max(0, cur.stage) : 0,
+    completed: !!(cur && cur.completed),
+    claimed: !!(cur && cur.claimed),
+  };
+  if (total > 0 && state.stage >= total) state.completed = true;
+  if (state.claimed) state.completed = true;
+  user.eventQuests[questId] = state;
+  return state;
+}
+
+function countEventRequirement(user, req) {
+  if (!req) return 0;
+  if (req.eventAny) {
+    return (user.inventory || []).filter(f => f && WINTER_EVENT.fishNames.includes(f.name)).length;
+  }
+  return countFishInInventory(user, req.fish, req.mutation);
+}
+
+function consumeEventRequirement(user, req) {
+  if (!req || !Array.isArray(user.inventory)) return 0;
+  if (req.eventAny) {
+    let left = req.count || 0;
+    for (let i = user.inventory.length - 1; i >= 0 && left > 0; i--) {
+      const f = user.inventory[i];
+      if (f && WINTER_EVENT.fishNames.includes(f.name) && !f.mutation) {
+        user.inventory.splice(i, 1);
+        left--;
+      }
+    }
+    for (let i = user.inventory.length - 1; i >= 0 && left > 0; i--) {
+      const f = user.inventory[i];
+      if (f && WINTER_EVENT.fishNames.includes(f.name)) {
+        user.inventory.splice(i, 1);
+        left--;
+      }
+    }
+    return (req.count || 0) - left;
+  }
+  return consumeFishFromInventory(user, req.fish, req.mutation, req.count || 0);
+}
+
+function createEventRewardItem(name) {
+  const presets = {
+    'Enchant Relic': { type: 'relic', emoji: '🔮', desc: 'Used to enchant or re-enchant a rod', uses: 1, value: 0, rarity: 'Rare' },
+    'Luck Potion': { type: 'luck', emoji: '🍀', desc: '+50% luck for 3 min per potion', uses: 3, value: 150, rarity: 'Uncommon' },
+    'XP Potion': { type: 'xp', emoji: '✨', desc: '2x XP for 3 min per potion', uses: 3, value: 200, rarity: 'Rare' },
+  };
+  const p = presets[name] || presets['Enchant Relic'];
+  return { id: ++itemCounter, name, type: p.type, emoji: p.emoji, desc: p.desc, uses: p.uses, value: p.value, rarity: p.rarity };
+}
+
+// Выбор ивентовой рыбы (используется в pickFish)
+function pickEventFish(luckMult) {
+  const pool = FISH.filter(f => f.event);
+  if (pool.length === 0) return null;
+  const luckBonus = Math.min(Math.floor(((luckMult || 1) - 1) * 100), 200);
+  const weighted = [];
+  for (const f of pool) {
+    let w = RARITY_WEIGHT[f.rarity] || 1;
+    if (f.rarity === 'Uncommon') w *= (1 + luckBonus / 300);
+    if (f.rarity === 'Rare') w *= (1 + luckBonus / 200);
+    if (f.rarity === 'Epic') w *= (1 + luckBonus / 150);
+    if (f.rarity === 'Legendary') w *= (1 + luckBonus / 100);
+    const count = Math.max(1, Math.round(w));
+    for (let i = 0; i < count; i++) weighted.push(f);
+  }
+  return weighted[Math.floor(Math.random() * weighted.length)];
+}
+
+function eventQuestStatus(user, q) {
+  const st = getEventQuestState(user, q.id);
+  if (st.claimed) return '✅ Claimed';
+  if (st.completed) return '🎁 Ready to claim';
+  const total = q.stages.length;
+  if (!st.stage) return `📜 Available (${total} stage${total > 1 ? 's' : ''})`;
+  return `🎣 In progress — Stage ${Math.min(st.stage + 1, total)}/${total}`;
+}
+
+function eventRequirementLabel(r) {
+  return r.eventAny ? 'Any Fischmas fish' : `${r.mutation ? `${r.mutation} ` : ''}${r.fish}`;
+}
+
+function eventRewardText(q) {
+  let txt = `$${q.rewardMoney || 0}, ${q.rewardXP || 0} XP`;
+  if (q.rewardRod) txt += `, **${q.rewardRod}**`;
+  if (q.rewardItems && q.rewardItems.length) txt += ', ' + q.rewardItems.map(i => `${i.name} ×${i.count}`).join(', ');
+  return txt;
+}
+
+function runEventQuest(user, q, label) {
+  const st = getEventQuestState(user, q.id);
+  const total = q.stages.length;
+  const npcThumb = q.npcImage || null;
+
+  if (st.claimed) {
+    return {
+      embeds: [new EmbedBuilder()
+        .setTitle(`✅ ${q.npc}'s Fischmas quest is complete`)
+        .setColor(0x00FF00)
+        .setDescription(`You already finished **${q.name}** and claimed your reward.`)
+        .setThumbnail(npcThumb)]
+    };
+  }
+
+  // Сдаём текущий этап, если всё есть
+  if (!st.completed && st.stage < total) {
+    const stage = q.stages[st.stage];
+    const reqs = stage.requirements || [];
+    const allMet = reqs.length > 0 && reqs.every(r => countEventRequirement(user, r) >= (r.count || 1));
+
+    if (allMet) {
+      for (const r of reqs) consumeEventRequirement(user, r);
+      st.stage += 1;
+      if (st.stage >= total) st.completed = true;
+      user.eventQuests[q.id] = st;
+
+      if (!st.completed) {
+        saveData();
+        const next = q.stages[st.stage];
+        const nextReqs = (next.requirements || []).map(r => `• ${eventRequirementLabel(r)} ×${r.count || 1}`).join('\n');
+        return {
+          embeds: [new EmbedBuilder()
+            .setTitle(`✅ Stage ${st.stage}/${total} Complete — ${q.name}`)
+            .setColor(0x00FF00)
+            .setDescription(
+              `You handed over the offerings to **${q.npc}**.\n\n` +
+              `**Next — Stage ${st.stage + 1}/${total}: ${next.name || ''}**\n${nextReqs}\n\n` +
+              `Use \`${label}\` again when you have everything.`
+            )
+            .setThumbnail(npcThumb)]
+        };
+      }
+    } else {
+      user.eventQuests[q.id] = st;
+      saveData();
+      const reqLines = reqs.map(r => {
+        const have = countEventRequirement(user, r);
+        const need = r.count || 1;
+        const done = have >= need ? '✅' : '▫️';
+        return `${done} ${eventRequirementLabel(r)} — **${have}/${need}**`;
+      }).join('\n');
+
+      const intro = st.stage === 0
+        ? `**${q.npc}:** *${q.dialogue}*`
+        : `**${q.npc}** is still waiting for the goods.`;
+      const title = st.stage === 0
+        ? `🎄 Fischmas Quest: ${q.npc} — ${q.name}`
+        : `🎄 ${q.name} — Stage ${st.stage + 1}/${total}`;
+      return {
+        embeds: [new EmbedBuilder()
+          .setTitle(title)
+          .setColor(0x00AAFF)
+          .setDescription(
+            `${intro}\n\n` +
+            `**${stage.name || `Stage ${st.stage + 1}`}** (${st.stage + 1}/${total})\n${reqLines}\n\n` +
+            `Reward: ${eventRewardText(q)}\n\n` +
+            `Catch the fish and use \`${label}\` again to hand them in.`
+          )
+          .setThumbnail(npcThumb)]
+      };
+    }
+  }
+
+  // Все этапы сданы — выдаём награду
+  user.money += q.rewardMoney || 0;
+  if (q.rewardRod && !user.rods.includes(q.rewardRod)) user.rods.push(q.rewardRod);
+  for (const it of (q.rewardItems || [])) {
+    for (let i = 0; i < (it.count || 1); i++) user.items.push(createEventRewardItem(it.name));
+  }
+  if (q.rewardXP) addXP(user, q.rewardXP);
+  st.completed = true;
+  st.claimed = true;
+  user.eventQuests[q.id] = st;
+  user.stats.questsDone = (user.stats.questsDone || 0) + 1;
+  saveData();
+
+  return {
+    embeds: [new EmbedBuilder()
+      .setTitle(`🎁 Fischmas Quest Complete — ${q.name}`)
+      .setColor(0x00FF00)
+      .setDescription(
+        `You completed **${q.npc}**'s quest!\n\n` +
+        `Reward: ${eventRewardText(q)}` +
+        (q.rewardRod ? `\n\n🎣 **${q.rewardRod}** has been added to your rods — equip it with \`!equip ${q.rewardRod}\`.` : '')
+      )
+      .setThumbnail(npcThumb)]
+  };
 }
 
 // ─── Квесты ─────────────────────────────────────────────────────────────────
@@ -1777,13 +2328,14 @@ function getRodBuff(user) {
   const enchant = enchantId ? ROD_ENCHANTS[enchantId] : null;
   if (!enchant) {
     return {
-      luck: 1, lure: 1, xp: 1, weight: 1, money: 1,
+      luck: 1, lure: 1, xp: 1, weight: 1, money: 1, progress: 1,
       forceMutation: null, mutationMult: 1,
-      duplicateChance: 0, duplicateMutation: null,
+      duplicateChance: 0, duplicateMutation: null, duplicateMutationMult: 2.0,
       weatherBoost: null, electricChance: 0,
       abyssalChance: 0, relicChance: 1,
       shinyChance: 0,
       midasChance: 0,
+      freezeChance: 0, eventMutationChance: 0, eventMutations: null,
     };
   }
   return {
@@ -1792,16 +2344,21 @@ function getRodBuff(user) {
     xp: enchant.buff.xp || 1,
     weight: enchant.buff.weight || 1,
     money: enchant.buff.money || 1,
+    progress: enchant.buff.progress || 1,
     forceMutation: enchant.buff.forceMutation || null,
     mutationMult: enchant.buff.mutationMult || 1,
     duplicateChance: enchant.buff.duplicateChance || 0,
     duplicateMutation: enchant.buff.duplicateMutation || null,
+    duplicateMutationMult: enchant.buff.duplicateMutationMult || 2.0,
     weatherBoost: enchant.buff.weatherBoost || null,
     electricChance: enchant.buff.electricChance || 0,
     abyssalChance: enchant.buff.abyssalChance || 0,
     relicChance: enchant.buff.relicChance || 1,
     shinyChance: enchant.buff.shinyChance || 0,
     midasChance: enchant.buff.midasChance || 0,
+    freezeChance: enchant.buff.freezeChance || 0,
+    eventMutationChance: enchant.buff.eventMutationChance || 0,
+    eventMutations: enchant.buff.eventMutations || null,
   };
 }
 
@@ -1850,6 +2407,16 @@ function pickFish(rodName, luckMult, island) {
   const rod = RODS[rodName] || RODS['Basic Rod'];
   const weather = getWeather();
 
+  // Зимний ивент: шанс поймать ивентовую рыбу на любой локации (выше в Northstar Borealis)
+  if (isWinterEventActive()) {
+    let evChance = WINTER_EVENT.fishChance;
+    if (weather.name === 'Northstar Borealis') evChance *= WINTER_EVENT.stormFishChanceMult;
+    if (Math.random() < evChance) {
+      const evFish = pickEventFish(luckMult);
+      if (evFish) return evFish;
+    }
+  }
+
   const rawLuck = rod.luck + weather.rarityBoost + Math.floor((luckMult - 1) * 100);
   const luckBonus = Math.min(rawLuck, 200);
 
@@ -1892,9 +2459,15 @@ function makeFish(rodName, effect, island, user) {
   const weather = getWeather();
   const w = rollWeight(base, (effect.weightMult || 1) + weather.weightBoost);
 
+  const rod = RODS[rodName] || RODS['Basic Rod'];
   const rodBuff = getRodBuff(user || { equippedRod: rodName, rodEnchants: {} });
 
   let mutations = rollMutation(rodBuff.midasChance || 0);
+  const addMutation = (name, multFallback) => {
+    if (!name || mutations.some(m => m.name === name)) return;
+    const def = getMutation(name);
+    mutations.push(def ? { name: def.name, mult: def.mult } : { name, mult: multFallback || 1 });
+  };
 
   if (rodBuff.forceMutation) {
     mutations.push({ name: rodBuff.forceMutation, mult: rodBuff.mutationMult || 1.3 });
@@ -1913,10 +2486,41 @@ function makeFish(rodName, effect, island, user) {
     }
   }
 
+  // Бонус к Shiny / Sparkling от зачарований (Empyrean, Blessed, Northstar, Frostbite...)
+  if (rodBuff.shinyChance > 0) {
+    if (Math.random() < rodBuff.shinyChance) addMutation('Shiny');
+    if (Math.random() < rodBuff.shinyChance) addMutation('Sparkling');
+  }
+
+  // Зачарование Sub-Zero: шанс заморозить улов (мутация Frozen)
+  if (rodBuff.freezeChance > 0 && Math.random() < rodBuff.freezeChance) {
+    addMutation('Frozen');
+  }
+
+  // Праздничные мутации от зачарований (Holiday, Ribboned, Santa, Frostbite...)
+  if (rodBuff.eventMutationChance > 0 && Math.random() < rodBuff.eventMutationChance) {
+    const em = rollEventMutation(rodBuff.eventMutations);
+    if (em) addMutation(em.name);
+  }
+
+  // Зимний ивент: естественный ролл новогодней мутации (усиливается в Northstar Borealis)
+  if (isWinterEventActive()) {
+    let evChance = WINTER_EVENT.naturalMutationChance;
+    if (weather.name === 'Northstar Borealis') evChance *= WINTER_EVENT.stormMutationChanceMult;
+    if (Math.random() < evChance) {
+      const em = rollEventMutation();
+      if (em) addMutation(em.name);
+    }
+  }
+
+  // Родная пассивка ивентовой удочки (Candy Cane / Antler / Gingerbread / Peppermint / Christmas Tree)
+  if (rod.eventMutation && Math.random() < (rod.eventMutationChance || 0)) {
+    addMutation(rod.eventMutation);
+  }
+
   const mult = mutations.reduce((acc, m) => acc * (m.mult || 1), 1);
 
   const price = Math.round(base.price * (w / ((base.weight[0] + base.weight[1]) / 2)) * 10 * mult) / 10;
-  const rod = RODS[rodName] || RODS['Basic Rod'];
 
   const mutationNames = mutations.length > 0 ? mutations.map(m => m.name).join(' ') : null;
 
@@ -1938,9 +2542,11 @@ function makeFish(rodName, effect, island, user) {
   if (dupChance > 0 && Math.random() < dupChance) {
     const dup = { ...fish, id: ++fishCounter };
     if (rodBuff.duplicateMutation) {
+      const dupDef = getMutation(rodBuff.duplicateMutation);
+      const dupMult = dupDef ? dupDef.mult : (rodBuff.duplicateMutationMult || 2.0);
       dup.mutation = rodBuff.duplicateMutation;
-      dup.mutationMult = 2.0;
-      dup.price = Math.round(dup.price * 2.0);
+      dup.mutationMult = dupMult;
+      dup.price = Math.round(dup.price * dupMult);
     }
     fish._duplicate = dup;
   }
@@ -2182,13 +2788,16 @@ const RODBOOK_ALL_PER_PAGE = 5;
 
 function getRodbookGroups() {
   const all = Object.values(RODS);
-  const starter = all.filter(r => r.price < 5000);
-  const mid = all.filter(r => r.price >= 5000 && r.price <= 100000);
-  const endgame = all.filter(r => r.price > 100000);
+  const eventRods = all.filter(r => r.eventMutation);
+  const regular = all.filter(r => !r.eventMutation);
+  const starter = regular.filter(r => r.price < 5000);
+  const mid = regular.filter(r => r.price >= 5000 && r.price <= 100000);
+  const endgame = regular.filter(r => r.price > 100000);
   return [
     { name: 'Starter', rods: starter },
     { name: 'Mid', rods: mid },
     { name: 'Endgame', rods: endgame },
+    { name: 'Fischmas Event', rods: eventRods },
   ].filter(g => g.rods.length > 0);
 }
 
@@ -2334,6 +2943,13 @@ function infoEmbed() {
       '`!unlock <island>` — unlock island for money\n' +
       '`!travel <island>` — travel to island\n' +
       '`!boats` — buy/equip boats\n\n' +
+      '**Fischmas Winter Event**\n' +
+      '`!event` — event hub, weather & quest list\n' +
+      '`!event <number|npc>` — accept / hand in an event quest\n' +
+      '`!elf [number]` — elf NPC quests (Tom, Ben, Station, Cargo)\n' +
+      '`!gingerbread [number]` — Gingerbread Town quests\n' +
+      '`!advent` — daily Advent Calendar gift\n' +
+      '`!event fish|mutations|rods|weather` — event info\n\n' +
       '**Extras**\n' +
       '`!daily` — daily reward\n' +
       '`!fishbook` — collection (paginated)\n' +
@@ -2391,6 +3007,8 @@ function getFishbookGroups() {
     const list = FISH.filter(f => f.island === island);
     if (list.length > 0) groups.push({ name: island, fish: list });
   }
+  const eventFish = FISH.filter(f => f.event);
+  if (eventFish.length > 0) groups.push({ name: WINTER_EVENT.hub, fish: eventFish });
   return groups;
 }
 
@@ -3371,6 +3989,7 @@ if (cmd === 'rodbook') {
       { label: 'Islands', value: 'islands', description: 'List islands' },
       { label: 'Boats', value: 'boats', description: 'Buy/equip boats' },
       { label: 'Weather', value: 'weather', description: 'Current weather' },
+      { label: 'Fischmas Event', value: 'event', description: 'Winter event hub & quests' },
       { label: 'Daily', value: 'daily', description: 'Daily reward' },
       { label: 'Fishbook', value: 'fishbook', description: 'Collection' },
       { label: 'Top', value: 'top', description: 'Leaderboard' },
@@ -4059,6 +4678,251 @@ if (cmd === 'rodbook') {
           )
           .setThumbnail(q.npcImage || null)
       ]
+    });
+  }
+
+  // ─── Зимний ивент «Fischmas» ────────────────────────────────────────────────
+  if (cmd === 'event' || cmd === 'fischmas' || cmd === 'xmas') {
+    const subRaw = (args[0] || '').toLowerCase();
+    const sub = subRaw.replace(/\s+/g, '_');
+
+    if (sub === 'fish') {
+      const list = FISH.filter(f => f.event);
+      const lines = list.map(f =>
+        `**${f.name}** — ${f.rarity} • ${f.weight[0]}–${f.weight[1]} kg • $${f.price} • ${f.xp} XP`
+      ).join('\n');
+      return message.reply({
+        embeds: [new EmbedBuilder()
+          .setTitle('🐟 Fischmas Event Fish')
+          .setColor(0xE63946)
+          .setDescription(
+            `Event fish can be caught on **any island** with a **${Math.round(WINTER_EVENT.fishChance * 100)}%** chance per cast ` +
+            `(×${WINTER_EVENT.stormFishChanceMult} during 🌟 **Northstar Borealis**).\n\n${lines}`
+          )
+          .setThumbnail(IMG.Fischmas)]
+      });
+    }
+
+    if (sub === 'mutations' || sub === 'muts') {
+      const sources = {
+        Frozen: 'Sub-Zero enchant (20%) • event rolls',
+        Festive: 'Candy Cane Rod passive (10%) • event rolls',
+        Jolly: 'Antler Rod passive (25%) • event rolls',
+        Gingerbread: 'Gingerbread Rod passive (25%) • event rolls',
+        Peppermint: 'Peppermint Rod passive (25%) • event rolls',
+        Merry: 'Christmas Tree Rod passive (25%) • event rolls',
+        Baubled: 'event rolls',
+        Ribboned: 'Ribboned enchant (10%) • event rolls',
+        Holly: 'Holiday enchant (20% Holiday/Holly) • event rolls',
+        Holiday: 'Holiday enchant (20% Holiday/Holly) • event rolls',
+        'Jingle Bell': 'Santa enchant (6%) • event rolls',
+        Northstar: 'Northstar enchant duplicate (10%) • event rolls',
+      };
+      const lines = EVENT_MUTATION_POOL.map(m =>
+        `**${m.name}** — ×${m.mult}${sources[m.name] ? ` — *${sources[m.name]}*` : ''}`
+      ).join('\n');
+      return message.reply({
+        embeds: [new EmbedBuilder()
+          .setTitle('✨ Fischmas Mutations')
+          .setColor(0xE63946)
+          .setDescription(
+            `Every catch has a **${Math.round(WINTER_EVENT.naturalMutationChance * 100)}%** chance to roll a festive Fischmas mutation ` +
+            `(×${WINTER_EVENT.stormMutationChanceMult} during 🌟 **Northstar Borealis**).\n\n${lines}\n\n` +
+            `Festive-mutation enchants: 🎄 Holiday, 🌟 Northstar, 🎀 Ribboned, 🎅 Santa, ❄️ Frostbite — enchant rods with \`!enchant <rod>\`.`
+          )
+          .setThumbnail(IMG.Fischmas)]
+      });
+    }
+
+    if (sub === 'rods') {
+      const list = Object.values(RODS).filter(r => r.eventMutation);
+      const lines = list.map(r =>
+        `**${r.name}** — Lure ${r.lure}% • Luck ${r.luck}% • Progress ×${r.progress} • Max ${r.weight} kg • XP ×${r.xpMult}\n` +
+        `*${r.desc}*`
+      ).join('\n\n');
+      return message.reply({
+        embeds: [new EmbedBuilder()
+          .setTitle('🎣 Fischmas Event Rods')
+          .setColor(0xE63946)
+          .setDescription(lines + '\n\nThese rods are only obtained from Fischmas NPC quests — use `!event` to see them.')
+          .setThumbnail(IMG.ChristmasTreeRod)]
+      });
+    }
+
+    if (sub === 'weather') {
+      const weather = getWeather();
+      const nsb = WEATHERS.find(w => w.name === 'Northstar Borealis');
+      return message.reply({
+        embeds: [new EmbedBuilder()
+          .setTitle('🌟 Fischmas Weather')
+          .setColor(0xE63946)
+          .setDescription(
+            `Current weather: ${weather.emoji} **${weather.name}**\n` +
+            `Rarity boost: **+${weather.rarityBoost}** • Weight boost: **+${Math.round(weather.weightBoost * 100)}%**\n\n` +
+            `**${nsb.emoji} ${nsb.name}**\nRarity boost: **+${nsb.rarityBoost}** • Weight boost: **+${Math.round(nsb.weightBoost * 100)}%**\n` +
+            `While it is active: event fish chance ×${WINTER_EVENT.stormFishChanceMult} and festive mutation chance ×${WINTER_EVENT.stormMutationChanceMult}.\n\n` +
+            `*${nsb.desc}*`
+          )]
+      });
+    }
+
+    // Конкретный квест: !event <number> или !event <npc>
+    let picked = null;
+    if (/^\d+$/.test(subRaw)) {
+      const idx = parseInt(subRaw, 10) - 1;
+      picked = WINTER_EVENT.quests[idx] || null;
+      if (!picked) {
+        return message.reply(`❌ Event quest number must be 1..${WINTER_EVENT.quests.length}.`);
+      }
+    } else if (subRaw) {
+      picked = WINTER_EVENT.quests.find(q => q.id === sub || q.npc.toLowerCase() === subRaw || q.npc.toLowerCase().replace(/\s+/g, '') === subRaw.replace(/\s+/g, ''))
+        || WINTER_EVENT.quests.find(q => q.npc.toLowerCase().includes(subRaw) || q.id.includes(sub));
+      if (!picked) {
+        return message.reply('❌ Unknown Fischmas quest. Use `!event` to see all event quests.');
+      }
+    }
+
+    if (picked) {
+      const num = WINTER_EVENT.quests.indexOf(picked) + 1;
+      return message.reply(runEventQuest(user, picked, `!event ${num}`));
+    }
+
+    // Обзор ивента + список квестов
+    const weather = getWeather();
+    const lines = WINTER_EVENT.quests.map((q, i) => {
+      const g = WINTER_EVENT.groups[q.group];
+      return `**${i + 1}.** ${g ? g.emoji : '🎁'} ${q.npc} — *${q.name}* — ${eventQuestStatus(user, q)}`;
+    });
+    const stormNote = weather.name === 'Northstar Borealis'
+      ? `\n🌟 **Northstar Borealis** is active! Event fish chance ×${WINTER_EVENT.stormFishChanceMult}, festive mutations ×${WINTER_EVENT.stormMutationChanceMult}.`
+      : '';
+    return message.reply({
+      embeds: [new EmbedBuilder()
+        .setTitle('🎄 Fischmas Winter Event')
+        .setColor(0xE63946)
+        .setDescription(
+          `The **Fischmas** season is here! Elves, gingerbread folk and Santa need your help — festive fish and new year mutations are appearing in every sea.\n\n` +
+          `Weather: ${weather.emoji} **${weather.name}**${stormNote}\n` +
+          `Event fish chance per cast: **${Math.round(WINTER_EVENT.fishChance * 100)}%** on any island\n\n` +
+          `**Fischmas Quests**\n${lines.join('\n')}\n\n` +
+          `Use \`!event <number>\` or \`!event <npc>\` to accept / hand in a quest.\n` +
+          `\`!elf\` — elf quests • \`!gingerbread\` — Gingerbread Town quests • \`!advent\` — daily Advent Calendar gift\n` +
+          `\`!event fish\` • \`!event mutations\` • \`!event rods\` • \`!event weather\``
+        )
+        .setThumbnail(IMG.Fischmas)]
+    });
+  }
+
+  if (cmd === 'elf' || cmd === 'elves') {
+    const group = WINTER_EVENT.quests
+      .map((q, i) => ({ q, n: i + 1 }))
+      .filter(x => x.q.group === 'elves');
+    if (args[0] && /^\d+$/.test(args[0])) {
+      const pick = group[parseInt(args[0], 10) - 1];
+      if (!pick) return message.reply(`❌ Elf quest number must be 1..${group.length}.`);
+      return message.reply(runEventQuest(user, pick.q, `!elf ${parseInt(args[0], 10)}`));
+    }
+    const g = WINTER_EVENT.groups.elves;
+    const lines = group.map((x, i) =>
+      `**${i + 1}.** ${x.q.npc} — *${x.q.name}* — ${eventQuestStatus(user, x.q)}\n` +
+      `> ${x.q.dialogue}\n` +
+      `Reward: $${x.q.rewardMoney || 0}, ${x.q.rewardXP || 0} XP` +
+      (x.q.rewardRod ? `, **${x.q.rewardRod}**` : '') +
+      (x.q.rewardItems && x.q.rewardItems.length ? ', ' + x.q.rewardItems.map(it => `${it.name} ×${it.count}`).join(', ') : '')
+    ).join('\n\n');
+    return message.reply({
+      embeds: [new EmbedBuilder()
+        .setTitle(`${g.emoji} ${g.name} — Fischmas Quests`)
+        .setColor(0x2A9D8F)
+        .setDescription(`${g.desc}\n\n${lines}\n\nUse \`!elf <number>\` to accept / hand in an elf quest.`)
+        .setThumbnail(IMG.TomElf)]
+    });
+  }
+
+  if (cmd === 'gingerbread' || cmd === 'ginger' || cmd === 'gingerbreadtown') {
+    const group = WINTER_EVENT.quests
+      .map((q, i) => ({ q, n: i + 1 }))
+      .filter(x => x.q.group === 'gingerbread');
+    if (args[0] && /^\d+$/.test(args[0])) {
+      const pick = group[parseInt(args[0], 10) - 1];
+      if (!pick) return message.reply(`❌ Gingerbread quest number must be 1..${group.length}.`);
+      return message.reply(runEventQuest(user, pick.q, `!gingerbread ${parseInt(args[0], 10)}`));
+    }
+    const g = WINTER_EVENT.groups.gingerbread;
+    const lines = group.map((x, i) =>
+      `**${i + 1}.** ${x.q.npc} — *${x.q.name}* — ${eventQuestStatus(user, x.q)}\n` +
+      `> ${x.q.dialogue}\n` +
+      `Reward: $${x.q.rewardMoney || 0}, ${x.q.rewardXP || 0} XP` +
+      (x.q.rewardRod ? `, **${x.q.rewardRod}**` : '') +
+      (x.q.rewardItems && x.q.rewardItems.length ? ', ' + x.q.rewardItems.map(it => `${it.name} ×${it.count}`).join(', ') : '')
+    ).join('\n\n');
+    return message.reply({
+      embeds: [new EmbedBuilder()
+        .setTitle(`${g.emoji} ${g.name} — Fischmas Quests`)
+        .setColor(0xB5651D)
+        .setDescription(`${g.desc}\n\n${lines}\n\nUse \`!gingerbread <number>\` to accept / hand in a Gingerbread Town quest.`)
+        .setThumbnail(IMG.GingerbreadMan)]
+    });
+  }
+
+  if (cmd === 'advent' || cmd === 'adventcalendar' || cmd === 'calendar') {
+    const now = Date.now();
+    const cooldown = 24 * 60 * 60 * 1000;
+    const last = user.lastAdvent || 0;
+    if (now - last < cooldown) {
+      const left = cooldown - (now - last);
+      const h = Math.floor(left / 3600000);
+      const m = Math.floor((left % 3600000) / 60000);
+      return message.reply(`⏳ Today's Advent Calendar door is already open. Next gift in **${h}h ${m}m**.`);
+    }
+    user.lastAdvent = now;
+    const rewards = [];
+    const money = 1000 + Math.floor(Math.random() * 2000);
+    user.money += money;
+    rewards.push(`$${money}`);
+    const xp = 250 + Math.floor(Math.random() * 250);
+    addXP(user, xp);
+    rewards.push(`${xp} XP`);
+    const roll = Math.random();
+    if (roll < 0.35) {
+      user.items.push(createEventRewardItem('Enchant Relic'));
+      rewards.push('🔮 Enchant Relic ×1');
+    } else if (roll < 0.60) {
+      user.items.push(createEventRewardItem('Luck Potion'));
+      rewards.push('🍀 Luck Potion ×1');
+    } else if (roll < 0.80) {
+      user.items.push(createEventRewardItem('XP Potion'));
+      rewards.push('✨ XP Potion ×1');
+    } else {
+      const ev = pickEventFish(1);
+      if (ev) {
+        const m = rollEventMutation();
+        const fish = {
+          id: ++fishCounter,
+          name: ev.name,
+          rarity: ev.rarity,
+          weight: +((ev.weight[0] + Math.random() * (ev.weight[1] - ev.weight[0]))).toFixed(2),
+          price: Math.round(ev.price * (m ? m.mult : 1)),
+          xp: Math.round(ev.xp * (m ? m.mult : 1)),
+          image: ev.image,
+          mutation: m ? m.name : null,
+          mutationMult: m ? m.mult : 1,
+          enchanted: false,
+          island: ev.island,
+        };
+        user.inventory.push(fish);
+        if (!user.fishbook) user.fishbook = {};
+        user.fishbook[ev.name] = (user.fishbook[ev.name] || 0) + 1;
+        rewards.push(`${m ? m.name + ' ' : ''}**${ev.name}** (${ev.rarity}${m ? `, ×${m.mult}` : ''})`);
+      }
+    }
+    saveData();
+    return message.reply({
+      embeds: [new EmbedBuilder()
+        .setTitle(`🎁 Advent Calendar — Day ${new Date().getUTCDate()}`)
+        .setColor(0xE63946)
+        .setDescription(`You open today's Fischmas door and find:\n\n${rewards.map(r => `• ${r}`).join('\n')}\n\nCome back tomorrow for another gift!`)
+        .setThumbnail(IMG.Fischmas)]
     });
   }
 
