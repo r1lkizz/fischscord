@@ -115,6 +115,7 @@ function getUser(userId) {
       pendingConfirm: null,
       lastWeatherSeen: null,
       eventQuests: {}, lastAdvent: 0,
+      peppermints: 0,
     };
     saveData();
   }
@@ -152,6 +153,7 @@ function getUser(userId) {
   if (u.pendingConfirm === undefined) u.pendingConfirm = null;
   if (!u.eventQuests) u.eventQuests = {};
   if (typeof u.lastAdvent !== 'number') u.lastAdvent = 0;
+  if (typeof u.peppermints !== 'number' || !isFinite(u.peppermints)) u.peppermints = 0;
 
   return u;
 }
@@ -416,6 +418,7 @@ const IMG = {
   GingerbreadRod: 'https://static.wikitide.net/fischwiki/thumb/3/3a/Gingerbread_Rod.png/200px-Gingerbread_Rod.png',
   PeppermintRod: 'https://static.wikitide.net/fischwiki/thumb/3/32/Peppermint_Rod.png/200px-Peppermint_Rod.png',
   ChristmasTreeRod: 'https://static.wikitide.net/fischwiki/thumb/4/4e/Christmas_Tree_Rod.png/200px-Christmas_Tree_Rod.png',
+  NorthStarRod: 'https://static.wikitide.net/fischwiki/thumb/d/d1/North-Star_Rod.png/200px-North-Star_Rod.png',
   TomElf: 'https://static.wikitide.net/fischwiki/thumb/c/ca/Fischmas_3_Tom_Elf_NPC.png/200px-Fischmas_3_Tom_Elf_NPC.png',
   BenElf: 'https://static.wikitide.net/fischwiki/thumb/f/fa/Fischmas_2_Ben_Elf_NPC.png/200px-Fischmas_2_Ben_Elf_NPC.png',
   StationElf: 'https://static.wikitide.net/fischwiki/thumb/d/dc/Station_Elf_NPC.png/200px-Station_Elf_NPC.png',
@@ -436,7 +439,7 @@ const IMG = {
 const QUEST_RODS = [
   'Magma Rod', 'Fungal Rod', 'Stone Rod', 'Rod Of The Depths',
   'Castbound Rod', 'Nates Blade', 'Tempest Rod', 'Poseidon Rod', 'Zeus Rod', 'Rod of Nevermoor',
-  'Candy Cane Rod', 'Antler Rod', 'Gingerbread Rod', 'Peppermint Rod', 'Christmas Tree Rod',
+  'Candy Cane Rod', 'Antler Rod', 'Gingerbread Rod', 'Peppermint Rod', 'Christmas Tree Rod', 'North-Star Rod',
 ];
 
 const EXCLAMATION_BY_RARITY = {
@@ -1108,6 +1111,7 @@ const RODS = {
   'Gingerbread Rod':   { name: 'Gingerbread Rod', price: 0, lure: 55, luck: 75, progress: 1.35, weight: 2000, xpMult: 1.35, image: IMG.GingerbreadRod, desc: 'Fischmas reward (Crumbs McGee — A Small Problem). 25% chance for the Gingerbread mutation (5×).', eventMutation: 'Gingerbread', eventMutationChance: 0.25 },
   'Peppermint Rod':    { name: 'Peppermint Rod', price: 0, lure: 90, luck: 100, progress: 1.5, weight: 10000, xpMult: 1.5, image: IMG.PeppermintRod, desc: 'Fischmas reward (Cinnamon Cindy — Spice Rush). 25% chance for the Peppermint mutation (5×).', eventMutation: 'Peppermint', eventMutationChance: 0.25 },
   'Christmas Tree Rod': { name: 'Christmas Tree Rod', price: 0, lure: 60, luck: 140, progress: 1.6, weight: 999999, xpMult: 1.8, image: IMG.ChristmasTreeRod, desc: 'Fischmas reward (Santa — Trouble at the North Pole). 25% chance for the Merry mutation (5×).', eventMutation: 'Merry', eventMutationChance: 0.25 },
+  'North-Star Rod':    { name: 'North-Star Rod', price: 0, lure: 80, luck: 190, progress: 1.75, weight: 2500000, xpMult: 2.0, image: IMG.NorthStarRod, desc: 'Fischmas premium rod from the Peppermint Shop. 20% chance for the Northstar mutation (10×).', eventMutation: 'Northstar', eventMutationChance: 0.20 },
 };
 
 // ─── Хелперы Shake / Reel ───────────────────────────────────────────────────
@@ -1490,7 +1494,7 @@ const WINTER_EVENT = {
           { fish: 'Snowfish', count: 1 },
         ] },
       ],
-      rewardMoney: 5000, rewardXP: 3000, rewardRod: 'Candy Cane Rod', rewardItems: [],
+      rewardMoney: 5000, rewardXP: 3000, rewardPeppermints: 100, rewardRod: 'Candy Cane Rod', rewardItems: [],
     },
     {
       id: 'ben_elf', npc: 'Ben Elf', group: 'elves', npcImage: IMG.BenElf,
@@ -1502,7 +1506,7 @@ const WINTER_EVENT = {
           { fish: 'Mistletoe Minnow', count: 2 },
         ] },
       ],
-      rewardMoney: 3000, rewardXP: 2500, rewardRod: null, rewardItems: [{ name: 'Enchant Relic', count: 1 }],
+      rewardMoney: 3000, rewardXP: 2500, rewardPeppermints: 75, rewardRod: null, rewardItems: [{ name: 'Enchant Relic', count: 1 }],
     },
     {
       id: 'station_elf', npc: 'Station Elf', group: 'elves', npcImage: IMG.StationElf,
@@ -1518,7 +1522,7 @@ const WINTER_EVENT = {
           { fish: 'Santa Salmon', count: 1 },
         ] },
       ],
-      rewardMoney: 8000, rewardXP: 4000, rewardRod: 'Antler Rod', rewardItems: [],
+      rewardMoney: 8000, rewardXP: 4000, rewardPeppermints: 150, rewardRod: 'Antler Rod', rewardItems: [],
     },
     {
       id: 'cargo_elf', npc: 'Cargo Elf', group: 'elves', npcImage: IMG.CargoElf,
@@ -1530,7 +1534,7 @@ const WINTER_EVENT = {
           { fish: 'Frozen Pike', count: 3 },
         ] },
       ],
-      rewardMoney: 5000, rewardXP: 3000, rewardRod: null, rewardItems: [{ name: 'Enchant Relic', count: 2 }],
+      rewardMoney: 5000, rewardXP: 3000, rewardPeppermints: 100, rewardRod: null, rewardItems: [{ name: 'Enchant Relic', count: 2 }],
     },
 
     // ── Пряничные человечки (Gingerbread Town) ──
@@ -1548,7 +1552,7 @@ const WINTER_EVENT = {
           { fish: 'Candy Cane Carp', count: 2 },
         ] },
       ],
-      rewardMoney: 10000, rewardXP: 5000, rewardRod: 'Gingerbread Rod', rewardItems: [],
+      rewardMoney: 10000, rewardXP: 5000, rewardPeppermints: 150, rewardRod: 'Gingerbread Rod', rewardItems: [],
     },
     {
       id: 'cinnamon_cindy', npc: 'Cinnamon Cindy', group: 'gingerbread', npcImage: IMG.CinnamonCindy,
@@ -1563,7 +1567,7 @@ const WINTER_EVENT = {
           { fish: 'Santa Salmon', count: 1 },
         ] },
       ],
-      rewardMoney: 6000, rewardXP: 3000, rewardRod: 'Peppermint Rod', rewardItems: [],
+      rewardMoney: 6000, rewardXP: 3000, rewardPeppermints: 120, rewardRod: 'Peppermint Rod', rewardItems: [],
     },
     {
       id: 'molasses_molly', npc: 'Molasses Molly', group: 'gingerbread', npcImage: IMG.MolassesMolly,
@@ -1575,7 +1579,7 @@ const WINTER_EVENT = {
           { fish: 'Frozen Pike', count: 1 },
         ] },
       ],
-      rewardMoney: 2500, rewardXP: 1500, rewardRod: null, rewardItems: [{ name: 'XP Potion', count: 1 }],
+      rewardMoney: 2500, rewardXP: 1500, rewardPeppermints: 60, rewardRod: null, rewardItems: [{ name: 'XP Potion', count: 1 }],
     },
     {
       id: 'gingerbread_man', npc: 'Gingerbread Man', group: 'gingerbread', npcImage: IMG.GingerbreadMan,
@@ -1587,7 +1591,7 @@ const WINTER_EVENT = {
           { fish: 'Olmdeer', count: 1 },
         ] },
       ],
-      rewardMoney: 12000, rewardXP: 6000, rewardRod: null, rewardItems: [{ name: 'Enchant Relic', count: 2 }],
+      rewardMoney: 12000, rewardXP: 6000, rewardPeppermints: 200, rewardRod: null, rewardItems: [{ name: 'Enchant Relic', count: 2 }],
     },
     {
       id: 'mayor_molasses', npc: 'Mayor Molasses', group: 'gingerbread', npcImage: IMG.MayorMolasses,
@@ -1598,7 +1602,7 @@ const WINTER_EVENT = {
           { eventAny: true, count: 15 },
         ] },
       ],
-      rewardMoney: 20000, rewardXP: 10000, rewardRod: null, rewardItems: [{ name: 'Enchant Relic', count: 3 }],
+      rewardMoney: 20000, rewardXP: 10000, rewardPeppermints: 300, rewardRod: null, rewardItems: [{ name: 'Enchant Relic', count: 3 }],
     },
 
     // ── Другие жители ──
@@ -1611,7 +1615,7 @@ const WINTER_EVENT = {
           { fish: 'Mistletoe Minnow', count: 1 },
         ] },
       ],
-      rewardMoney: 1500, rewardXP: 1000, rewardRod: null, rewardItems: [],
+      rewardMoney: 1500, rewardXP: 1000, rewardPeppermints: 40, rewardRod: null, rewardItems: [],
     },
     {
       id: 'mrs_mittens', npc: 'Mrs. Mittens', group: 'others', npcImage: IMG.MrsMittens,
@@ -1623,7 +1627,7 @@ const WINTER_EVENT = {
           { fish: 'Santa Salmon', count: 1 },
         ] },
       ],
-      rewardMoney: 4000, rewardXP: 2500, rewardRod: null, rewardItems: [{ name: 'Enchant Relic', count: 1 }],
+      rewardMoney: 4000, rewardXP: 2500, rewardPeppermints: 80, rewardRod: null, rewardItems: [{ name: 'Enchant Relic', count: 1 }],
     },
 
     // ── Санта ──
@@ -1646,7 +1650,7 @@ const WINTER_EVENT = {
           { fish: 'Olmdeer', count: 1 },
         ] },
       ],
-      rewardMoney: 25000, rewardXP: 12000, rewardRod: 'Christmas Tree Rod', rewardItems: [{ name: 'Enchant Relic', count: 1 }],
+      rewardMoney: 25000, rewardXP: 12000, rewardPeppermints: 400, rewardRod: 'Christmas Tree Rod', rewardItems: [{ name: 'Enchant Relic', count: 1 }],
     },
   ],
 };
@@ -1783,6 +1787,15 @@ function buyFromMerlin(user, ware, count) {
   return { ok: true, price, count };
 }
 
+function grantCatchPeppermints(user, fish) {
+  if (!fish) return 0;
+  const base = FISH.find(x => x.name === fish.name);
+  if (!base || !base.event) return 0;
+  const n = 2 + Math.floor(Math.random() * 4); // 2-5
+  user.peppermints = (user.peppermints || 0) + n;
+  return n;
+}
+
 function eventQuestStatus(user, q) {
   const st = getEventQuestState(user, q.id);
   if (st.claimed) return '✅ Claimed';
@@ -1798,6 +1811,7 @@ function eventRequirementLabel(r) {
 
 function eventRewardText(q) {
   let txt = `$${q.rewardMoney || 0}, ${q.rewardXP || 0} XP`;
+  if (q.rewardPeppermints) txt += `, 🍬 ${q.rewardPeppermints} Peppermints`;
   if (q.rewardRod) txt += `, **${q.rewardRod}**`;
   if (q.rewardItems && q.rewardItems.length) txt += ', ' + q.rewardItems.map(i => `${i.name} ×${i.count}`).join(', ');
   return txt;
@@ -1879,6 +1893,7 @@ function runEventQuest(user, q, label) {
 
   // Все этапы сданы — выдаём награду
   user.money += q.rewardMoney || 0;
+  user.peppermints = (user.peppermints || 0) + (q.rewardPeppermints || 0);
   if (q.rewardRod && !user.rods.includes(q.rewardRod)) user.rods.push(q.rewardRod);
   for (const it of (q.rewardItems || [])) {
     for (let i = 0; i < (it.count || 1); i++) user.items.push(createEventRewardItem(it.name));
@@ -2326,11 +2341,13 @@ function startAutocast(userId, channel) {
       const leveled = addXP(u, fish.xp || 10);
       questProgress(u, fish);
       tryDropRelic(u);
+      const gotPep = grantCatchPeppermints(u, fish);
 
       u.autocast.casts += 1;
       u.autocast.caught += 1;
       u.autocast.xp += fish.xp || 10;
       u.autocast.money += fish.price;
+      if (gotPep) u.autocast.peppermints = (u.autocast.peppermints || 0) + gotPep;
       saveData();
 
       if (leveled) await channel.send(`🎉 <@${userId}> leveled up to **${u.level}**!`);
@@ -2979,7 +2996,7 @@ function infoEmbed() {
       '`!cooldown` — current cast cooldown\n\n' +
       '**Inventory & Money**\n' +
       '`!inventory [sort] [page]` — paginated inventory (sort: new/rarity/price)\n' +
-      '`!balance` — money\n' +
+      '`!balance` — money & Peppermints\n' +
       '`!sell` — sell a fish (menu)\n' +
       '`!sellall` — sell all fish (confirm)\n' +
       '`!items` — show items\n' +
@@ -3012,7 +3029,9 @@ function infoEmbed() {
       '`!event <number|npc>` — accept / hand in an event quest\n' +
       '`!elf [number]` — elf NPC quests (Tom, Ben, Station, Cargo)\n' +
       '`!gingerbread [number]` — Gingerbread Town quests\n' +
-      '`!advent` — daily Advent Calendar gift\n' +
+      '`!advent` — daily Advent Calendar gift (money, XP, Peppermints)\n' +
+      '`!pepshop` — Peppermint Shop (buy rods for 🍬 Peppermints)\n' +
+      '`!pepshop buy <number|name>` — buy from Peppermint Shop\n' +
       '`!event fish|mutations|rods|weather` — event info\n\n' +
       '**Extras**\n' +
       '`!daily` — daily reward\n' +
@@ -3141,8 +3160,81 @@ function getFishbookTotalPages() {
   return groups.length + allPages;
 }
 
+// ─── Лавка за Peppermints (Fischmas) ─────────────────────────────────────────
+const PEPPERMINT_SHOP = [
+  { key: 'candycane',     name: 'Candy Cane Rod',    cost: 150,  type: 'rod',  desc: 'Festive (2.4×) passive rod.' },
+  { key: 'antler',        name: 'Antler Rod',        cost: 300,  type: 'rod',  desc: 'Jolly (2.2×) passive rod.' },
+  { key: 'gingerbread',   name: 'Gingerbread Rod',   cost: 600,  type: 'rod',  desc: 'Gingerbread (5×) passive rod.' },
+  { key: 'peppermintrod', name: 'Peppermint Rod',    cost: 800,  type: 'rod',  desc: 'Peppermint (5×) passive rod.' },
+  { key: 'christmastree', name: 'Christmas Tree Rod',cost: 1500, type: 'rod',  desc: 'Merry (5×) passive rod.' },
+  { key: 'northstarrod',  name: 'North-Star Rod',    cost: 2500, type: 'rod',  desc: 'Premium Fischmas rod with Northstar (10×) passive.' },
+];
+
+function getPepShopItem(key) {
+  const raw = String(key || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  return PEPPERMINT_SHOP.find(i => i.key === raw || i.name.toLowerCase().replace(/[^a-z0-9]/g, '') === raw)
+    || PEPPERMINT_SHOP.find(i => i.name.toLowerCase().replace(/[^a-z0-9]/g, '').includes(raw) || raw.includes(i.key));
+}
+
+function peppermintShopEmbed(user) {
+  const lines = PEPPERMINT_SHOP.map((it, i) => {
+    const owned = it.type === 'rod' && user.rods.includes(it.name) ? ' ✅ owned' : '';
+    return `**${i + 1}.** ${it.name} — 🍬 **${it.cost}**${owned}\n*${it.desc}*`;
+  }).join('\n\n');
+  return new EmbedBuilder()
+    .setTitle('🍬 Peppermint Shop (Fischmas)')
+    .setColor(0xE63946)
+    .setDescription(
+      `Spend your **Peppermints** on Fischmas rods.\n\n` +
+      `Balance: 🍬 **${user.peppermints || 0}** Peppermints\n\n` +
+      `${lines}\n\n` +
+      `Buy with \`!pepshop buy <number|name>\` or use the menu below.`
+    )
+    .setThumbnail(IMG.NorthStarRod);
+}
+
+function peppermintShopComponents(userId) {
+  const options = PEPPERMINT_SHOP.map(it => ({
+    label: `${it.name} — ${it.cost} Peppermints`,
+    description: it.desc.slice(0, 100),
+    value: it.key,
+  }));
+  return [new ActionRowBuilder().addComponents(
+    new StringSelectMenuBuilder()
+      .setCustomId(`pepshopbuy:${userId}`)
+      .setPlaceholder('Buy with Peppermints...')
+      .addOptions(options)
+  )];
+}
+
+function buyPeppermintItem(user, item) {
+  if (!item) return { ok: false, reason: 'Item not found.' };
+  const cost = item.cost;
+  const have = user.peppermints || 0;
+  if (have < cost) return { ok: false, reason: `Not enough Peppermints. Need 🍬 **${cost}**, you have 🍬 **${have}**.` };
+  if (item.type === 'rod') {
+    if (user.rods.includes(item.name)) return { ok: false, reason: `You already own **${item.name}**.` };
+    user.peppermints = have - cost;
+    user.rods.push(item.name);
+    saveData();
+    return { ok: true, text: `Bought **${item.name}** for 🍬 **${cost}** Peppermints! (left: 🍬 **${user.peppermints}**)` };
+  }
+  return { ok: false, reason: 'Unsupported item.' };
+}
+
 // ─── Чейнджлог обновлений ────────────────────────────────────────────────────
 const CHANGELOG = [
+  {
+    version: 'v2.2.0',
+    date: '2026-12-30',
+    title: 'Peppermints Currency & Peppermint Shop',
+    changes: [
+      '🍬 **New currency: Peppermints** — a separate Fischmas currency (shown in `!balance`).',
+      '🎣 **Peppermint Shop** (`!pepshop` / `!peppermintshop`, also menu): buy Fischmas rods for Peppermints — Candy Cane Rod (150), Antler Rod (300), Gingerbread Rod (600), Peppermint Rod (800), Christmas Tree Rod (1500) and the new **North-Star Rod** (2500, Northstar 10× passive).',
+      '🎁 Earn Peppermints from: Fischmas NPC quest rewards, the daily `!advent` calendar (30–75), and catching Fischmas event fish on **Fischmas Village** (+2–5 per catch).',
+      '🧭 New command: `!pepshop buy <number|name>` (or use the select menu).',
+    ],
+  },
   {
     version: 'v2.1.0',
     date: '2026-12-30',
@@ -3612,12 +3704,14 @@ client.on('interactionCreate', async (interaction) => {
     const leveled = addXP(user, fish.xp || 10);
     questProgress(user, fish);
     const gotRelic = tryDropRelic(user);
+    const gotPep = grantCatchPeppermints(user, fish);
     saveData();
 
     clearSession(session);
     const embed = caughtEmbed(fish, user);
     if (leveled) embed.addFields({ name: '🎉 LEVEL UP!', value: `You are now level **${user.level}**` });
     if (gotRelic) embed.addFields({ name: '🔮 Enchant Relic!', value: 'You found an **Enchant Relic**!' });
+    if (gotPep) embed.addFields({ name: '🍬 Peppermints!', value: `+**${gotPep}** Peppermints (total: **${user.peppermints}**)` });
     if (hadDuplicate) embed.addFields({ name: '✨ Caught Fish Duplicated!', value: 'Your catch was duplicated!' });
 
     return interaction.editReply({ embeds: [embed], components: [] });
@@ -4144,6 +4238,7 @@ if (cmd === 'rodbook') {
       { label: 'Boats', value: 'boats', description: 'Buy/equip boats' },
       { label: 'Weather', value: 'weather', description: 'Current weather' },
       { label: 'Fischmas Event', value: 'event', description: 'Winter event hub & quests' },
+      { label: 'Peppermint Shop', value: 'pepshop', description: 'Buy rods for Peppermints' },
       { label: 'Merlin Shop', value: 'merlin', description: 'Buy luck potions & relics (Sunstone)' },
       { label: 'Changelog', value: 'changelog', description: 'Update history' },
       { label: 'Daily', value: 'daily', description: 'Daily reward' },
@@ -4367,12 +4462,14 @@ if (cmd === 'rodbook') {
     const leveled = addXP(user, fish.xp || 10);
     questProgress(user, fish);
     const gotRelic = tryDropRelic(user);
+    const gotPep = grantCatchPeppermints(user, fish);
     saveData();
 
     clearSession(session);
     const embed = caughtEmbed(fish, user);
     if (leveled) embed.addFields({ name: '🎉 LEVEL UP!', value: `You are now level **${user.level}**` });
     if (gotRelic) embed.addFields({ name: '🔮 Enchant Relic!', value: 'You found an **Enchant Relic**!' });
+    if (gotPep) embed.addFields({ name: '🍬 Peppermints!', value: `+**${gotPep}** Peppermints (total: **${user.peppermints}**)` });
     if (hadDuplicate) embed.addFields({ name: '✨ Caught Fish Duplicated!', value: 'Your catch was duplicated!' });
 
     return message.reply({ embeds: [embed] });
@@ -4410,7 +4507,7 @@ if (cmd === 'rodbook') {
   }
 
   if (cmd === 'balance' || cmd === 'bal' || cmd === 'money') {
-    return message.reply(`💰 You have **$${user.money}**.`);
+    return message.reply(`💰 You have **$${user.money}** • 🍬 **${user.peppermints || 0}** Peppermints`);
   }
 
   if (cmd === 'sell') {
@@ -5051,6 +5148,9 @@ if (cmd === 'rodbook') {
     const xp = 250 + Math.floor(Math.random() * 250);
     addXP(user, xp);
     rewards.push(`${xp} XP`);
+    const peps = 30 + Math.floor(Math.random() * 46); // 30-75
+    user.peppermints = (user.peppermints || 0) + peps;
+    rewards.push(`🍬 ${peps} Peppermints`);
     const roll = Math.random();
     if (roll < 0.35) {
       user.items.push(createEventRewardItem('Enchant Relic'));
@@ -5095,6 +5195,30 @@ if (cmd === 'rodbook') {
   }
 
   // ─── Лавка Мерлина на Sunstone Island ───────────────────────────────────────
+  if (cmd === 'pepshop' || cmd === 'peppermintshop' || cmd === 'xmasshop' || cmd === 'presents' || cmd === 'presentsshop') {
+    const sub = (args[0] || '').toLowerCase();
+    if (sub === 'buy') {
+      const key = args.slice(1).join(' ').trim();
+      const item = getPepShopItem(key);
+      if (!item) return message.reply('❌ Unknown item. Use `!pepshop` to see the Peppermint Shop.');
+      const res = buyPeppermintItem(user, item);
+      if (!res.ok) return message.reply(`❌ ${res.reason}`);
+      return message.reply(`🍬 ${res.text}`);
+    }
+    // !pepshop <number>
+    if (/^\d+$/.test(sub)) {
+      const item = PEPPERMINT_SHOP[parseInt(sub, 10) - 1];
+      if (!item) return message.reply(`❌ Item number must be 1..${PEPPERMINT_SHOP.length}.`);
+      const res = buyPeppermintItem(user, item);
+      if (!res.ok) return message.reply(`❌ ${res.reason}`);
+      return message.reply(`🍬 ${res.text}`);
+    }
+    return message.reply({
+      embeds: [peppermintShopEmbed(user)],
+      components: peppermintShopComponents(message.author.id),
+    });
+  }
+
   if (cmd === 'merlin' || cmd === 'merlinshop') {
     if (user.currentIsland !== MERLIN_SHOP.island) {
       return message.reply({
@@ -5667,6 +5791,24 @@ client.on('interactionCreate', async (interaction) => {
           `New balance: **$${user.money}**`
         )
         .setThumbnail(MERLIN_SHOP.npcImage)],
+      components: [],
+    });
+  }
+
+  if (action === 'pepshopbuy') {
+    const user = getUser(userId);
+    const key = String(interaction.values[0] || '');
+    const item = getPepShopItem(key);
+    const res = buyPeppermintItem(user, item);
+    if (!res.ok) {
+      return interaction.reply({ content: `❌ ${res.reason}`, flags: 64 });
+    }
+    return interaction.update({
+      embeds: [new EmbedBuilder()
+        .setTitle('🍬 Peppermint Shop — Purchase Complete')
+        .setColor(0x00FF00)
+        .setDescription(`${res.text}`)
+        .setThumbnail(IMG.NorthStarRod)],
       components: [],
     });
   }
