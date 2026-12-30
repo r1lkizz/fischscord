@@ -1718,14 +1718,49 @@ function rodsEmbed(user, page = 0) {
   return embed;
 }
 
-const RODBOOK_PER_PAGE = 5;
+const RODBOOK_ALL_PER_PAGE = 5;
+
+function getRodbookGroups() {
+  const all = Object.values(RODS);
+  const starter = all.filter(r => r.price < 5000);
+  const mid = all.filter(r => r.price >= 5000 && r.price <= 100000);
+  const endgame = all.filter(r => r.price > 100000);
+  return [
+    { name: 'Starter', rods: starter },
+    { name: 'Mid', rods: mid },
+    { name: 'Endgame', rods: endgame },
+  ].filter(g => g.rods.length > 0);
+}
 
 function rodbookEmbed(page = 1) {
-  const all = Object.values(RODS);
-  const totalPages = Math.max(1, Math.ceil(all.length / RODBOOK_PER_PAGE));
+  const groups = getRodbookGroups();
+  const allRods = Object.values(RODS);
+  const totalGroups = groups.length;
+  const allPages = Math.max(1, Math.ceil(allRods.length / RODBOOK_ALL_PER_PAGE));
+  const totalPages = totalGroups + allPages;
+
   page = Math.max(1, Math.min(page, totalPages));
-  const start = (page - 1) * RODBOOK_PER_PAGE;
-  const slice = all.slice(start, start + RODBOOK_PER_PAGE);
+
+  if (page <= totalGroups) {
+    const g = groups[page - 1];
+    const lines = g.rods.map(rod =>
+      `**${rod.name}**\n` +
+      `• Price: $${rod.price}\n` +
+      `• Lure: ${rod.lure}% | Luck: ${rod.luck}% | Progress: ×${rod.progress || 1}\n` +
+      `• Max Weight: ${rod.weight} kg | XP Mult: ×${rod.xpMult || 1}\n` +
+      `*${rod.desc}*`
+    ).join('\n\n');
+
+    return new EmbedBuilder()
+      .setTitle(`📚 Rodbook — ${g.name} (${page}/${totalPages})`)
+      .setColor(0x00AAFF)
+      .setDescription(lines || '*(empty)*')
+      .setFooter({ text: 'Use ◀ / ▶ to browse rods' });
+  }
+
+  const allPage = page - totalGroups;
+  const start = (allPage - 1) * RODBOOK_ALL_PER_PAGE;
+  const slice = allRods.slice(start, start + RODBOOK_ALL_PER_PAGE);
 
   const lines = slice.map(rod =>
     `**${rod.name}**\n` +
@@ -1736,7 +1771,7 @@ function rodbookEmbed(page = 1) {
   ).join('\n\n');
 
   return new EmbedBuilder()
-    .setTitle(`📚 Rodbook — page ${page}/${totalPages}`)
+    .setTitle(`📚 Rodbook — All ${allPage}/${allPages} (${page}/${totalPages})`)
     .setColor(0x00AAFF)
     .setDescription(lines || '*(empty)*')
     .setFooter({ text: 'Use ◀ / ▶ to browse rods' });
@@ -1755,6 +1790,12 @@ function rodbookButtons(userId, page, totalPages) {
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(page >= totalPages),
   );
+}
+
+function getRodbookTotalPages() {
+  const groups = getRodbookGroups();
+  const allPages = Math.max(1, Math.ceil(Object.keys(RODS).length / RODBOOK_ALL_PER_PAGE));
+  return groups.length + allPages;
 }
 
 function questsEmbed(user) {
@@ -1869,15 +1910,48 @@ function topEmbed(sortBy) {
   return new EmbedBuilder().setTitle(title).setColor(0x00AAFF).setDescription(lines || 'No data.');
 }
 
-const FISHBOOK_PER_PAGE = 10;
+const FISHBOOK_ALL_PER_PAGE = 15;
+
+function getFishbookGroups() {
+  const groups = [];
+  for (const island of Object.keys(ISLANDS)) {
+    const list = FISH.filter(f => f.island === island);
+    if (list.length > 0) groups.push({ name: island, fish: list });
+  }
+  return groups;
+}
 
 function fishbookEmbed(user, page = 1) {
-  const total = FISH.length;
-  const caught = Object.keys(user.fishbook || {}).length;
-  const totalPages = Math.max(1, Math.ceil(total / FISHBOOK_PER_PAGE));
+  const groups = getFishbookGroups();
+  const allFish = FISH;
+  const totalGroups = groups.length;
+
+  // Страницы: 1..totalGroups — по островам, следующие — "All" по 15 рыб
+  const allPages = Math.max(1, Math.ceil(allFish.length / FISHBOOK_ALL_PER_PAGE));
+  const totalPages = totalGroups + allPages;
+
   page = Math.max(1, Math.min(page, totalPages));
-  const start = (page - 1) * FISHBOOK_PER_PAGE;
-  const slice = FISH.slice(start, start + FISHBOOK_PER_PAGE);
+
+  const caught = Object.keys(user.fishbook || {}).length;
+  const total = FISH.length;
+
+  if (page <= totalGroups) {
+    const g = groups[page - 1];
+    const lines = g.fish.map(f => {
+      const c = (user.fishbook && user.fishbook[f.name]) || 0;
+      return `${c > 0 ? '✅' : '❌'} **${f.name}** (${f.rarity}) — ×${c}`;
+    }).join('\n');
+
+    return new EmbedBuilder()
+      .setTitle(`📖 Fishbook — ${g.name} (${page}/${totalPages})`)
+      .setColor(0x00AAFF)
+      .setDescription(`Collected **${caught}/${total}** fish.\n\n${lines}`)
+      .setFooter({ text: 'Use ◀ / ▶ to browse fishbook' });
+  }
+
+  const allPage = page - totalGroups;
+  const start = (allPage - 1) * FISHBOOK_ALL_PER_PAGE;
+  const slice = allFish.slice(start, start + FISHBOOK_ALL_PER_PAGE);
 
   const lines = slice.map(f => {
     const c = (user.fishbook && user.fishbook[f.name]) || 0;
@@ -1885,9 +1959,9 @@ function fishbookEmbed(user, page = 1) {
   }).join('\n');
 
   return new EmbedBuilder()
-    .setTitle(`📖 Fishbook — page ${page}/${totalPages}`)
+    .setTitle(`📖 Fishbook — All ${allPage}/${allPages} (${page}/${totalPages})`)
     .setColor(0x00AAFF)
-    .setDescription(`Collected **${caught}/${total}** fish.\n\n${lines || '*(empty)*'}`)
+    .setDescription(`Collected **${caught}/${total}** fish.\n\n${lines}`)
     .setFooter({ text: 'Use ◀ / ▶ to browse fishbook' });
 }
 
@@ -1904,6 +1978,12 @@ function fishbookButtons(userId, page, totalPages) {
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(page >= totalPages),
   );
+}
+
+function getFishbookTotalPages() {
+  const groups = getFishbookGroups();
+  const allPages = Math.max(1, Math.ceil(FISH.length / FISHBOOK_ALL_PER_PAGE));
+  return groups.length + allPages;
 }
 
 function aquariumEmbed(user) {
@@ -2005,6 +2085,45 @@ client.on('interactionCreate', async (interaction) => {
     return interaction.update({
       embeds: [inventoryEmbed(user, sort, page)],
       components: [inventoryButtons(userId, page, totalPages, sort)],
+    });
+  }
+
+    if (action === 'fishbookpage') {
+    const subAction = parts[2];
+    let page = parseInt(parts[3], 10) || 1;
+
+    if (interaction.user.id !== userId) {
+      return interaction.reply({ content: '❌ Not your menu.', flags: 64 });
+    }
+
+    const user = getUser(userId);
+    const totalPages = getFishbookTotalPages();
+
+    if (subAction === 'prev') page = Math.max(1, page - 1);
+    else if (subAction === 'next') page = Math.min(totalPages, page + 1);
+
+    return interaction.update({
+      embeds: [fishbookEmbed(user, page)],
+      components: [fishbookButtons(userId, page, totalPages)],
+    });
+  }
+
+  if (action === 'rodbookpage') {
+    const subAction = parts[2];
+    let page = parseInt(parts[3], 10) || 1;
+
+    if (interaction.user.id !== userId) {
+      return interaction.reply({ content: '❌ Not your menu.', flags: 64 });
+    }
+
+    const totalPages = getRodbookTotalPages();
+
+    if (subAction === 'prev') page = Math.max(1, page - 1);
+    else if (subAction === 'next') page = Math.min(totalPages, page + 1);
+
+    return interaction.update({
+      embeds: [rodbookEmbed(page)],
+      components: [rodbookButtons(userId, page, totalPages)],
     });
   }
 
