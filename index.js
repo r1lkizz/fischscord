@@ -14,16 +14,6 @@ const client = new Client({
   ],
 });
 
-const http = require('http');
-const PORT = process.env.PORT || 5000;
-
-http.createServer((req, res) => {
-  res.writeHead(200, { 'Content-Type': 'text/plain' });
-  res.end('alive');
-}).listen(PORT, '0.0.0.0', () => {
-  console.log(`[Health] listening on ${PORT}`);
-});
-
 process.on('unhandledRejection', (err) => {
   console.error('[UnhandledRejection]', err);
 });
@@ -1063,7 +1053,7 @@ function startAutofind(userId, channel) {
   const user = getUser(userId);
   const now = Date.now();
   const COST = 10000;
-  const DURATION = 10 * 60 * 60 * 1000;
+  const DURATION = 10 * 60 * 60 * 1000;//60 * 60 * 1000;
 
   if (user.money < COST) {
     return { error: `❌ Not enough money. Need $${COST}, you have $${user.money}.` };
@@ -1253,7 +1243,7 @@ function addActiveEffect(user, type, minutes) {
   const now = Date.now();
   const cur = user.activeEffects[type] || 0;
   const base = Math.max(now, cur);
-  const MAX = 24 * 10 * 60 * 60 * 1000;
+  const MAX = 24 * 60 * 60 * 1000;
   const newExp = Math.min(base + minutes * 60 * 1000, now + MAX);
   user.activeEffects[type] = newExp;
   saveData();
@@ -1999,6 +1989,7 @@ client.on('interactionCreate', async (interaction) => {
   }
 
   if (action === 'reel' && session.stage === 'bite') {
+    await interaction.deferUpdate();
     const user = getUser(userId);
     const fish = session.fish;
     user.inventory.push(fish);
@@ -2018,7 +2009,7 @@ client.on('interactionCreate', async (interaction) => {
     if (leveled) embed.addFields({ name: '🎉 LEVEL UP!', value: `You are now level **${user.level}**` });
     if (gotRelic) embed.addFields({ name: '🔮 Enchant Relic!', value: 'You found an **Enchant Relic**!' });
     if (fish._duplicate) embed.addFields({ name: '✨ Caught Fish Duplicated!', value: `**${fish._duplicate.name}** duplicated!` });
-    return interaction.update({ embeds: [embed], components: [] });
+    return interaction.editReply({ embeds: [embed], components: [] });
   }
 
   return interaction.reply({ content: '⚠️ Wrong stage.', flags: 64 });
@@ -2914,7 +2905,7 @@ client.on('messageCreate', async (message) => {
   // ─── !daily ───────────────────────────────────────────────────────────────
   if (cmd === 'daily') {
     const now = Date.now();
-    const cooldown = 24 * 10 * 60 * 60 * 1000;
+    const cooldown = 24 * 60 * 60 * 1000;
     if (now - user.lastDaily < cooldown) {
       const left = cooldown - (now - user.lastDaily);
       const h = Math.floor(left / 3600000);
