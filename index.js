@@ -2651,7 +2651,7 @@ for (const guild of client.guilds.cache.values()) {
 }
 
 if (cmd === 'rodbook') {
-  const totalPages = Math.max(1, Math.ceil(Object.keys(RODS).length / RODBOOK_PER_PAGE));
+  const totalPages = getRodbookTotalPages();
   return message.reply({
     embeds: [rodbookEmbed(1)],
     components: [rodbookButtons(message.author.id, 1, totalPages)],
