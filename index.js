@@ -22,17 +22,76 @@ process.on('uncaughtException', (err) => {
 });
 
 // ─── Данные ─────────────────────────────────────────────────────────────────
-const DATA_FILE = path.join(__dirname, 'data.json');
 let data = { users: {}, guilds: {}, tournaments: {} };
-if (fs.existsSync(DATA_FILE)) {
-  try { data = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); } catch (e) {}
-}
-if (!data.users) data.users = {};
-if (!data.guilds) data.guilds = {};
-if (!data.tournaments) data.tournaments = {};
+let privateData = {};
 
+const { S3Client, GetObjectCommand, PutObjectCommand } = require('@aws-sdk/client-s3');
+
+const s3 = new S3Client({
+  endpoint: process.env.B2_ENDPOINT,
+  region: process.env.B2_REGION,
+  credentials: {
+    accessKeyId: process.env.B2_KEY_ID,
+    secretAccessKey: process.env.B2_APP_KEY,
+  },
+});
+
+const BUCKET = process.env.B2_BUCKET;
+
+async function loadDataFromB2() {
+  try {
+    const res = await s3.send(new GetObjectCommand({ Bucket: BUCKET, Key: 'data.json' }));
+    const str = await res.Body.transformToString();
+    data = JSON.parse(str);
+    console.log('[B2] data.json loaded');
+  } catch (e) {
+    console.log('[B2] No remote data.json yet, starting fresh');
+  }
+}
+
+async function loadPrivateFromB2() {
+  try {
+    const res = await s3.send(new GetObjectCommand({ Bucket: BUCKET, Key: 'private.json' }));
+    const str = await res.Body.transformToString();
+    privateData = JSON.parse(str);
+    console.log('[B2] private.json loaded');
+  } catch (e) {
+    console.log('[B2] No remote private.json yet, starting fresh');
+  }
+}
+
+let saveTimer = null;
 function saveData() {
-  fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      await s3.send(new PutObjectCommand({
+        Bucket: BUCKET,
+        Key: 'data.json',
+        Body: JSON.stringify(data, null, 2),
+        ContentType: 'application/json',
+      }));
+    } catch (e) {
+      console.error('[B2] Upload failed:', e);
+    }
+  }, 2000);
+}
+
+let privateSaveTimer = null;
+function savePrivate() {
+  clearTimeout(privateSaveTimer);
+  privateSaveTimer = setTimeout(async () => {
+    try {
+      await s3.send(new PutObjectCommand({
+        Bucket: BUCKET,
+        Key: 'private.json',
+        Body: JSON.stringify(privateData, null, 2),
+        ContentType: 'application/json',
+      }));
+    } catch (e) {
+      console.error('[B2] private.json upload failed:', e);
+    }
+  }, 2000);
 }
 
 function getUser(userId) {
@@ -112,14 +171,6 @@ function addXP(user, amount) {
 }
 
 // ─── Приватные каналы ───────────────────────────────────────────────────────
-const PRIVATE_FILE = path.join(__dirname, 'private.json');
-let privateData = {};
-if (fs.existsSync(PRIVATE_FILE)) {
-  try { privateData = JSON.parse(fs.readFileSync(PRIVATE_FILE, 'utf8')); } catch (e) {}
-}
-function savePrivate() {
-  fs.writeFileSync(PRIVATE_FILE, JSON.stringify(privateData, null, 2));
-}
 const pendingDeletes = new Map();
 const PRIVATE_CATEGORY_NAME = 'FISCH PRIVATE';
 
@@ -3604,9 +3655,18 @@ client.on('interactionCreate', async (interaction) => {
   }
 });
 
+
+
 // ─── Запуск ─────────────────────────────────────────────────────────────────
-client.once('clientReady', () => {
+client.once('clientReady', async () => {
   console.log(`[Fisch Bot] Logged in as ${client.user.tag}`);
+  await loadDataFromB2();
+  await loadPrivateFromB2();
+  if (!data.users) data.users = {};
+  if (!data.guilds) data.guilds = {};
+  if (!data.tournaments) data.tournaments = {};
+  saveData();        // создаст data.json в B2 при первом запуске
+  savePrivate();     // создаст private.json в B2 при первом запуске
   startWeatherLoop();
 });
 
