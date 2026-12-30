@@ -117,6 +117,14 @@ function getUser(userId) {
       eventQuests: {}, lastAdvent: 0,
       peppermints: 0,
       lang: 'en',
+      achievements: { claimed: {} },
+      bait: {},
+      equippedBait: null,
+      firstSeen: Date.now(),
+      playTimeMs: 0,
+      lastSeen: Date.now(),
+      rodMastery: {},
+      contracts: { dateKey: '', list: [], claimedDateKey: '' },
     };
     saveData();
   }
@@ -156,6 +164,15 @@ function getUser(userId) {
   if (typeof u.lastAdvent !== 'number') u.lastAdvent = 0;
   if (typeof u.peppermints !== 'number' || !isFinite(u.peppermints)) u.peppermints = 0;
   if (!SUPPORTED_LANGS.includes(u.lang)) u.lang = 'en';
+  if (!u.achievements || typeof u.achievements !== 'object') u.achievements = { claimed: {} };
+  if (!u.achievements.claimed) u.achievements.claimed = {};
+  if (!u.bait) u.bait = {}; // baitName -> count
+  if (u.equippedBait === undefined) u.equippedBait = null;
+  if (typeof u.firstSeen !== 'number') u.firstSeen = Date.now();
+  if (typeof u.playTimeMs !== 'number') u.playTimeMs = 0;
+  if (typeof u.lastSeen !== 'number') u.lastSeen = Date.now();
+  if (!u.rodMastery || typeof u.rodMastery !== 'object') u.rodMastery = {};
+  if (!u.contracts || typeof u.contracts !== 'object') u.contracts = { dateKey: '', list: [], claimedDateKey: '' };
 
   return u;
 }
@@ -421,6 +438,19 @@ const IMG = {
   PeppermintRod: 'https://static.wikitide.net/fischwiki/thumb/3/32/Peppermint_Rod.png/200px-Peppermint_Rod.png',
   ChristmasTreeRod: 'https://static.wikitide.net/fischwiki/thumb/4/4e/Christmas_Tree_Rod.png/200px-Christmas_Tree_Rod.png',
   NorthStarRod: 'https://static.wikitide.net/fischwiki/thumb/d/d1/North-Star_Rod.png/200px-North-Star_Rod.png',
+  // Ocean fish
+  Cod: 'https://static.wikitide.net/fischwiki/thumb/4/41/Cod.png/200px-Cod.png',
+  Haddock: 'https://static.wikitide.net/fischwiki/thumb/a/aa/Haddock.png/200px-Haddock.png',
+  Amberjack: 'https://static.wikitide.net/fischwiki/thumb/9/97/Amberjack.png/200px-Amberjack.png',
+  Halibut: 'https://static.wikitide.net/fischwiki/thumb/0/02/Halibut.png/200px-Halibut.png',
+  Swordfish: 'https://static.wikitide.net/fischwiki/thumb/f/f7/Swordfish.png/200px-Swordfish.png',
+  BluefinTuna: 'https://static.wikitide.net/fischwiki/thumb/8/8e/Bluefin_Tuna.png/200px-Bluefin_Tuna.png',
+  Sawfish: 'https://static.wikitide.net/fischwiki/thumb/b/ba/Sawfish.png/200px-Sawfish.png',
+  Dolphin: 'https://static.wikitide.net/fischwiki/thumb/0/0b/Dolphin.png/200px-Dolphin.png',
+  FlyingFish: 'https://static.wikitide.net/fischwiki/thumb/b/bc/Flying_Fish.png/200px-Flying_Fish.png',
+  Oarfish: 'https://static.wikitide.net/fischwiki/thumb/6/6b/Oarfish.png/200px-Oarfish.png',
+  ColossalSquid: 'https://static.wikitide.net/fischwiki/thumb/7/72/Colossal_Squid.png/200px-Colossal_Squid.png',
+  Sailfish: 'https://static.wikitide.net/fischwiki/thumb/5/56/Sailfish.png/200px-Sailfish.png',
   TomElf: 'https://static.wikitide.net/fischwiki/thumb/c/ca/Fischmas_3_Tom_Elf_NPC.png/200px-Fischmas_3_Tom_Elf_NPC.png',
   BenElf: 'https://static.wikitide.net/fischwiki/thumb/f/fa/Fischmas_2_Ben_Elf_NPC.png/200px-Fischmas_2_Ben_Elf_NPC.png',
   StationElf: 'https://static.wikitide.net/fischwiki/thumb/d/dc/Station_Elf_NPC.png/200px-Station_Elf_NPC.png',
@@ -494,7 +524,7 @@ const ISLANDS = {
   'Keepers Altar':    { name: 'Keepers Altar',      travelTime: 450, price: 500000, desc: 'Sacred island — Divine fish only.' },
   Atlantis:           { name: 'Atlantis',           travelTime: 480, price: 1000000, desc: 'Sunken kingdom of Poseidon — trials, storms and ancient krakens.' },
   Nevermoor:          { name: 'Nevermoor',          travelTime: 540, price: 1500000, desc: 'Frozen realm beyond the Northern Expedition — Yorick\'s trials await.' },
-  'Fischmas Village': { name: 'Fischmas Village',   travelTime: 10,  price: 0,     desc: 'Fischmas event island — elves, Gingerbread Town, Santa and all event fish.' },
+  'Fischmas Village': { name: 'Fischmas Village',   travelTime: 60,  price: 0,     desc: 'Fischmas event island — elves, Gingerbread Town, Santa and all event fish.' },
 };
 
 // ─── Квесты на островах ─────────────────────────────────────────────────────
@@ -1062,6 +1092,20 @@ const FISH = [
   { name: 'Nevermoor Chunk', rarity: 'Divine', weight: [0.1, 1.0], price: 32000, xp: 3200, island: 'Nevermoor', image: IMG.NevermoorChunk },
   { name: 'Permafrost Hydra', rarity: 'Secret', weight: [100000, 300000], price: 51064, xp: 5000, island: 'Nevermoor', image: IMG.PermafrostHydra },
 
+  // ── Ocean (available while traveling between islands)
+  { name: 'Cod', rarity: 'Common', weight: [2.0, 8.0], price: 60, xp: 12, island: 'Ocean', image: IMG.Cod },
+  { name: 'Haddock', rarity: 'Common', weight: [1.5, 6.0], price: 70, xp: 14, island: 'Ocean', image: IMG.Haddock },
+  { name: 'Amberjack', rarity: 'Uncommon', weight: [5.0, 20.0], price: 140, xp: 28, island: 'Ocean', image: IMG.Amberjack },
+  { name: 'Halibut', rarity: 'Uncommon', weight: [10.0, 60.0], price: 180, xp: 32, island: 'Ocean', image: IMG.Halibut },
+  { name: 'Sailfish', rarity: 'Rare', weight: [30, 120], price: 420, xp: 65, island: 'Ocean', image: IMG.Sailfish },
+  { name: 'Flying Fish', rarity: 'Rare', weight: [1.0, 5.0], price: 380, xp: 60, island: 'Ocean', image: IMG.FlyingFish },
+  { name: 'Swordfish', rarity: 'Epic', weight: [50, 200], price: 900, xp: 120, island: 'Ocean', image: IMG.Swordfish },
+  { name: 'Bluefin Tuna', rarity: 'Epic', weight: [80, 300], price: 1100, xp: 140, island: 'Ocean', image: IMG.BluefinTuna },
+  { name: 'Dolphin', rarity: 'Legendary', weight: [100, 400], price: 2200, xp: 260, island: 'Ocean', image: IMG.Dolphin },
+  { name: 'Sawfish', rarity: 'Legendary', weight: [150, 600], price: 2600, xp: 300, island: 'Ocean', image: IMG.Sawfish },
+  { name: 'Oarfish', rarity: 'Mythic', weight: [200, 900], price: 6500, xp: 650, island: 'Ocean', image: IMG.Oarfish },
+  { name: 'Colossal Squid', rarity: 'Secret', weight: [2000, 8000], price: 22000, xp: 2500, island: 'Ocean', image: IMG.ColossalSquid },
+
   // ── Fischmas Winter Event (event-only fish, catchable anywhere while the event is active)
   { name: 'Mistletoe Minnow', rarity: 'Common', weight: [0.2, 0.8], price: 120, xp: 15, island: 'Fischmas Village', event: true, image: IMG.MistletoeMinnow },
   { name: 'Frozen Pike', rarity: 'Uncommon', weight: [1.5, 4.0], price: 260, xp: 25, island: 'Fischmas Village', event: true, image: IMG.FrozenPike },
@@ -1164,6 +1208,38 @@ const ITEM_RARITY = {
   'Weight Charm': 'Rare',
   'Money Bag': 'Epic',
 };
+
+// ─── Наживка (Bait) ─────────────────────────────────────────────────────────
+const BAITS = {
+  'Worm Bait':    { name: 'Worm Bait',    emoji: '🪱', desc: '+15% luck (1 cast)', luck: 15, mutationBonus: 0, festBonus: 0, craft: { anyRarity: 'Common', count: 2, gives: 1 } },
+  'Shrimp Bait':  { name: 'Shrimp Bait',  emoji: '🦐', desc: '+25% luck (1 cast)', luck: 25, mutationBonus: 0, festBonus: 0, craft: { anyRarity: 'Uncommon', count: 2, gives: 1 } },
+  'Fish Bait':    { name: 'Fish Bait',    emoji: '🐟', desc: '+40% luck (1 cast)', luck: 40, mutationBonus: 0, festBonus: 0, craft: { anyRarity: 'Rare', count: 1, gives: 1 } },
+  'Holy Bait':    { name: 'Holy Bait',    emoji: '✨', desc: '+60% luck, +10% festive mutation chance (1 cast)', luck: 60, mutationBonus: 0.10, festBonus: 0, craft: { anyRarity: 'Epic', count: 1, gives: 1 } },
+  'Festive Bait': { name: 'Festive Bait', emoji: '🍬', desc: '+35% luck, +15% festive mutation chance (1 cast)', luck: 35, mutationBonus: 0, festBonus: 0.15, craft: { eventFish: true, count: 2, gives: 2 } },
+  'Ocean Bait':   { name: 'Ocean Bait',   emoji: '🌊', desc: '+30% luck (extra good in Ocean) (1 cast)', luck: 30, oceanLuck: 30, mutationBonus: 0, festBonus: 0, craft: { oceanFish: true, count: 2, gives: 2 } },
+};
+
+function getBait(name) {
+  if (!name) return null;
+  const raw = String(name).toLowerCase().replace(/[^a-z]/g, '');
+  return Object.values(BAITS).find(b => b.name.toLowerCase().replace(/[^a-z]/g, '') === raw)
+    || Object.values(BAITS).find(b => b.name.toLowerCase().replace(/[^a-z]/g, '').includes(raw));
+}
+
+function consumeBaitForCast(user, island) {
+  const name = user.equippedBait;
+  if (!name) return { luckAdd: 0, mutationBonus: 0, festBonus: 0, used: null };
+  const bait = BAITS[name];
+  if (!bait) { user.equippedBait = null; return { luckAdd: 0, mutationBonus: 0, festBonus: 0, used: null }; }
+  if (!user.bait) user.bait = {};
+  const have = user.bait[name] || 0;
+  if (have <= 0) { user.equippedBait = null; return { luckAdd: 0, mutationBonus: 0, festBonus: 0, used: null }; }
+  user.bait[name] = have - 1;
+  if (user.bait[name] <= 0) delete user.bait[name];
+  let luckAdd = bait.luck || 0;
+  if (bait.oceanLuck && island === 'Ocean') luckAdd += bait.oceanLuck;
+  return { luckAdd, mutationBonus: bait.mutationBonus || 0, festBonus: bait.festBonus || 0, used: name };
+}
 
 let itemCounter = 0;
 
@@ -1463,7 +1539,16 @@ const REMINDERS = [
 ];
 
 let lastActiveChannelId = null;
+let lastActiveUserId = null;
 let reminderLoopStarted = false;
+let lastReminderAt = 0;
+
+function getReminderIntervalMs(user) {
+  // New player (< 2 hours total playtime) => every 1 minute; otherwise every 15 minutes.
+  const play = (user && typeof user.playTimeMs === 'number') ? user.playTimeMs : 0;
+  const TWO_HOURS = 2 * 60 * 60 * 1000;
+  return play < TWO_HOURS ? 60 * 1000 : 15 * 60 * 1000;
+}
 
 function startReminderLoop() {
   if (reminderLoopStarted) return;
@@ -1473,10 +1558,19 @@ function startReminderLoop() {
     if (!channelId) return;
     const channel = client.channels.cache.get(channelId);
     if (!channel) return;
+    const activeUser = lastActiveUserId ? getUser(lastActiveUserId) : null;
+    const interval = getReminderIntervalMs(activeUser);
+    const now = Date.now();
+    if (now - lastReminderAt < interval) return;
+    lastReminderAt = now;
     const tip = REMINDERS[Math.floor(Math.random() * REMINDERS.length)];
-    const text = `${I18N.reminder_prefix.en} ${tip.en}\n${I18N.reminder_prefix.ru} ${tip.ru}`;
+    const lang = (activeUser && activeUser.lang) || 'en';
+    const secondary = lang === 'en' ? 'ru' : 'en';
+    const prefix = I18N.reminder_prefix[lang] || I18N.reminder_prefix.en;
+    const prefix2 = I18N.reminder_prefix[secondary] || I18N.reminder_prefix.en;
+    const text = `${prefix} ${tip[lang] || tip.en}\n${prefix2} ${tip[secondary] || tip.en}`;
     channel.send({ embeds: [new EmbedBuilder().setColor(0xFFD166).setDescription(text)] }).catch(() => {});
-  }, 30 * 60 * 1000); // every 30 minutes
+  }, 30 * 1000); // tick every 30s, actual send is interval-gated
 }
 
 let currentWeather = WEATHERS[0];
@@ -2263,6 +2357,11 @@ function markIslandVisited(user, island) {
   }
 }
 
+function getFishingIsland(user) {
+  if (user && user.travelUntil > Date.now()) return 'Ocean';
+  return (user && user.currentIsland) || 'Moosewood';
+}
+
 // ─── Сессии рыбалки ─────────────────────────────────────────────────────────
 const sessions = new Map();
 
@@ -2410,8 +2509,8 @@ function startAutocast(userId, channel) {
         return;
       }
 
-      const effect = consumeItemForCast(u);
-      const fish = makeFish(u.equippedRod, effect, u.currentIsland, u);
+      const effect = consumeItemForCast(u, getFishingIsland(u));
+      const fish = makeFish(u.equippedRod, effect, getFishingIsland(u), u);
       if (!fish) return;
 
       u.inventory.push(fish);
@@ -2421,6 +2520,8 @@ function startAutocast(userId, channel) {
 
       const leveled = addXP(u, fish.xp || 10);
       questProgress(u, fish);
+      addRodMasteryCatch(u, u.equippedRod);
+      progressContracts(u, fish, getFishingIsland(u));
       tryDropRelic(u);
       const gotPep = grantCatchPeppermints(u, fish);
 
@@ -2490,23 +2591,143 @@ function addActiveEffect(user, type, minutes) {
   return newExp - now;
 }
 
+// ─── Daily Contracts ─────────────────────────────────────────────────────────
+function getDateKey() {
+  return new Date().toISOString().slice(0, 10); // UTC YYYY-MM-DD
+}
+
+function seededRand(seed) {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return function () { h += 0x6D2B79F5; let t = Math.imul(h ^ (h >>> 15), 1 | h); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+function buildContractTemplates() {
+  const islands = Object.keys(ISLANDS);
+  return [
+    { type: 'catch_any',      make: (r) => { const n = 5 + Math.floor(r()*10); return { desc: `Catch ${n} fish (anywhere)`, need: n, rewardMoney: 500 + n*80, rewardPeppermints: 10 + n*2 }; } },
+    { type: 'catch_rarity',   rarity: 'Rare',      make: (r) => { const n = 2 + Math.floor(r()*4); return { desc: `Catch ${n} Rare fish`, need: n, rewardMoney: 800 + n*200, rewardPeppermints: 20 + n*5 }; } },
+    { type: 'catch_rarity',   rarity: 'Epic',      make: (r) => { const n = 1 + Math.floor(r()*3); return { desc: `Catch ${n} Epic fish`, need: n, rewardMoney: 1500 + n*400, rewardPeppermints: 40 + n*10 }; } },
+    { type: 'catch_rarity',   rarity: 'Legendary', make: (r) => { const n = 1 + Math.floor(r()*2); return { desc: `Catch ${n} Legendary fish`, need: n, rewardMoney: 3000 + n*1000, rewardPeppermints: 80 + n*20 }; } },
+    { type: 'catch_island',   island: 'Ocean',     make: (r) => { const n = 3 + Math.floor(r()*5); return { desc: `Catch ${n} fish in the Ocean`, need: n, rewardMoney: 700 + n*120, rewardPeppermints: 15 + n*4 }; } },
+    { type: 'catch_event',    make: (r) => { const n = 2 + Math.floor(r()*4); return { desc: `Catch ${n} Fischmas event fish`, need: n, rewardMoney: 900 + n*180, rewardPeppermints: 30 + n*8 }; } },
+    { type: 'catch_island',   island: 'Sunstone Island', make: (r) => { const n = 2 + Math.floor(r()*4); return { desc: `Catch ${n} fish at Sunstone Island`, need: n, rewardMoney: 700 + n*150, rewardPeppermints: 15 + n*4 }; } },
+    { type: 'catch_island',   island: 'Roslit Bay', make: (r) => { const n = 3 + Math.floor(r()*4); return { desc: `Catch ${n} fish at Roslit Bay`, need: n, rewardMoney: 500 + n*100, rewardPeppermints: 10 + n*3 }; } },
+  ];
+}
+
+function ensureContracts(user) {
+  const dateKey = getDateKey();
+  if (!user || typeof user !== 'object') return { dateKey, list: [], claimedDateKey: '' };
+  if (!user.contracts || typeof user.contracts !== 'object') user.contracts = { dateKey: '', list: [], claimedDateKey: '' };
+  if (user.contracts.dateKey === dateKey && Array.isArray(user.contracts.list) && user.contracts.list.length === 3) return user.contracts;
+  const rand = seededRand(dateKey + '|' + (user.firstSeen || 0) + '|' + (user.level || 1));
+  const templates = buildContractTemplates();
+  // pick 3 different templates
+  const picks = [];
+  const used = new Set();
+  while (picks.length < 3 && used.size < templates.length) {
+    const idx = Math.floor(rand() * templates.length);
+    if (used.has(idx)) continue;
+    used.add(idx);
+    picks.push(templates[idx]);
+  }
+  const list = picks.map((t, i) => {
+    const base = t.make(rand);
+    return {
+      id: `c${i + 1}`,
+      type: t.type,
+      rarity: t.rarity || null,
+      island: t.island || null,
+      desc: base.desc,
+      need: base.need,
+      progress: 0,
+      done: false,
+      claimed: false,
+      rewardMoney: base.rewardMoney,
+      rewardPeppermints: base.rewardPeppermints,
+    };
+  });
+  user.contracts = { dateKey, list, claimedDateKey: user.contracts.claimedDateKey || '' };
+  return user.contracts;
+}
+
+function progressContracts(user, fish, island) {
+  if (!user || typeof user !== 'object') return [];
+  const contracts = ensureContracts(user);
+  const doneNow = [];
+  for (const c of contracts.list) {
+    if (c.done) continue;
+    let match = false;
+    if (c.type === 'catch_any') match = true;
+    else if (c.type === 'catch_rarity') match = fish.rarity === c.rarity;
+    else if (c.type === 'catch_island') match = island === c.island;
+    else if (c.type === 'catch_event') match = !!(FISH.find(x => x.name === fish.name && x.event));
+    if (match) {
+      c.progress = (c.progress || 0) + 1;
+      if (c.progress >= c.need) { c.done = true; doneNow.push(c); }
+    }
+  }
+  return doneNow;
+}
+
+// ─── Rod Mastery ────────────────────────────────────────────────────────────
+const ROD_MASTERY_LEVELS = [
+  { level: 1, catches: 10,   luck: 1.02, lure: 1.00, title: 'Trained' },
+  { level: 2, catches: 50,   luck: 1.04, lure: 1.00, title: 'Skilled' },
+  { level: 3, catches: 150,  luck: 1.06, lure: 1.02, title: 'Expert' },
+  { level: 4, catches: 400,  luck: 1.08, lure: 1.04, title: 'Veteran' },
+  { level: 5, catches: 1000, luck: 1.10, lure: 1.05, title: 'Mastered' },
+];
+
+function getRodMastery(user, rodName) {
+  const name = rodName || (user && user.equippedRod) || 'Basic Rod';
+  if (!user || typeof user !== 'object') return { catches: 0, level: 0, title: 'Untrained', luckMult: 1, lureMult: 1, next: ROD_MASTERY_LEVELS[0] || null };
+  if (!user.rodMastery) user.rodMastery = {};
+  const entry = user.rodMastery[name] || { catches: 0, level: 0 };
+  const catches = entry.catches || 0;
+  let level = 0;
+  for (const l of ROD_MASTERY_LEVELS) if (catches >= l.catches) level = l.level;
+  const cur = ROD_MASTERY_LEVELS.find(l => l.level === level) || null;
+  const next = ROD_MASTERY_LEVELS.find(l => l.level === level + 1) || null;
+  return {
+    catches,
+    level,
+    title: cur ? cur.title : 'Untrained',
+    luckMult: cur ? cur.luck : 1,
+    lureMult: cur ? cur.lure : 1,
+    next,
+  };
+}
+
+function addRodMasteryCatch(user, rodName) {
+  const name = rodName || (user && user.equippedRod) || 'Basic Rod';
+  if (!user || typeof user !== 'object') return { leveledUp: false, before: 0, after: 0, catches: 0, title: 'Untrained' };
+  if (!user.rodMastery) user.rodMastery = {};
+  const entry = user.rodMastery[name] || { catches: 0, level: 0 };
+  const before = getRodMastery(user, name).level;
+  entry.catches = (entry.catches || 0) + 1;
+  const afterInfo = (() => { const catches = entry.catches; let level = 0; for (const l of ROD_MASTERY_LEVELS) if (catches >= l.catches) level = l.level; return { level, catches }; })();
+  entry.level = afterInfo.level;
+  user.rodMastery[name] = entry;
+  return { leveledUp: afterInfo.level > before, before, after: afterInfo.level, catches: entry.catches, title: (ROD_MASTERY_LEVELS.find(l=>l.level===afterInfo.level)||{}).title || 'Untrained' };
+}
+
 function getRodBuff(user) {
   const rodName = user.equippedRod;
   const enchantId = user.rodEnchants && user.rodEnchants[rodName];
   const enchant = enchantId ? ROD_ENCHANTS[enchantId] : null;
-  if (!enchant) {
-    return {
-      luck: 1, lure: 1, xp: 1, weight: 1, money: 1, progress: 1,
-      forceMutation: null, mutationMult: 1,
-      duplicateChance: 0, duplicateMutation: null, duplicateMutationMult: 2.0,
-      weatherBoost: null, electricChance: 0,
-      abyssalChance: 0, relicChance: 1,
-      shinyChance: 0,
-      midasChance: 0,
-      freezeChance: 0, eventMutationChance: 0, eventMutations: null,
-    };
-  }
-  return {
+  const mastery = getRodMastery(user, rodName);
+  const base = !enchant ? {
+    luck: 1, lure: 1, xp: 1, weight: 1, money: 1, progress: 1,
+    forceMutation: null, mutationMult: 1,
+    duplicateChance: 0, duplicateMutation: null, duplicateMutationMult: 2.0,
+    weatherBoost: null, electricChance: 0,
+    abyssalChance: 0, relicChance: 1,
+    shinyChance: 0,
+    midasChance: 0,
+    freezeChance: 0, eventMutationChance: 0, eventMutations: null,
+  } : {
     luck: enchant.buff.luck || 1,
     lure: enchant.buff.lure || 1,
     xp: enchant.buff.xp || 1,
@@ -2528,17 +2749,25 @@ function getRodBuff(user) {
     eventMutationChance: enchant.buff.eventMutationChance || 0,
     eventMutations: enchant.buff.eventMutations || null,
   };
+  base.luck *= mastery.luckMult;
+  base.lure *= mastery.lureMult;
+  base.mastery = mastery;
+  return base;
 }
 
-function consumeItemForCast(user) {
+function consumeItemForCast(user, island) {
   const active = getActiveEffects(user);
   const rodBuff = getRodBuff(user);
+  const bait = consumeBaitForCast(user, island || (user && user.currentIsland) || 'Moosewood');
   return {
-    luckMult: (active.luck > 0 ? 1.5 : 1) * rodBuff.luck,
+    luckMult: (active.luck > 0 ? 1.5 : 1) * rodBuff.luck + (bait.luckAdd / 100),
     lureMult: (active.lure > 0 ? 1.3 : 1) * rodBuff.lure,
     xpMult: (active.xp > 0 ? 2 : 1) * rodBuff.xp,
     weightMult: (active.weight > 0 ? 1.2 : 1) * rodBuff.weight,
     moneyMult: (active.money > 0 ? 1.25 : 1) * rodBuff.money,
+    baitUsed: bait.used,
+    baitMutationBonus: bait.mutationBonus,
+    baitFestBonus: bait.festBonus,
   };
 }
 
@@ -2663,10 +2892,11 @@ function makeFish(rodName, effect, island, user) {
     if (em) addMutation(em.name);
   }
 
-  // Зимний ивент: естественный ролл новогодней мутации (усиливается в Northstar Borealis)
+  // Зимний ивент: естественный ролл новогодней мутации (усиливается в Northstar Borealis / наживкой)
   if (isWinterEventActive()) {
     let evChance = WINTER_EVENT.naturalMutationChance;
     if (weather.name === 'Northstar Borealis') evChance *= WINTER_EVENT.stormMutationChanceMult;
+    evChance += (effect.baitFestBonus || 0) + (effect.baitMutationBonus || 0);
     if (Math.random() < evChance) {
       const em = rollEventMutation();
       if (em) addMutation(em.name);
@@ -2719,6 +2949,7 @@ function castEmbed(session, user) {
   const weather = getWeather();
   const luckInfo = getTotalLuck(user);
   const travelActive = user.travelUntil > Date.now();
+  const where = travelActive ? `Ocean (sailing to ${user.travelTarget || 'island'})` : user.currentIsland;
 
   return new EmbedBuilder()
     .setTitle('🎣 Fishing')
@@ -2726,11 +2957,11 @@ function castEmbed(session, user) {
     .setDescription(
       `**Stage: Cast**\n\n` +
       `Press **Cast** to throw your line.\n` +
-      `Island: **${user.currentIsland}**\n` +
+      `Location: **${where}**\n` +
+      (travelActive ? `⛵ You can fish in the Ocean while traveling!\n` : '') +
       `Weather: ${weather.emoji} **${weather.name}**\n` +
       `Luck: **${luckInfo.luck}** (rod ${luckInfo.rodLuck} + weather ${luckInfo.weatherBoost} + potion ${luckInfo.potionLuck}) ×${luckInfo.enchantMult}\n` +
-      `Your buttons are personal — no one else can press them.` +
-      (travelActive ? `\n\n⛵ Traveling to **${user.travelTarget}**...` : '')
+      `Your buttons are personal — no one else can press them.`
     )
     .setFooter({ text: 'Fisch Bot · Stage 1/3' });
 }
@@ -3083,14 +3314,16 @@ function infoEmbed() {
       '`!items` — show items\n' +
       '`!useitem <name> [count]` — use potion\n' +
       '`!useallitems [all|name]` — use all (confirm)\n' +
-      '`!activepotions` — show active potion timers\n\n' +
+      '`!activepotions` — show active potion timers\n' +
+      '`!bait` — view/craft/equip bait (`!bait craft/use/none`)\n\n' +
       '**Rods**\n' +
       '`!rods` — view/buy/equip rods (paginated)\n' +
       '`!page <number>` — jump to rod page\n' +
       '`!equip <rod>` — equip owned rod\n' +
       '`!enchant <rod>` — enchant rod (needs Enchant Relic)\n' +
       '`!reenchant <rod>` — re-enchant rod (needs Enchant Relic)\n' +
-      '`!enchants` — list all rod enchantments\n\n' +
+      '`!enchants` — list all rod enchantments\n' +
+      '`!mastery [rod]` — rod mastery progress & bonus\n\n' +
       '**Items**\n' +
       '`!finditem` — search item (5s cd)\n' +
       '`!autofinditems` — auto-find items 1h ($10,000)\n\n' +
@@ -3127,8 +3360,10 @@ function infoEmbed() {
       '`!craft` — craft rods\n' +
       '`!tournament` — 30-min tournament\n' +
       '`!menu` — quick command menu\n\n' +
-      '**Leaderboard**\n' +
-      '`!top [money|fish|earned|level]`\n\n' +
+      '**Leaderboard & Progress**\n' +
+      '`!top [money|fish|earned|level]`\n' +
+      '`!achievements` (`!ach`) — achievements & rewards (`!ach claim <id>` / `!ach claimall`)\n' +
+      '`!contracts` — daily fishing contracts (`!contracts claim <1|2|3|all>`)\n\n' +
       '**Updates**\n' +
       '`!changelog` — update history (paginated)\n\n' +
       '**Settings**\n' +
@@ -3176,6 +3411,9 @@ function getFishbookGroups() {
     const list = FISH.filter(f => f.island === island);
     if (list.length > 0) groups.push({ name: island, fish: list });
   }
+  // Ocean — special location (fishing while traveling)
+  const ocean = FISH.filter(f => f.island === 'Ocean');
+  if (ocean.length > 0) groups.push({ name: 'Ocean', fish: ocean });
   return groups;
 }
 
@@ -3244,6 +3482,92 @@ function getFishbookTotalPages() {
   return groups.length + allPages;
 }
 
+// ─── Достижения ─────────────────────────────────────────────────────────────
+function countCaughtByRarity(user, rarity) {
+  let total = 0;
+  for (const f of FISH) {
+    if (f.rarity !== rarity) continue;
+    total += (user.fishbook && user.fishbook[f.name]) || 0;
+  }
+  return total;
+}
+
+function islandBestiaryProgress(user, island) {
+  const list = FISH.filter(f => f.island === island);
+  const caught = list.filter(f => ((user.fishbook && user.fishbook[f.name]) || 0) > 0).length;
+  return { caught, total: list.length, complete: list.length > 0 && caught === list.length };
+}
+
+function buildAchievements() {
+  const list = [
+    { id: 'secret_1',   name: 'Secret Hunter',    emoji: '🗝️', desc: 'Catch 1 Secret fish',   type: 'catch_rarity', rarity: 'Secret', count: 1,  rewardMoney: 5000,  rewardPeppermints: 100 },
+    { id: 'secret_5',   name: 'Secret Collector', emoji: '🔱', desc: 'Catch 5 Secret fish',   type: 'catch_rarity', rarity: 'Secret', count: 5,  rewardMoney: 25000, rewardPeppermints: 300 },
+    { id: 'mythic_1',   name: 'Mythic Moment',    emoji: '🌟', desc: 'Catch 1 Mythic fish',   type: 'catch_rarity', rarity: 'Mythic', count: 1,  rewardMoney: 3000,  rewardPeppermints: 50 },
+    { id: 'mythic_10',  name: 'Mythic Hunter',    emoji: '✨', desc: 'Catch 10 Mythic fish',  type: 'catch_rarity', rarity: 'Mythic', count: 10, rewardMoney: 15000, rewardPeppermints: 200 },
+    { id: 'mythic_50',  name: 'Mythic Master',    emoji: '💫', desc: 'Catch 50 Mythic fish',  type: 'catch_rarity', rarity: 'Mythic', count: 50, rewardMoney: 75000, rewardPeppermints: 800 },
+    { id: 'legendary_10', name:'Legendary Angler', emoji:'🏆', desc:'Catch 10 Legendary fish', type:'catch_rarity', rarity:'Legendary', count:10, rewardMoney: 5000, rewardPeppermints: 80 },
+    { id: 'legendary_50', name:'Legendary Master', emoji:'👑', desc:'Catch 50 Legendary fish', type:'catch_rarity', rarity:'Legendary', count:50, rewardMoney: 30000, rewardPeppermints: 400 },
+  ];
+  // Bestiary completion per island (including Ocean)
+  const islands = [...Object.keys(ISLANDS), 'Ocean'];
+  for (const isl of islands) {
+    const total = FISH.filter(f => f.island === isl).length;
+    if (total === 0) continue;
+    const id = 'bestiary_' + isl.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    list.push({
+      id,
+      name: `${isl} Bestiary`,
+      emoji: '📖',
+      desc: `Catch every fish on ${isl} (${total} fish)`,
+      type: 'bestiary',
+      island: isl,
+      count: total,
+      rewardMoney: Math.max(2000, total * 400),
+      rewardPeppermints: Math.max(30, total * 10),
+    });
+  }
+  return list;
+}
+
+function getAchievementProgress(user, ach) {
+  if (ach.type === 'catch_rarity') {
+    const have = countCaughtByRarity(user, ach.rarity);
+    return { have, need: ach.count, done: have >= ach.count };
+  }
+  if (ach.type === 'bestiary') {
+    const p = islandBestiaryProgress(user, ach.island);
+    return { have: p.caught, need: p.total, done: p.complete };
+  }
+  return { have: 0, need: ach.count || 1, done: false };
+}
+
+function achievementRewardText(ach) {
+  const parts = [];
+  if (ach.rewardMoney) parts.push(`$${ach.rewardMoney}`);
+  if (ach.rewardPeppermints) parts.push(`🍬 ${ach.rewardPeppermints} Peppermints`);
+  if (ach.rewardRod) parts.push(`🎣 ${ach.rewardRod}`);
+  return parts.join(', ') || '—';
+}
+
+function achievementsEmbed(user, page = 1) {
+  const all = buildAchievements();
+  const perPage = 10;
+  const totalPages = Math.max(1, Math.ceil(all.length / perPage));
+  page = Math.max(1, Math.min(page, totalPages));
+  const slice = all.slice((page - 1) * perPage, page * perPage);
+  const lines = slice.map(ach => {
+    const p = getAchievementProgress(user, ach);
+    const claimed = !!(user.achievements && user.achievements.claimed && user.achievements.claimed[ach.id]);
+    const status = claimed ? '✅ Claimed' : p.done ? '🎁 Ready' : `🔒 ${p.have}/${p.need}`;
+    return `${ach.emoji} **${ach.name}** — ${ach.desc}\n${status} • Reward: ${achievementRewardText(ach)} • id: \`${ach.id}\``;
+  }).join('\n\n');
+  return new EmbedBuilder()
+    .setTitle(`🏅 Achievements (${page}/${totalPages})`)
+    .setColor(0xFFD166)
+    .setDescription(lines + '\n\nUse `!ach claim <id>` to claim a reward, or `!ach claimall` for all ready rewards.')
+    .setFooter({ text: 'Catch fish, complete bestiaries, earn rewards' });
+}
+
 // ─── Лавка за Peppermints (Fischmas) ─────────────────────────────────────────
 const PEPPERMINT_SHOP = [
   { key: 'candycane',     name: 'Candy Cane Rod',    cost: 150,  type: 'rod',  desc: 'Festive (2.4×) passive rod.' },
@@ -3308,6 +3632,29 @@ function buyPeppermintItem(user, item) {
 
 // ─── Чейнджлог обновлений ────────────────────────────────────────────────────
 const CHANGELOG = [
+  {
+    version: 'v2.5.0',
+    date: '2026-12-30',
+    title: 'Daily Contracts, Rod Mastery & Startup Notify',
+    changes: [
+      '📜 **Daily contracts (`!contracts`)** — 3 daily fishing contracts (catch fish/rarity/island/Ocean/Fischmas) with money + 🍬 Peppermints rewards. Claim with `!contracts claim <1|2|3|all>`.',
+      '🎣 **Rod Mastery (`!mastery [rod]`)** — each rod gains mastery from catches (Lv1-Lv5: Trained→Mastered) with small luck/lure bonuses applied automatically.',
+      '✅ **Startup notification** — on bot restart/startup it sends a "bot successfully launched" embed to the last active channel.',
+      '🧩 Integrated mastery/contract progress into catches (including autocast).',
+    ],
+  },
+  {
+    version: 'v2.4.0',
+    date: '2026-12-30',
+    title: 'Ocean Travel Fishing, Bait, Achievements & Smart Reminders',
+    changes: [
+      '🌊 **Ocean + fishing while traveling:** during `!travel` you can now `!cast` and fish in the **Ocean** (free, always available). Added 12 Ocean fish (Cod, Haddock, Amberjack, Halibut, Sailfish, Flying Fish, Swordfish, Bluefin Tuna, Dolphin, Sawfish, Oarfish, Colossal Squid).',
+      '🪱 **Bait system (idea implemented):** craft bait from fish (`!bait craft <name>`), equip it (`!bait use <name>`), and get a bonus on your next catch (luck / festive mutation chance). Recipes: Worm, Shrimp, Fish, Holy, Festive, Ocean bait.',
+      '🏅 **Achievements:** `!achievements` / `!ach` — rewards for catching Secret/Mythic/Legendary fish (milestones) and for completing full island bestiaries (including Ocean). Claim with `!ach claim <id>` or `!ach claimall`.',
+      '💡 **Smarter reminders:** new players (<2h playtime) get reminders every 1 minute, active players (2h+) every 15 minutes (channel reminder loop, interval-gated).',
+      '📋 Updated `!info`/menu/islands text (Ocean note) and fishbook group for Ocean.',
+    ],
+  },
   {
     version: 'v2.3.0',
     date: '2026-12-30',
@@ -3675,8 +4022,8 @@ client.on('interactionCreate', async (interaction) => {
 
     if (shakeCount === 0) {
       session.stage = 'bite';
-      const effect = consumeItemForCast(user);
-      session.fish = makeFish(user.equippedRod, effect, user.currentIsland, user);
+      const effect = consumeItemForCast(user, getFishingIsland(user));
+      session.fish = makeFish(user.equippedRod, effect, getFishingIsland(user), user);
       if (!session.fish) {
         clearSession(session);
         return interaction.update({ embeds: [failedEmbed('No fish available at this island.')], components: [] });
@@ -3733,8 +4080,8 @@ client.on('interactionCreate', async (interaction) => {
 
     session.stage = 'bite';
     const user = getUser(userId);
-    const effect = consumeItemForCast(user);
-    session.fish = makeFish(user.equippedRod, effect, user.currentIsland, user);
+    const effect = consumeItemForCast(user, getFishingIsland(user));
+    session.fish = makeFish(user.equippedRod, effect, getFishingIsland(user), user);
     if (!session.fish) {
       clearSession(session);
       return interaction.update({ embeds: [failedEmbed('No fish available at this island.')], components: [] });
@@ -3798,6 +4145,8 @@ client.on('interactionCreate', async (interaction) => {
     if (fish.mutation) user.stats.mutations += 1;
     const leveled = addXP(user, fish.xp || 10);
     questProgress(user, fish);
+    const masteryUp = addRodMasteryCatch(user, user.equippedRod);
+    const contractsDone = progressContracts(user, fish, getFishingIsland(user));
     const gotRelic = tryDropRelic(user);
     const gotPep = grantCatchPeppermints(user, fish);
     saveData();
@@ -3805,8 +4154,10 @@ client.on('interactionCreate', async (interaction) => {
     clearSession(session);
     const embed = caughtEmbed(fish, user);
     if (leveled) embed.addFields({ name: '🎉 LEVEL UP!', value: `You are now level **${user.level}**` });
+    if (masteryUp && masteryUp.leveledUp) embed.addFields({ name: '🎣 Rod Mastery!', value: `**${user.equippedRod}** reached mastery **Lv.${masteryUp.after}** (${masteryUp.title})!` });
     if (gotRelic) embed.addFields({ name: '🔮 Enchant Relic!', value: 'You found an **Enchant Relic**!' });
     if (gotPep) embed.addFields({ name: '🍬 Peppermints!', value: `+**${gotPep}** Peppermints (total: **${user.peppermints}**)` });
+    if (contractsDone && contractsDone.length) embed.addFields({ name: '📜 Contract Complete!', value: contractsDone.map(c => `**${c.desc}**`).join('\n') });
     if (hadDuplicate) embed.addFields({ name: '✨ Caught Fish Duplicated!', value: 'Your catch was duplicated!' });
 
     return interaction.editReply({ embeds: [embed], components: [] });
@@ -3881,6 +4232,12 @@ client.on('messageCreate', async (message) => {
   const cmd = args.shift().toLowerCase();
   const user = getUser(message.author.id);
   lastActiveChannelId = message.channel.id;
+  lastActiveUserId = message.author.id;
+  if (data.lastChannelId !== message.channel.id) { data.lastChannelId = message.channel.id; }
+  const nowSeen = Date.now();
+  const delta = Math.max(0, nowSeen - (user.lastSeen || nowSeen));
+  if (delta < 10 * 60 * 1000) user.playTimeMs = (user.playTimeMs || 0) + delta; // count only active gaps <10min
+  user.lastSeen = nowSeen;
 
   // ─── Админ-команды ──────────────────────────────────────────────────────────
 const ADMIN_ID = '501333586490949634';
@@ -4330,7 +4687,11 @@ if (cmd === 'rodbook') {
       { label: 'Sell All', value: 'sellall', description: 'Sell all fish' },
       { label: 'Rods', value: 'rods', description: 'View rods' },
       { label: 'Enchants', value: 'enchants', description: 'All rod enchantments' },
+      { label: 'Bait', value: 'bait', description: 'Craft/equip bait' },
+      { label: 'Mastery', value: 'mastery', description: 'Rod mastery progress' },
       { label: 'Quests', value: 'quests', description: 'Show quests' },
+      { label: 'Contracts', value: 'contracts', description: 'Daily contracts' },
+      { label: 'Achievements', value: 'achievements', description: 'Achievements & rewards' },
       { label: 'Islands', value: 'islands', description: 'List islands' },
       { label: 'Boats', value: 'boats', description: 'Buy/equip boats' },
       { label: 'Weather', value: 'weather', description: 'Current weather' },
@@ -4394,11 +4755,6 @@ if (cmd === 'rodbook') {
   if (cmd === 'cast' || cmd === 'c') {
     weatherChannelId = message.channel.id;
 
-    if (user.travelUntil > Date.now()) {
-      const left = Math.ceil((user.travelUntil - Date.now()) / 1000);
-      return message.reply(`⛵ You are traveling to **${user.travelTarget}**. Arrives in **${left}s**.`);
-    }
-
     const now = Date.now();
     if (now - user.lastCast < 3000) {
       const wait = Math.ceil((3000 - (now - user.lastCast)) / 1000);
@@ -4427,8 +4783,8 @@ if (cmd === 'rodbook') {
 
     if (shakeCount === 0) {
       session.stage = 'bite';
-      const effect = consumeItemForCast(user);
-      session.fish = makeFish(user.equippedRod, effect, user.currentIsland, user);
+      const effect = consumeItemForCast(user, getFishingIsland(user));
+      session.fish = makeFish(user.equippedRod, effect, getFishingIsland(user), user);
       if (!session.fish) {
         clearSession(session);
         return message.reply('❌ No fish available at this island.');
@@ -4558,6 +4914,8 @@ if (cmd === 'rodbook') {
     if (fish.mutation) user.stats.mutations += 1;
     const leveled = addXP(user, fish.xp || 10);
     questProgress(user, fish);
+    const masteryUp = addRodMasteryCatch(user, user.equippedRod);
+    const contractsDone = progressContracts(user, fish, getFishingIsland(user));
     const gotRelic = tryDropRelic(user);
     const gotPep = grantCatchPeppermints(user, fish);
     saveData();
@@ -4565,8 +4923,10 @@ if (cmd === 'rodbook') {
     clearSession(session);
     const embed = caughtEmbed(fish, user);
     if (leveled) embed.addFields({ name: '🎉 LEVEL UP!', value: `You are now level **${user.level}**` });
+    if (masteryUp && masteryUp.leveledUp) embed.addFields({ name: '🎣 Rod Mastery!', value: `**${user.equippedRod}** reached mastery **Lv.${masteryUp.after}** (${masteryUp.title})!` });
     if (gotRelic) embed.addFields({ name: '🔮 Enchant Relic!', value: 'You found an **Enchant Relic**!' });
     if (gotPep) embed.addFields({ name: '🍬 Peppermints!', value: `+**${gotPep}** Peppermints (total: **${user.peppermints}**)` });
+    if (contractsDone && contractsDone.length) embed.addFields({ name: '📜 Contract Complete!', value: contractsDone.map(c => `**${c.desc}**`).join('\n') });
     if (hadDuplicate) embed.addFields({ name: '✨ Caught Fish Duplicated!', value: 'Your catch was duplicated!' });
 
     return message.reply({ embeds: [embed] });
@@ -5424,6 +5784,147 @@ if (cmd === 'rodbook') {
     });
   }
 
+  if (cmd === 'mastery' || cmd === 'rodmastery') {
+    const rodName = args.join(' ').trim() || user.equippedRod;
+    const rod = RODS[rodName];
+    if (!rod) return message.reply('❌ Unknown rod. Usage: `!mastery [rod name]`');
+    const m = getRodMastery(user, rodName);
+    const next = m.next ? `Next: Lv.${m.next.level} (${m.next.title}) at ${m.next.catches} catches` : 'MAX LEVEL';
+    const barMax = m.next ? m.next.catches : ROD_MASTERY_LEVELS[ROD_MASTERY_LEVELS.length-1].catches;
+    return message.reply({
+      embeds: [new EmbedBuilder()
+        .setTitle(`🎣 Rod Mastery — ${rodName}`)
+        .setColor(0x8E44AD)
+        .setDescription(
+          `Level: **Lv.${m.level}** (${m.title})\n` +
+          `Catches: **${m.catches}**\n` +
+          `Bonus: +${Math.round((m.luckMult - 1) * 100)}% luck, +${Math.round((m.lureMult - 1) * 100)}% lure\n` +
+          `${next}`
+        )
+        .setFooter({ text: 'Mastery increases as you catch fish with this rod.' })]
+    });
+  }
+
+  if (cmd === 'bait' || cmd === 'baits') {
+    const sub = (args[0] || '').toLowerCase();
+    if (sub === 'use' || sub === 'equip') {
+      const name = args.slice(1).join(' ');
+      const b = getBait(name);
+      if (!b) return message.reply('❌ Unknown bait. Use `!bait` to see baits.');
+      if ((user.bait?.[b.name] || 0) <= 0) return message.reply(`❌ You don't have **${b.name}**. Craft it with \`!bait craft ${b.name}\`.`);
+      user.equippedBait = b.name;
+      saveData();
+      return message.reply(`${b.emoji} Equipped **${b.name}** (x${user.bait[b.name]}). It will be consumed on your next catch.`);
+    }
+    if (sub === 'none' || sub === 'unequip') {
+      user.equippedBait = null;
+      saveData();
+      return message.reply('✅ Bait unequipped.');
+    }
+    if (sub === 'craft') {
+      const name = args.slice(1).join(' ');
+      const b = getBait(name);
+      if (!b) return message.reply('❌ Unknown bait. Use `!bait` to see recipes.');
+      const inv = user.inventory || [];
+      // find matching fish indexes
+      const matches = [];
+      for (let i = 0; i < inv.length; i++) {
+        const f = inv[i];
+        const base = FISH.find(x => x.name === f.name);
+        if (!base) continue;
+        if (b.craft.eventFish && base.event) matches.push(i);
+        else if (b.craft.oceanFish && base.island === 'Ocean') matches.push(i);
+        else if (b.craft.anyRarity && base.rarity === b.craft.anyRarity) matches.push(i);
+      }
+      if (matches.length < b.craft.count) {
+        const need = b.craft.eventFish ? 'Fischmas event fish' : b.craft.oceanFish ? 'Ocean fish' : `${b.craft.anyRarity} fish`;
+        return message.reply(`❌ Need **${b.craft.count} ${need}** in inventory to craft **${b.name}** (you have ${matches.length}).`);
+      }
+      // remove from end to keep indexes stable
+      const toRemove = matches.slice(-b.craft.count).sort((a,b)=>b-a);
+      for (const idx of toRemove) inv.splice(idx, 1);
+      if (!user.bait) user.bait = {};
+      user.bait[b.name] = (user.bait[b.name] || 0) + (b.craft.gives || 1);
+      saveData();
+      return message.reply(`${b.emoji} Crafted **${b.craft.gives || 1}x ${b.name}**! You now have x${user.bait[b.name]}. Equip with \`!bait use ${b.name}\`.`);
+    }
+    // list
+    const lines = Object.values(BAITS).map(b => {
+      const owned = (user.bait && user.bait[b.name]) || 0;
+      const eq = user.equippedBait === b.name ? ' ✅ equipped' : '';
+      const need = b.craft.eventFish ? `${b.craft.count} Fischmas fish` : b.craft.oceanFish ? `${b.craft.count} Ocean fish` : `${b.craft.count} ${b.craft.anyRarity} fish`;
+      return `${b.emoji} **${b.name}** — ${b.desc}\nCraft: ${need} → ${b.craft.gives} | You have: x${owned}${eq}`;
+    }).join('\n\n');
+    return message.reply({
+      embeds: [new EmbedBuilder()
+        .setTitle('🪱 Bait')
+        .setColor(0x8D6E63)
+        .setDescription(`Craft bait from fish, equip it, and get a bonus on your next catch.\n\n${lines}\n\nCommands: \`!bait craft <name>\`, \`!bait use <name>\`, \`!bait none\``)]
+    });
+  }
+
+  if (cmd === 'contracts' || cmd === 'contract' || cmd === 'dailycontracts') {
+    const sub = (args[0] || '').toLowerCase();
+    const contracts = ensureContracts(user);
+    if (sub === 'claim') {
+      const which = (args[1] || '').toLowerCase();
+      const targets = (which === 'all')
+        ? contracts.list.filter(c => c.done && !c.claimed)
+        : contracts.list.filter(c => (c.id === which || c.id === 'c' + which || String(contracts.list.indexOf(c) + 1) === which) && c.done && !c.claimed);
+      if (targets.length === 0) return message.reply('❌ No completed contracts to claim. Use `!contracts` to see progress.');
+      let money = 0, pep = 0;
+      for (const c of targets) { c.claimed = true; money += c.rewardMoney || 0; pep += c.rewardPeppermints || 0; }
+      user.money += money;
+      user.peppermints = (user.peppermints || 0) + pep;
+      saveData();
+      return message.reply(`📜 Claimed ${targets.length} contract(s)! Reward: **$${money}**, 🍬 **${pep}** Peppermints.`);
+    }
+    const lines = contracts.list.map((c, i) => {
+      const status = c.claimed ? '✅ Claimed' : c.done ? '🎁 Ready to claim' : `🔄 ${c.progress}/${c.need}`;
+      return `**${i + 1}.** ${c.desc}\n${status} • Reward: $${c.rewardMoney}, 🍬 ${c.rewardPeppermints}`;
+    }).join('\n\n');
+    return message.reply({
+      embeds: [new EmbedBuilder()
+        .setTitle(`📜 Daily Contracts (${contracts.dateKey})`)
+        .setColor(0x00B8D9)
+        .setDescription(lines + '\n\nUse `!contracts claim <1|2|3|all>` to claim completed contracts. New contracts every day (UTC).')]
+    });
+  }
+
+  if (cmd === 'achievements' || cmd === 'ach' || cmd === 'achievement') {
+    const sub = (args[0] || '').toLowerCase();
+    if (sub === 'claim' || sub === 'claimall') {
+      const want = (args[1] || '').toLowerCase();
+      const all = buildAchievements();
+      const toClaim = [];
+      for (const ach of all) {
+        const claimed = !!(user.achievements && user.achievements.claimed && user.achievements.claimed[ach.id]);
+        if (claimed) continue;
+        const p = getAchievementProgress(user, ach);
+        if (!p.done) continue;
+        if (sub === 'claimall' || want === 'all' || ach.id.toLowerCase() === want) toClaim.push(ach);
+      }
+      if (toClaim.length === 0) {
+        return message.reply(sub === 'claimall' ? '❌ No ready achievements to claim.' : '❌ Nothing to claim. Use `!ach` to see achievement IDs and progress.');
+      }
+      let totalMoney = 0;
+      let totalPep = 0;
+      for (const ach of toClaim) {
+        user.achievements.claimed[ach.id] = true;
+        totalMoney += ach.rewardMoney || 0;
+        totalPep += ach.rewardPeppermints || 0;
+        if (ach.rewardRod && !user.rods.includes(ach.rewardRod)) user.rods.push(ach.rewardRod);
+      }
+      user.money += totalMoney;
+      user.peppermints = (user.peppermints || 0) + totalPep;
+      saveData();
+      const names = toClaim.map(a => a.name).join(', ');
+      return message.reply(`🏅 Claimed **${toClaim.length}** achievement(s): ${names}\nReward: $${totalMoney}, 🍬 ${totalPep} Peppermints`);
+    }
+    const page = Math.max(1, parseInt(args[0], 10) || 1);
+    return message.reply({ embeds: [achievementsEmbed(user, page)] });
+  }
+
   if (cmd === 'changelog' || cmd === 'changelogs' || cmd === 'updates') {
     const total = getChangelogTotalPages();
     return message.reply({
@@ -5526,7 +6027,11 @@ if (cmd === 'fishbook') {
     }
 
     return message.reply({
-      embeds: [new EmbedBuilder().setTitle('🏝️ Islands').setColor(0x00AAFF).setDescription(lines.join('\n\n') + '\n\nSelect an island below or use `!travel <island>` \n\nor unlock an island with `!unlock <island>`.')],
+      embeds: [new EmbedBuilder().setTitle('🏝️ Islands').setColor(0x00AAFF).setDescription(
+        lines.join('\n\n') +
+        '\n\n🌊 **Ocean** — free, always available while traveling (`!travel <island>` then `!cast` during the trip).' +
+        '\n\nSelect an island below or use `!travel <island>` \n\nor unlock an island with `!unlock <island>`.'
+      )],
       components,
     });
   }
@@ -6240,10 +6745,28 @@ client.once('clientReady', async () => {
   if (!data.users) data.users = {};
   if (!data.guilds) data.guilds = {};
   if (!data.tournaments) data.tournaments = {};
+  if (!data.settings) data.settings = {};
   saveData();
   savePrivate();
   startWeatherLoop();
   startReminderLoop();
+
+  // Уведомление о перезапуске/запуске
+  try {
+    const notifyChannelId = data.lastChannelId || (data.settings && data.settings.notifyChannelId) || null;
+    if (notifyChannelId) {
+      const ch = await client.channels.fetch(notifyChannelId).catch(() => null);
+      if (ch && typeof ch.send === 'function') {
+        await ch.send({ embeds: [new EmbedBuilder()
+          .setTitle('✅ Bot is online')
+          .setColor(0x00FF88)
+          .setDescription(`**fischscord** был успешно запущен / перезапущен.\nTime: <t:${Math.floor(Date.now()/1000)}:F>`)
+        ] }).catch(() => {});
+      }
+    }
+  } catch (e) {
+    console.error('[Startup notify] failed:', e?.message || e);
+  }
 });
 
 client.login(process.env.DISCORD_TOKEN);
