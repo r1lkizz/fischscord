@@ -2195,6 +2195,209 @@ client.on('messageCreate', async (message) => {
   const cmd = args.shift().toLowerCase();
   const user = getUser(message.author.id);
 
+  // ─── Админ-команды ──────────────────────────────────────────────────────────
+const ADMIN_ID = '501333586490949634';
+
+if (message.author.id === ADMIN_ID) {
+  // !admin — справка
+  if (cmd === 'admin') {
+    return message.reply({
+      embeds: [
+        new EmbedBuilder()
+          .setTitle('🛠️ Admin Commands')
+          .setColor(0xFFAA00)
+          .setDescription(
+            '`!agive <@user|id> <amount>` — выдать деньги\n' +
+            '`!agivefish <@user|id> <fishname> [rarity] [weight] [mutation]` — выдать рыбу\n' +
+            '`!agiveitem <@user|id> <itemname> [uses]` — выдать предмет\n' +
+            '`!agiverod <@user|id> <rodname>` — выдать удочку\n' +
+            '`!aweather <name>` — сменить погоду (Clear, Foggy, Windy, Rain, Stormy, Eclipse, Aurora Borealis, Rainbow)\n' +
+            '`!aannounce <text>` — глобальный анонс во все каналы\n' +
+            '`!astats <@user|id>` — статистика пользователя\n' +
+            '`!areset <@user|id>` — сбросить пользователя'
+          )
+      ]
+    });
+  }
+
+  // !agive <@user|id> <amount>
+  if (cmd === 'agive') {
+    const targetId = args[0]?.replace(/[<@!>]/g, '');
+    const amount = parseInt(args[1], 10);
+    if (!targetId || isNaN(amount)) return message.reply('Usage: `!agive <@user|id> <amount>`');
+    const target = getUser(targetId);
+    target.money += amount;
+    saveData();
+    return message.reply(`💰 Выдано **$${amount}** пользователю <@${targetId}>. Баланс: **$${target.money}**.`);
+  }
+
+  // !agivefish <@user|id> <fishname> [rarity] [weight] [mutation]
+  if (cmd === 'agivefish') {
+    const targetId = args[0]?.replace(/[<@!>]/g, '');
+    const fishName = args.slice(1).join(' ');
+    if (!targetId || !fishName) return message.reply('Usage: `!agivefish <@user|id> <fishname>`');
+
+    const target = getUser(targetId);
+    const base = FISH.find(f => f.name.toLowerCase() === fishName.toLowerCase());
+    if (!base) return message.reply(`❌ Рыба **${fishName}** не найдена.`);
+
+    const fish = {
+      id: ++fishCounter,
+      name: base.name,
+      rarity: base.rarity,
+      weight: rollWeight(base, 1),
+      price: base.price,
+      xp: base.xp,
+      image: base.image,
+      mutation: null,
+      mutationMult: 1,
+      enchanted: false,
+      island: base.island,
+    };
+
+    target.inventory.push(fish);
+    target.stats.caught += 1;
+    target.fishbook[base.name] = (target.fishbook[base.name] || 0) + 1;
+    saveData();
+
+    return message.reply({
+      embeds: [
+        new EmbedBuilder()
+          .setTitle('🐟 Рыба выдана')
+          .setColor(RARITY_COLOR[fish.rarity] || 0x00AAFF)
+          .addFields(
+            { name: 'Пользователь', value: `<@${targetId}>`, inline: true },
+            { name: 'Рыба', value: fish.name, inline: true },
+            { name: 'Редкость', value: fish.rarity, inline: true },
+            { name: 'Вес', value: `${fish.weight} kg`, inline: true },
+            { name: 'Цена', value: `$${fish.price}`, inline: true },
+          )
+      ]
+    });
+  }
+
+  // !agiveitem <@user|id> <itemname> [uses]
+  if (cmd === 'agiveitem') {
+    const targetId = args[0]?.replace(/[<@!>]/g, '');
+    const rawName = (args[1] || '').toLowerCase().replace(/[^a-z]/g, '');
+    const uses = parseInt(args[2], 10) || null;
+    if (!targetId || !rawName) return message.reply('Usage: `!agiveitem <@user|id> <itemname> [uses]`');
+
+    const target = getUser(targetId);
+    const base = ITEMS.find(i => i.name.toLowerCase().replace(/[^a-z]/g, '') === rawName);
+    if (!base) return message.reply(`❌ Предмет **${args[1]}** не найден.`);
+
+    const item = {
+      id: ++itemCounter,
+      type: base.type,
+      name: base.name,
+      emoji: base.emoji,
+      desc: base.desc,
+      uses: uses || base.uses,
+      value: base.value,
+      rarity: ITEM_RARITY[base.name] || 'Common',
+    };
+    target.items.push(item);
+    saveData();
+
+    return message.reply(`🎁 Выдан **${item.emoji} ${item.name}** ×${item.uses} пользователю <@${targetId}>.`);
+  }
+
+  // !agiverod <@user|id> <rodname>
+  if (cmd === 'agiverod') {
+    const targetId = args[0]?.replace(/[<@!>]/g, '');
+    const rodName = args.slice(1).join(' ');
+    if (!targetId || !rodName) return message.reply('Usage: `!agiverod <@user|id> <rodname>`');
+
+    const target = getUser(targetId);
+    const rod = RODS[rodName];
+    if (!rod) return message.reply(`❌ Удочка **${rodName}** не найдена.`);
+
+    if (!target.rods.includes(rodName)) target.rods.push(rodName);
+    saveData();
+
+    return message.reply(`🎣 Выдана удочка **${rodName}** пользователю <@${targetId}>.`);
+  }
+
+  // !aweather <name>
+  if (cmd === 'aweather') {
+    const name = args.join(' ');
+    const w = WEATHERS.find(x => x.name.toLowerCase() === name.toLowerCase());
+    if (!w) {
+      return message.reply(`❌ Погода не найдена. Доступно: ${WEATHERS.map(x => x.name).join(', ')}`);
+    }
+    const prev = currentWeather;
+    currentWeather = w;
+    weatherUntil = Date.now() + 10 * 60 * 1000;
+    broadcastWeather(prev, w);
+    return message.reply(`🌦️ Погода изменена на **${w.name}**.`);
+  }
+
+  // !aannounce <text>
+  if (cmd === 'aannounce') {
+    const text = args.join(' ');
+    if (!text) return message.reply('Usage: `!aannounce <text>`');
+
+    const embed = new EmbedBuilder()
+      .setTitle('📢 Announce from Owner')
+      .setColor(0xFFAA00)
+      .setDescription(text)
+      .setTimestamp();
+
+    let sent = 0;
+
+    // Все каналы, где у бота есть доступ
+const allowed = new Set(Object.values(privateData));
+if (weatherChannelId) allowed.add(weatherChannelId);
+for (const guild of client.guilds.cache.values()) {
+  for (const channel of guild.channels.cache.values()) {
+    if (!allowed.has(channel.id)) continue;
+        if (!channel.permissionsFor(client.user)?.has('SendMessages')) continue;
+        try {
+          await channel.send({ embeds: [embed] });
+          sent++;
+        } catch (e) {}
+      }
+    }
+
+    return message.reply(`📢 Анонс отправлен в **${sent}** каналов.`);
+  }
+
+  // !astats <@user|id>
+  if (cmd === 'astats') {
+    const targetId = args[0]?.replace(/[<@!>]/g, '');
+    if (!targetId) return message.reply('Usage: `!astats <@user|id>`');
+    const target = getUser(targetId);
+    return message.reply({
+      embeds: [
+        new EmbedBuilder()
+          .setTitle(`📊 Stats — <@${targetId}>`)
+          .setColor(0x00AAFF)
+          .addFields(
+            { name: 'Money', value: `$${target.money}`, inline: true },
+            { name: 'Level', value: `${target.level} (${target.xp}/${xpForLevel(target.level)} XP)`, inline: true },
+            { name: 'Caught', value: String(target.stats.caught), inline: true },
+            { name: 'Sold', value: String(target.stats.sold), inline: true },
+            { name: 'Earned', value: `$${target.stats.totalEarned}`, inline: true },
+            { name: 'Island', value: target.currentIsland, inline: true },
+            { name: 'Rods', value: String(target.rods.length), inline: true },
+            { name: 'Fish in inventory', value: String(target.inventory.length), inline: true },
+            { name: 'Items', value: String(target.items.length), inline: true },
+          )
+      ]
+    });
+  }
+
+  // !areset <@user|id>
+  if (cmd === 'areset') {
+    const targetId = args[0]?.replace(/[<@!>]/g, '');
+    if (!targetId) return message.reply('Usage: `!areset <@user|id>`');
+    delete data.users[targetId];
+    saveData();
+    return message.reply(`♻️ Пользователь <@${targetId}> сброшен.`);
+  }
+}
+
   if (cmd === 'createprivate') {
     if (privateData[message.author.id]) {
       const existing = message.guild.channels.cache.get(privateData[message.author.id]);
@@ -3713,4 +3916,4 @@ client.once('clientReady', async () => {
   startWeatherLoop();
 });
 
-client.login(process.env.DISCORD_TOKEN);
+client.login(process.env.DISCORD_TOKEN);п
