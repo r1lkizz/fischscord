@@ -188,6 +188,9 @@ const ISLAND_IMAGES = {
   'The Depths': null,
   'Desolate Deep': null,
   'Keepers Altar': null,
+  'Sunstone Island': 'https://wsrv.nl/?url=static.wikia.nocookie.net/fisch/images/5/57/Sunstone.png&w=512&h=256&output=png',
+  Atlantis: 'https://wsrv.nl/?url=static.wikia.nocookie.net/fisch/images/e/ee/Atlantis.png&w=512&h=256&output=png',
+  Nevermoor: 'https://wsrv.nl/?url=static.wikia.nocookie.net/fisch/images/3/3e/Northern_Expedition_entrance_portal.png&w=512&h=256&output=png',
 };
 
 const IMG = {
@@ -276,6 +279,52 @@ const IMG = {
   SeraphOfTheSea: wiki('...'),
   AetherFish: wiki('...'),
 
+  // Sunstone Island
+  Glassfish: wiki('0/01/Glassfish.png'),
+  Sweetfish: wiki('e/ed/Sweetfish.png'),
+  Chinfish: wiki('3/30/Chinfish.png'),
+  LongtailBass: wiki('4/4f/Longtail_Bass.png'),
+  MahiMahi: wiki('0/00/Mahi_Mahi.png'),
+  Napoleonfish: wiki('f/f0/Napoleonfish.png'),
+  Sunfish: wiki('1/14/Sunfishh.png'),
+  Wiifish: wiki('a/a9/Wiifish.png'),
+  Voltfish: wiki('8/8a/Voltfish.png'),
+  Tartaruga: wiki('0/02/Tartaruga.png'),
+  SpeedCore: wiki('1/13/Speed_Core.png'),
+  CrustalColossus: wiki('e/ec/CrustalColossusRender.png'),
+
+  // Atlantis
+  AquaScribe: wiki('8/83/Aqua_Scribe.png'),
+  AtlanteanAnchovy: wiki('b/b7/Atlantean_Anchovy.png'),
+  StaticRay: wiki('f/f1/Static_Ray.png'),
+  TempleDrifter: wiki('5/52/Temple_Drifter.png'),
+  TitanTuna: wiki('a/ae/Titan_Tuna_High_Quality.png'),
+  MarbleMaiden: wiki('2/29/Marble_Maiden_Bestiary.png'),
+  StormEel: wiki('e/e1/Storm_Eel.png'),
+  ThunderBass: wiki('7/74/Thunder_Bass_Bestiary.png'),
+  EldritchHorror: wiki('e/ec/Eldritch_Horror_Bestiary.jpg'),
+  TritonsHerald: wiki('2/2e/Triton%27s_Herald.png'),
+  DeepEmperor: wiki('3/33/Deep_Emperor.png'),
+  KrakensHerald: wiki('6/64/Kraken%27s_Herald.png'),
+  AbyssalKing: wiki('5/54/Abyssal_King.PNG'),
+  DeepBehemoth: wiki('2/20/Deep_Behemoth.png'),
+  ThunderSerpent: wiki('1/12/Thunder_Serpent.png'),
+  AbyssalGoliath: wiki('5/5e/Abyssal_Goliath.png'),
+  VoidEmperor: wiki('7/79/Void_Emperor.png'),
+  KingJellyfish: wiki('6/64/King_Jellyfish.png'),
+  GiantManta: wiki('7/7f/Giant_Manta.png'),
+  StormcloudAngelfish: wiki('7/7f/Stormcloud_Angelfish.png'),
+  LightningPike: wiki('9/90/Glossy_Lightning_Pike.png'),
+
+  // Nevermoor / Frozen Furnace
+  GlassDiamond: wiki('f/fd/Glass_Diamond.png'),
+  FrozenWalnut: wiki('8/8d/Frozen_Walnut_Render.png'),
+  BorealisSnapper: wiki('1/16/Screenshot_2024-12-21_at_5.56.12_PM.png'),
+  FrostjawCod: wiki('6/6d/Big_Frostjaw_Cod.jpg'),
+  IcebreakerHaddock: wiki('e/e2/Aurora_Icebreaker_Haddock_V1.png'),
+  AuroraTrout: wiki('0/09/Aurora_Aurora_Trout.png'),
+  IcebeardShark: wiki('9/92/Icebeard_Shark.png'),
+
   BasicRod: wiki('1/1a/Basic_Rod.png'),
   FlimsyRod: 'https://static.wikitide.net/fischwiki/thumb/e/e5/Flimsy_Rod.png/200px-Flimsy_Rod.png',
   CarbonRod: 'https://static.wikitide.net/fischwiki/thumb/d/dc/Carbon_Rod.png/200px-Carbon_Rod.png',
@@ -300,10 +349,18 @@ const IMG = {
   ArcticRod: 'https://static.wikitide.net/fischwiki/thumb/6/63/Arctic_Rod.png/200px-Arctic_Rod.png',
   BorealRod: 'https://static.wikitide.net/fischwiki/thumb/2/24/Boreal_Rod.png/200px-Boreal_Rod.png',
   RodOfTheDepths: 'https://static.wikitide.net/fischwiki/thumb/a/a0/Rod_Of_The_Depths.png/200px-Rod_Of_The_Depths.png',
-  CastboundRod: 'https://static.wikitide.net/fischwiki/thumb/6/6f/Castbound.png/200px-Castbound.png'
+  CastboundRod: 'https://static.wikitide.net/fischwiki/thumb/6/6f/Castbound.png/200px-Castbound.png',
+  NatesBlade: wiki('9/90/Nates_Blade_%28New_model%29.webp'),
+  TempestRod: wiki('3/3a/TempestRodRender.png'),
+  PoseidonRod: wiki('f/fe/PoseidonRodRender.png'),
+  ZeusRod: wiki('6/61/ZeusRodRender.png'),
+  RodOfNevermoor: null,
 };
 
-const QUEST_RODS = ['Magma Rod', 'Fungal Rod', 'Stone Rod', 'Rod Of The Depths'];
+const QUEST_RODS = [
+  'Magma Rod', 'Fungal Rod', 'Stone Rod', 'Rod Of The Depths',
+  'Castbound Rod', 'Nates Blade', 'Tempest Rod', 'Poseidon Rod', 'Zeus Rod', 'Rod of Nevermoor',
+];
 
 const EXCLAMATION_BY_RARITY = {
   Legendary: 'https://static.wikitide.net/fischwiki/7/7c/LegendaryExclamation.gif',
@@ -346,12 +403,15 @@ const ISLANDS = {
   'Roslit Bay':       { name: 'Roslit Bay',         travelTime: 60,  price: 250,   desc: 'Warm bay with rare fish.' },
   'Mushgrove Swamp':  { name: 'Mushgrove Swamp',    travelTime: 120, price: 500,   desc: 'Swamp with tropical fish.' },
   'Snowcap Island':   { name: 'Snowcap Island',     travelTime: 180, price: 1000,  desc: 'Cold island with deep fish.' },
+  'Sunstone Island':  { name: 'Sunstone Island',    travelTime: 90,  price: 5000,  desc: 'Mysterious quarry island — home of Merlin and Nate\'s Cave.' },
   'Forsaken Shores':  { name: 'Forsaken Shores',    travelTime: 240, price: 20000,  desc: 'Abandoned shores with cursed fish.' },
   'Terrapin Island':  { name: 'Terrapin Island',    travelTime: 200, price: 30000,  desc: 'Island with turtle-like fish.' },
   'Ancient Isle':     { name: 'Ancient Isle',       travelTime: 300, price: 50000,  desc: 'Far island with legendary/mythic/secret fish.' },
   'The Depths':       { name: 'The Depths',         travelTime: 360, price: 100000, desc: 'Deep ocean — abyssal creatures.' },
   'Desolate Deep':    { name: 'Desolate Deep',      travelTime: 400, price: 200000, desc: 'Dark waters with ancient monsters.' },
   'Keepers Altar':    { name: 'Keepers Altar',      travelTime: 450, price: 500000, desc: 'Sacred island — Divine fish only.' },
+  Atlantis:           { name: 'Atlantis',           travelTime: 480, price: 1000000, desc: 'Sunken kingdom of Poseidon — trials, storms and ancient krakens.' },
+  Nevermoor:          { name: 'Nevermoor',          travelTime: 540, price: 1500000, desc: 'Frozen realm beyond the Northern Expedition — Yorick\'s trials await.' },
 };
 
 // ─── Квесты на островах ─────────────────────────────────────────────────────
@@ -456,6 +516,41 @@ const ISLAND_QUESTS = {
       rewardXP: 600,
       rewardRod: null,
       dialogue: 'Bring me a **Glacierfish**. They only appear during Rain or Foggy weather at night.',
+    },
+  ],
+  'Sunstone Island': [
+    {
+      id: 'sunstone_angler',
+      npc: 'Angler',
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
+      fish: null,
+      randomFromIsland: 'Sunstone Island',
+      rewardMoney: 3500,
+      rewardXP: 1500,
+      rewardRod: null,
+      dialogue: 'Catch any fish from Sunstone Island and bring it to me.',
+    },
+    {
+      id: 'sunstone_merlin',
+      npc: 'Merlin',
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
+      fish: 'Sunfish',
+      rewardMoney: 8000,
+      rewardXP: 4000,
+      rewardRod: null,
+      dialogue: 'Merlin requires a **Sunfish** for his next spell. They bask in the clear waters around Sunstone.',
+    },
+    {
+      id: 'sunstone_nates_blade',
+      npc: 'Miso',
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
+      type: 'multistage',
+      questId: 'q12',
+      fish: null,
+      rewardMoney: 0,
+      rewardXP: 0,
+      rewardRod: 'Nates Blade',
+      dialogue: 'Miso guards Nate\'s Cave. Rebuild **Nates Blade** from its lost parts and prove yourself worthy of the blade.',
     },
   ],
   'Ancient Isle': [
@@ -597,6 +692,90 @@ const ISLAND_QUESTS = {
       dialogue: 'Prove yourself worthy of the **Castbound Rod**. Complete all three trials and pay its price.',
     },
   ],
+  Atlantis: [
+    {
+      id: 'atlantis_angler',
+      npc: 'Angler',
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
+      fish: null,
+      randomFromIsland: 'Atlantis',
+      rewardMoney: 15000,
+      rewardXP: 6000,
+      rewardRod: null,
+      dialogue: 'Catch any fish from Atlantis and bring it to me.',
+    },
+    {
+      id: 'atlantis_sunken_trial',
+      npc: 'Sunken Trial Warden',
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
+      type: 'multistage',
+      questId: 'q13',
+      fish: null,
+      rewardMoney: 0,
+      rewardXP: 0,
+      rewardRod: 'Tempest Rod',
+      dialogue: 'Pass the three trials of the **Sunken Depths** and claim the storm-forged **Tempest Rod**.',
+    },
+    {
+      id: 'atlantis_poseidon',
+      npc: 'Poseidon',
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
+      type: 'multistage',
+      questId: 'q14',
+      fish: null,
+      rewardMoney: 0,
+      rewardXP: 0,
+      rewardRod: 'Poseidon Rod',
+      dialogue: 'Bring the offerings of the deep and earn **Poseidon\'s Blessing** — the **Poseidon Rod**.',
+    },
+    {
+      id: 'atlantis_zeus',
+      npc: 'Zeus',
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
+      type: 'multistage',
+      questId: 'q15',
+      fish: null,
+      rewardMoney: 0,
+      rewardXP: 0,
+      rewardRod: 'Zeus Rod',
+      dialogue: 'Survive the **Zeus Trial** and wield the thunder with the **Zeus Rod**.',
+    },
+  ],
+  Nevermoor: [
+    {
+      id: 'nevermoor_angler',
+      npc: 'Angler',
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
+      fish: null,
+      randomFromIsland: 'Nevermoor',
+      rewardMoney: 30000,
+      rewardXP: 10000,
+      rewardRod: null,
+      dialogue: 'Catch any fish from Nevermoor and bring it to me. Mind the cold!',
+    },
+    {
+      id: 'nevermoor_smith',
+      npc: 'Frost-Born Smith',
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
+      fish: 'Glass Diamond',
+      rewardMoney: 50000,
+      rewardXP: 15000,
+      rewardRod: null,
+      dialogue: 'Bring me a **Glass Diamond** — the Frozen Furnace forges only the finest blades.',
+    },
+    {
+      id: 'nevermoor_rod',
+      npc: 'Yorick',
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
+      type: 'multistage',
+      questId: 'q16',
+      fish: null,
+      rewardMoney: 0,
+      rewardXP: 0,
+      rewardRod: 'Rod of Nevermoor',
+      dialogue: 'Answer Yorick\'s riddles, gather the lost offerings, and craft the **Rod of Nevermoor**.',
+    },
+  ],
 };
 
 const BOATS = {
@@ -662,6 +841,20 @@ const FISH = [
   { name: 'Pond Emperor', rarity: 'Legendary', weight: [120, 220], price: 720, xp: 90, island: 'Snowcap Island', image: IMG.PondEmperor },
   { name: 'Glacierfish', rarity: 'Mythic', weight: [30, 70], price: 2634, xp: 280, island: 'Snowcap Island', image: IMG.Glacierfish },
   { name: 'Ringle', rarity: 'Mythic', weight: [0.1, 0.4], price: 1846, xp: 280, island: 'Snowcap Island', image: IMG.Ringle },
+
+  // Sunstone Island
+  { name: 'Glassfish', rarity: 'Common', weight: [0.2, 0.8], price: 51, xp: 5, island: 'Sunstone Island', image: IMG.Glassfish },
+  { name: 'Sweetfish', rarity: 'Common', weight: [0.3, 1.0], price: 52, xp: 5, island: 'Sunstone Island', image: IMG.Sweetfish },
+  { name: 'Chinfish', rarity: 'Uncommon', weight: [0.5, 1.5], price: 105, xp: 12, island: 'Sunstone Island', image: IMG.Chinfish },
+  { name: 'Longtail Bass', rarity: 'Uncommon', weight: [1.0, 3.0], price: 108, xp: 12, island: 'Sunstone Island', image: IMG.LongtailBass },
+  { name: 'Mahi Mahi', rarity: 'Rare', weight: [5, 15], price: 150, xp: 50, island: 'Sunstone Island', image: IMG.MahiMahi },
+  { name: 'Napoleonfish', rarity: 'Rare', weight: [20, 60], price: 300, xp: 60, island: 'Sunstone Island', image: IMG.Napoleonfish },
+  { name: 'Sunfish', rarity: 'Legendary', weight: [200, 500], price: 750, xp: 180, island: 'Sunstone Island', image: IMG.Sunfish },
+  { name: 'Wiifish', rarity: 'Legendary', weight: [30, 90], price: 900, xp: 200, island: 'Sunstone Island', image: IMG.Wiifish },
+  { name: 'Voltfish', rarity: 'Mythic', weight: [10, 30], price: 2200, xp: 300, island: 'Sunstone Island', image: IMG.Voltfish },
+  { name: 'Tartaruga', rarity: 'Mythic', weight: [80, 200], price: 3000, xp: 350, island: 'Sunstone Island', image: IMG.Tartaruga },
+  { name: 'Speed Core', rarity: 'Mythic', weight: [5, 15], price: 4000, xp: 350, island: 'Sunstone Island', image: IMG.SpeedCore },
+  { name: 'Crustal Colossus', rarity: 'Secret', weight: [500, 2000], price: 30000, xp: 2500, island: 'Sunstone Island', image: IMG.CrustalColossus },
 
   // Ancient Isle
   { name: 'Cladoselache', rarity: 'Common', weight: [15, 30], price: 47, xp: 5, island: 'Ancient Isle', image: IMG.Cladoselache },
@@ -738,6 +931,53 @@ const FISH = [
   { name: 'Sacred Koi', rarity: 'Divine', weight: [0.5, 2.0], price: 8000, xp: 700, island: 'Keepers Altar', image: IMG.SacredKoi },
   { name: 'Seraph of the Sea', rarity: 'Divine', weight: [100, 300], price: 15000, xp: 1000, island: 'Keepers Altar', image: IMG.SeraphOfTheSea },
   { name: 'Aether Fish', rarity: 'Secret', weight: [50, 150], price: 60000, xp: 3000, island: 'Keepers Altar', image: IMG.AetherFish },
+
+  // Atlantis
+  { name: 'Aqua Scribe', rarity: 'Common', weight: [2, 5], price: 45, xp: 5, island: 'Atlantis', image: IMG.AquaScribe },
+  { name: 'Atlantean Anchovy', rarity: 'Common', weight: [0.2, 0.6], price: 38, xp: 5, island: 'Atlantis', image: IMG.AtlanteanAnchovy },
+  { name: "Poseidon's Perch", rarity: 'Common', weight: [1, 3], price: 42, xp: 5, island: 'Atlantis', image: null },
+  { name: "Neptune's Nibbler", rarity: 'Common', weight: [0.5, 1.5], price: 40, xp: 5, island: 'Atlantis', image: null },
+  { name: 'Static Ray', rarity: 'Uncommon', weight: [3, 8], price: 90, xp: 12, island: 'Atlantis', image: IMG.StaticRay },
+  { name: 'Temple Drifter', rarity: 'Uncommon', weight: [2, 6], price: 95, xp: 12, island: 'Atlantis', image: IMG.TempleDrifter },
+  { name: 'Titan Tuna', rarity: 'Uncommon', weight: [50, 150], price: 160, xp: 15, island: 'Atlantis', image: IMG.TitanTuna },
+  { name: 'Marble Maiden', rarity: 'Uncommon', weight: [4, 10], price: 110, xp: 13, island: 'Atlantis', image: IMG.MarbleMaiden },
+  { name: 'Giant Manta', rarity: 'Rare', weight: [50, 120], price: 420, xp: 32, island: 'Atlantis', image: IMG.GiantManta },
+  { name: 'Leviathan Bass', rarity: 'Rare', weight: [8, 20], price: 300, xp: 32, island: 'Atlantis', image: IMG.LeviathanBass },
+  { name: 'Storm Eel', rarity: 'Rare', weight: [5, 15], price: 320, xp: 32, island: 'Atlantis', image: IMG.StormEel },
+  { name: 'Thunder Bass', rarity: 'Rare', weight: [4, 12], price: 300, xp: 32, island: 'Atlantis', image: IMG.ThunderBass },
+  { name: 'Lightning Pike', rarity: 'Rare', weight: [6, 18], price: 280, xp: 30, island: 'Atlantis', image: IMG.LightningPike },
+  { name: 'Deep One', rarity: 'Rare', weight: [10, 30], price: 660, xp: 35, island: 'Atlantis', image: null },
+  { name: 'Eldritch Horror', rarity: 'Rare', weight: [8, 25], price: 885, xp: 38, island: 'Atlantis', image: IMG.EldritchHorror },
+  { name: "Triton's Herald", rarity: 'Rare', weight: [10, 25], price: 350, xp: 32, island: 'Atlantis', image: IMG.TritonsHerald },
+  { name: 'Stormcloud Angelfish', rarity: 'Rare', weight: [1.5, 4], price: 420, xp: 34, island: 'Atlantis', image: IMG.StormcloudAngelfish },
+  { name: 'Deep Emperor', rarity: 'Legendary', weight: [250, 1050], price: 2250, xp: 250, island: 'Atlantis', image: IMG.DeepEmperor },
+  { name: "Kraken's Herald", rarity: 'Legendary', weight: [188, 1000], price: 2244, xp: 250, island: 'Atlantis', image: IMG.KrakensHerald },
+  { name: 'Abyssal King', rarity: 'Legendary', weight: [209, 1938], price: 2500, xp: 280, island: 'Atlantis', image: IMG.AbyssalKing },
+  { name: 'Deep Behemoth', rarity: 'Legendary', weight: [300, 600], price: 2001, xp: 260, island: 'Atlantis', image: IMG.DeepBehemoth },
+  { name: 'Thunder Serpent', rarity: 'Legendary', weight: [200, 600], price: 2500, xp: 280, island: 'Atlantis', image: IMG.ThunderSerpent },
+  { name: 'Abyssal Devourer', rarity: 'Mythic', weight: [100, 300], price: 3500, xp: 450, island: 'Atlantis', image: IMG.AbyssalDevourer },
+  { name: 'Abyssal Goliath', rarity: 'Mythic', weight: [300, 800], price: 4655, xp: 500, island: 'Atlantis', image: IMG.AbyssalGoliath },
+  { name: 'Celestial Koi', rarity: 'Mythic', weight: [50, 150], price: 6000, xp: 550, island: 'Atlantis', image: IMG.CelestialKoi },
+  { name: 'Void Emperor', rarity: 'Mythic', weight: [150, 400], price: 4610, xp: 500, island: 'Atlantis', image: IMG.VoidEmperor },
+  { name: 'King Jellyfish', rarity: 'Mythic', weight: [100, 300], price: 4000, xp: 480, island: 'Atlantis', image: IMG.KingJellyfish },
+  { name: 'Ancient Kraken', rarity: 'Secret', weight: [1000, 3000], price: 23958, xp: 2500, island: 'Atlantis', image: IMG.AncientKraken },
+  { name: 'The Kraken', rarity: 'Secret', weight: [1500, 5000], price: 37500, xp: 3000, island: 'Atlantis', image: IMG.Kraken },
+
+  // Nevermoor (Northern Expedition / Frozen Furnace)
+  { name: 'Brown Trout', rarity: 'Common', weight: [1, 4], price: 49, xp: 5, island: 'Nevermoor', image: null },
+  { name: 'Brook Trout', rarity: 'Common', weight: [0.7, 2.5], price: 70, xp: 5, island: 'Nevermoor', image: null },
+  { name: 'Crappie', rarity: 'Common', weight: [0.5, 2.0], price: 15, xp: 5, island: 'Nevermoor', image: null },
+  { name: 'Channel Catfish', rarity: 'Uncommon', weight: [2, 6], price: 36, xp: 12, island: 'Nevermoor', image: null },
+  { name: 'Icebreaker Haddock', rarity: 'Uncommon', weight: [3, 8], price: 261, xp: 14, island: 'Nevermoor', image: IMG.IcebreakerHaddock },
+  { name: 'Aurora Trout', rarity: 'Rare', weight: [2, 6], price: 240, xp: 30, island: 'Nevermoor', image: IMG.AuroraTrout },
+  { name: 'Frostjaw Cod', rarity: 'Rare', weight: [5, 15], price: 1395, xp: 40, island: 'Nevermoor', image: IMG.FrostjawCod },
+  { name: 'Borealis Snapper', rarity: 'Legendary', weight: [10, 25], price: 1438, xp: 150, island: 'Nevermoor', image: IMG.BorealisSnapper },
+  { name: 'Frozen Walnut', rarity: 'Epic', weight: [1, 3], price: 600, xp: 80, island: 'Nevermoor', image: IMG.FrozenWalnut },
+  { name: 'Glass Diamond', rarity: 'Epic', weight: [1, 3], price: 1125, xp: 90, island: 'Nevermoor', image: IMG.GlassDiamond },
+  { name: 'Icebeard Shark', rarity: 'Mythic', weight: [300, 700], price: 2543, xp: 400, island: 'Nevermoor', image: IMG.IcebeardShark },
+  { name: 'Furred Salmon', rarity: 'Divine', weight: [2, 6], price: 10000, xp: 1500, island: 'Nevermoor', image: null },
+  { name: 'Nevermoor Chunk', rarity: 'Divine', weight: [0.1, 1.0], price: 32000, xp: 3200, island: 'Nevermoor', image: null },
+  { name: 'Permafrost Hydra', rarity: 'Secret', weight: [100000, 300000], price: 51064, xp: 5000, island: 'Nevermoor', image: null },
 ];
 
 // ─── Удочки ─────────────────────────────────────────────────────────────────
@@ -767,6 +1007,11 @@ const RODS = {
   'Kraken Rod':     { name: 'Kraken Rod', price: 750000, lure: 90, luck: 220, progress: 2.1, weight: 100000, xpMult: 2.0, image: IMG.KrakenRod, desc: 'Double fish.' },
   'Seraphic Rod':   { name: 'Seraphic Rod', price: 2000000, lure: 100, luck: 300, progress: 2.2, weight: 250000, xpMult: 2.5, image: IMG.SeraphicRod, desc: 'Divine.' },
   'Castbound Rod':   { name: 'Castbound Rod', price: 10000000, lure: 100, luck: 390, progress: 2.5, weight: 99999999999, xpMult: 4, image: IMG.CastboundRod, desc: 'Best rod for farming.' },
+  'Nates Blade':     { name: 'Nates Blade', price: 200000000, lure: 119, luck: 244, progress: 1.5, weight: 999999999, xpMult: 2.2, image: IMG.NatesBlade, desc: 'Quest reward (Sunstone Island — Nate\'s questline). +50% progress speed, +100% weight, Lumpy/Rockstar/Bubblegum mutations.' },
+  'Tempest Rod':     { name: 'Tempest Rod', price: 100000, lure: 90, luck: 120, progress: 1.4, weight: 120000, xpMult: 1.8, image: IMG.TempestRod, desc: 'Quest reward (Atlantis — Sunken Trial). Storm-forged rod with +30% progress speed.' },
+  'Poseidon Rod':    { name: 'Poseidon Rod', price: 450000, lure: 75, luck: 165, progress: 1.7, weight: 999999999, xpMult: 2.0, image: IMG.PoseidonRod, desc: 'Quest reward (Atlantis — Poseidon\'s Trial). Blessed by the God of the Sea.' },
+  'Zeus Rod':        { name: 'Zeus Rod', price: 850000, lure: 70, luck: 90, progress: 1.6, weight: 65000, xpMult: 1.8, image: IMG.ZeusRod, desc: 'Quest reward (Atlantis — Zeus Trial). Summons thunderstorms that boost lure and rare catches.' },
+  'Rod of Nevermoor': { name: 'Rod of Nevermoor', price: 3000000, lure: 120, luck: 280, progress: 1.9, weight: 12232008, xpMult: 2.5, image: IMG.RodOfNevermoor, desc: 'Quest reward (Nevermoor — Yorick\'s trials). Crafted for $3,000,000 in Fisch.' },
 };
 
 // ─── Хелперы Shake / Reel ───────────────────────────────────────────────────
@@ -1049,12 +1294,227 @@ const QUESTS = {
   q8: { id: 'q8', name: 'Master Angler',     desc: 'Catch 100 fish',            target: 100, type: 'caught',         rewardMoney: 10000, rewardXP: 2000, rewardRod: 'Stone Rod' },
   q9:  { id: 'q9',  name: 'Rapid Angler',   desc: 'Catch 10 Rare+ fish on Roslit Bay', target: 10, type: 'rare_plus', rewardMoney: 15000, rewardXP: 3000, rewardRod: 'Rapid Rod' },
   q10: { id: 'q10', name: 'Depths Explorer', desc: 'Catch 10 Epic+ fish in The Depths',   target: 10,  type: 'epic_plus',  rewardMoney: 50000, rewardXP: 10000, rewardRod: 'Rod Of The Depths' },
+
+  // ─── Многоэтапные квесты (награда — удочка, сдаются через !quest на острове) ───
+  q11: {
+    id: 'q11', name: 'Trials of the Castbound', desc: 'Complete three trials for the Castbound Keeper on Keepers Altar.',
+    type: 'multistage',
+    stages: [
+      { name: 'Trial of the Keepers', requirements: [
+        { fish: 'Pale Tang', count: 3 },
+        { fish: 'Bluefish', count: 3 },
+        { fish: 'Keepers Guardian', count: 2 },
+      ] },
+      { name: 'Trial of the Abyss', requirements: [
+        { fish: 'Lapisjack', count: 2 },
+        { fish: 'Umbral Shark', count: 2 },
+        { fish: 'Keeper Fish', count: 1 },
+      ] },
+      { name: 'Trial of the Divine', requirements: [
+        { fish: 'Sacred Koi', count: 1 },
+        { fish: 'Seraph of the Sea', count: 1 },
+        { fish: 'Aether Fish', count: 1 },
+      ] },
+    ],
+    finalCost: 10000000, rewardMoney: 0, rewardXP: 5000, rewardRod: 'Castbound Rod',
+  },
+  q12: {
+    id: 'q12', name: 'Nate\'s Questline', desc: 'Rebuild Nates Blade with Miso on Sunstone Island.',
+    type: 'multistage',
+    stages: [
+      { name: 'The Hidden Symbols', requirements: [
+        { fish: 'Glassfish', count: 3 },
+        { fish: 'Sweetfish', count: 3 },
+        { fish: 'Chinfish', mutation: 'Shiny', count: 1 },
+      ] },
+      { name: 'The Crimson Centerpiece', requirements: [
+        { fish: 'Mahi Mahi', count: 2 },
+        { fish: 'Napoleonfish', count: 1 },
+      ] },
+      { name: 'The Broken Blade', requirements: [
+        { fish: 'Sunfish', count: 1 },
+        { fish: 'Wiifish', count: 1 },
+        { fish: 'Voltfish', count: 1 },
+      ] },
+      { name: 'The Final Showdown', requirements: [
+        { fish: 'Tartaruga', count: 1 },
+        { fish: 'Speed Core', count: 1 },
+        { fish: 'Crustal Colossus', count: 1 },
+      ] },
+    ],
+    finalCost: 25000, rewardMoney: 0, rewardXP: 5000, rewardRod: 'Nates Blade',
+  },
+  q13: {
+    id: 'q13', name: 'The Sunken Trial', desc: 'Pass the three trials of the Sunken Depths on Atlantis.',
+    type: 'multistage',
+    stages: [
+      { name: 'Trial of Tides', requirements: [
+        { fish: 'Aqua Scribe', count: 3 },
+        { fish: 'Atlantean Anchovy', mutation: 'Silver', count: 2 },
+        { fish: 'Static Ray', count: 2 },
+      ] },
+      { name: 'Trial of Storms', requirements: [
+        { fish: 'Temple Drifter', count: 2 },
+        { fish: 'Storm Eel', count: 2 },
+        { fish: 'Thunder Bass', count: 2 },
+        { fish: 'Titan Tuna', count: 1 },
+      ] },
+      { name: 'Trial of the Deep', requirements: [
+        { fish: 'Deep Emperor', count: 1 },
+        { fish: 'Abyssal Devourer', count: 1 },
+        { fish: 'Celestial Koi', count: 1 },
+        { fish: 'Void Emperor', count: 1 },
+      ] },
+    ],
+    finalCost: 100000, rewardMoney: 0, rewardXP: 4000, rewardRod: 'Tempest Rod',
+  },
+  q14: {
+    id: 'q14', name: 'Poseidon\'s Trial', desc: 'Bring the offerings of the deep to Poseidon in Atlantis.',
+    type: 'multistage',
+    stages: [
+      { name: 'Offerings of the Sea', requirements: [
+        { fish: 'Triton\'s Herald', count: 2 },
+        { fish: 'Deep One', count: 2 },
+        { fish: 'Deep Emperor', count: 1 },
+      ] },
+      { name: 'The Deep Behemoth', requirements: [
+        { fish: 'Abyssal Goliath', count: 1 },
+        { fish: 'Deep Behemoth', count: 1 },
+        { fish: 'King Jellyfish', count: 1 },
+      ] },
+      { name: 'Wrath of the Kraken', requirements: [
+        { fish: 'Ancient Kraken', count: 1 },
+        { fish: 'The Kraken', count: 1 },
+        { fish: 'Thunder Serpent', count: 1 },
+        { fish: 'Abyssal King', count: 1 },
+      ] },
+    ],
+    finalCost: 450000, rewardMoney: 0, rewardXP: 8000, rewardRod: 'Poseidon Rod',
+  },
+  q15: {
+    id: 'q15', name: 'The Zeus Trial', desc: 'Survive the trials of Zeus\'s temple in Atlantis.',
+    type: 'multistage',
+    stages: [
+      { name: 'Red Light, Green Light', requirements: [
+        { fish: 'Marble Maiden', count: 3 },
+        { fish: 'Atlantean Anchovy', count: 3 },
+        { fish: 'Poseidon\'s Perch', count: 2 },
+      ] },
+      { name: 'Skipping Stones', requirements: [
+        { fish: 'Marble Maiden', mutation: 'Shiny', count: 1 },
+        { fish: 'Thunder Bass', count: 2 },
+        { fish: 'Lightning Pike', count: 2 },
+      ] },
+      { name: 'Heart of the Storm', requirements: [
+        { fish: 'Storm Eel', count: 2 },
+        { fish: 'Stormcloud Angelfish', count: 2 },
+        { fish: 'Thunder Serpent', count: 1 },
+        { fish: 'Abyssal Goliath', count: 1 },
+      ] },
+    ],
+    finalCost: 850000, rewardMoney: 0, rewardXP: 7000, rewardRod: 'Zeus Rod',
+  },
+  q16: {
+    id: 'q16', name: 'Yorick\'s Trials', desc: 'Complete the five trials of Yorick in Nevermoor.',
+    type: 'multistage',
+    stages: [
+      { name: 'Dead at Night', requirements: [
+        { fish: 'Brown Trout', count: 3 },
+        { fish: 'Brook Trout', count: 3 },
+        { fish: 'Crappie', count: 2 },
+      ] },
+      { name: 'Art Imitates Art', requirements: [
+        { fish: 'Channel Catfish', count: 2 },
+        { fish: 'Icebreaker Haddock', count: 2 },
+        { fish: 'Frozen Walnut', count: 1 },
+      ] },
+      { name: 'The Light That Seeps Through', requirements: [
+        { fish: 'Frostjaw Cod', count: 2 },
+        { fish: 'Aurora Trout', mutation: 'Silver', count: 1 },
+        { fish: 'Borealis Snapper', count: 1 },
+      ] },
+      { name: 'Orchestra of Hierarchy', requirements: [
+        { fish: 'Glass Diamond', count: 2 },
+        { fish: 'Icebeard Shark', count: 1 },
+        { fish: 'Furred Salmon', count: 1 },
+      ] },
+      { name: 'Layers Beneath', requirements: [
+        { fish: 'Nevermoor Chunk', count: 2 },
+        { fish: 'Permafrost Hydra', count: 1 },
+      ] },
+    ],
+    finalCost: 3000000, rewardMoney: 0, rewardXP: 15000, rewardRod: 'Rod of Nevermoor',
+  },
 };
+
+// ─── Хелперы многоэтапных квестов ───────────────────────────────────────────
+function getMultistageState(user, questId) {
+  if (!user.quests) user.quests = {};
+  const cur = user.quests[questId];
+  const state = {
+    stage: Number.isInteger(cur && cur.stage) ? Math.max(0, cur.stage) : 0,
+    completed: !!(cur && cur.completed),
+    claimed: !!(cur && cur.claimed),
+  };
+  user.quests[questId] = state;
+  return state;
+}
+
+function matchesMutation(fish, mutation) {
+  if (!mutation) return true;
+  const have = String((fish && fish.mutation) || '').toLowerCase().split(/\s+/).filter(Boolean);
+  const need = String(mutation).toLowerCase().split(/\s+/).filter(Boolean);
+  return need.every(m => have.includes(m));
+}
+
+function countFishInInventory(user, fishName, mutation) {
+  if (!user || !Array.isArray(user.inventory)) return 0;
+  const target = String(fishName || '').toLowerCase();
+  return user.inventory.filter(f =>
+    f && String(f.name || '').toLowerCase() === target && matchesMutation(f, mutation)
+  ).length;
+}
+
+function consumeFishFromInventory(user, fishName, mutation, count) {
+  if (!user || !Array.isArray(user.inventory) || count <= 0) return 0;
+  const target = String(fishName || '').toLowerCase();
+  const candidates = [];
+  for (let i = 0; i < user.inventory.length; i++) {
+    const f = user.inventory[i];
+    if (!f || String(f.name || '').toLowerCase() !== target) continue;
+    if (!matchesMutation(f, mutation)) continue;
+    candidates.push(i);
+  }
+  if (candidates.length === 0) return 0;
+  // Без требования мутации сначала сдаём обычную рыбу, потом уже мутированную
+  if (!mutation) {
+    candidates.sort((a, b) => {
+      const am = user.inventory[a].mutation ? 1 : 0;
+      const bm = user.inventory[b].mutation ? 1 : 0;
+      return am - bm || a - b;
+    });
+  }
+  const take = candidates.slice(0, count).sort((a, b) => b - a);
+  for (const i of take) user.inventory.splice(i, 1);
+  return take.length;
+}
+
+function claimMultistageReward(user, msQuest, msState) {
+  user.money -= msQuest.finalCost || 0;
+  if (msQuest.rewardRod && !user.rods.includes(msQuest.rewardRod)) {
+    user.rods.push(msQuest.rewardRod);
+  }
+  if (msQuest.rewardXP) addXP(user, msQuest.rewardXP);
+  msState.completed = true;
+  msState.claimed = true;
+  user.stats.questsDone = (user.stats.questsDone || 0) + 1;
+  saveData();
+}
 
 function questProgress(user, fish) {
   if (!user.quests) user.quests = {};
   for (const q of Object.values(QUESTS)) {
-    if (q.type === 'islands' || q.type === 'relics') continue;
+    if (q.type === 'islands' || q.type === 'relics' || q.type === 'multistage' || Array.isArray(q.stages)) continue;
     const state = user.quests[q.id] || { progress: 0, completed: false, claimed: false };
     if (state.completed) continue;
 
@@ -1800,6 +2260,19 @@ function getRodbookTotalPages() {
 
 function questsEmbed(user) {
   const lines = Object.values(QUESTS).map(q => {
+    if (q.type === 'multistage' || Array.isArray(q.stages)) {
+      const s = user.quests[q.id] || { stage: 0, completed: false, claimed: false };
+      const total = q.stages ? q.stages.length : 0;
+      const stage = Math.min(s.stage || 0, total);
+      const status = s.claimed
+        ? '✅ Claimed'
+        : s.completed
+          ? '🎁 Ready to claim'
+          : `Stage ${Math.min(stage + 1, total)}/${total}`;
+      return `**${q.name}** — ${q.desc}\n` +
+        `Status: ${status}\n` +
+        `Reward: **${q.rewardRod}**${q.finalCost ? ` (final fee $${q.finalCost})` : ''} — claim at the island NPC with \`!quest\``;
+    }
     const s = user.quests[q.id] || { progress: 0, completed: false, claimed: false };
     const status = s.claimed ? '✅ Claimed' : s.completed ? '🎁 Ready to claim' : `${s.progress || 0}/${q.target}`;
     return `**${q.name}** — ${q.desc}\n` +
@@ -1811,7 +2284,7 @@ function questsEmbed(user) {
     .setTitle('📜 Quests')
     .setColor(0x00AAFF)
     .setDescription(lines)
-    .setFooter({ text: 'Use `!claim <quest id>`, exp: `!claim q1`' });
+    .setFooter({ text: 'Use `!claim <quest id>`, exp: `!claim q1`. Multi-stage quests: `!quest` on the island.' });
 }
 
 function infoEmbed() {
@@ -3299,6 +3772,9 @@ if (cmd === 'rodbook') {
 
     const q = QUESTS[qid];
     if (!q) return message.reply('❌ Quest not found.');
+    if (q.type === 'multistage' || Array.isArray(q.stages)) {
+      return message.reply('ℹ️ This is a multi-stage island quest. Travel to its island and use `!quest <number>` to hand in fish and claim the reward.');
+    }
 
     const s = user.quests[qid] || { progress: 0, completed: false, claimed: false };
     if (s.claimed) return message.reply('❌ Quest already claimed.');
@@ -3366,12 +3842,16 @@ if (cmd === 'rodbook') {
         const state = user.quests[q.id] || {};
         let status;
         if (q.type === 'multistage') {
+          const msQuest = QUESTS[q.questId];
           const ms = getMultistageState(user, q.questId);
+          const total = msQuest && Array.isArray(msQuest.stages) ? msQuest.stages.length : 0;
           status = ms.claimed
             ? '✅ Claimed'
-            : ms.completed
-              ? '🎁 Ready to claim'
-              : `Stage ${ms.stage + 1}/${QUESTS[q.questId].stages.length}`;
+            : !msQuest || total === 0
+              ? '⚠️ Quest not configured'
+              : ms.completed
+                ? '🎁 Ready to claim'
+                : `Stage ${Math.min(ms.stage + 1, total)}/${total}`;
         } else {
           status = state.completed
             ? '✅ Completed'
@@ -3402,72 +3882,94 @@ if (cmd === 'rodbook') {
     // ─── Многоэтапный квест ────────────────────────────────────────────────
     if (q.type === 'multistage') {
       const msQuest = QUESTS[q.questId];
+      if (!msQuest || !Array.isArray(msQuest.stages) || msQuest.stages.length === 0) {
+        return message.reply('❌ Quest error: multi-stage quest is not configured.');
+      }
+
       const msState = getMultistageState(user, q.questId);
+      const totalStages = msQuest.stages.length;
 
       if (msState.claimed) {
         return message.reply(`✅ You already completed **${q.npc}**'s quest.`);
       }
 
-      // Показываем текущий этап
+      // Текущий этап: проверяем рыбу и сдаём её
       if (!msState.completed) {
-        const stageIndex = msState.stage;
+        const stageIndex = Math.min(msState.stage, totalStages - 1);
         const stage = msQuest.stages[stageIndex];
-        const reqLines = stage.requirements.map(r => {
-          const have = countFishInInventory(user, r.fish, r.mutation);
-          return `• ${r.mutation ? `${r.mutation} ` : ''}${r.fish} — **${have}/${r.count}**`;
-        }).join('\n');
+        const reqs = Array.isArray(stage.requirements) ? stage.requirements : [];
+        const allMet = reqs.length > 0 && reqs.every(r => countFishInInventory(user, r.fish, r.mutation) >= r.count);
 
-        return message.reply({
-          embeds: [
-            new EmbedBuilder()
-              .setTitle(`📜 ${msQuest.name} — Stage ${stageIndex + 1}/${msQuest.stages.length}`)
-              .setColor(0x00AAFF)
-              .setDescription(
-                `**${q.npc}** wants you to bring:\n\n${reqLines}\n\n` +
-                `After all stages, you'll need **$${msQuest.finalCost}** to obtain **${msQuest.rewardRod}**.`
-              )
-              .setThumbnail(q.npcImage || null)
-          ]
-        });
-      }
+        if (!allMet) {
+          const reqLines = reqs.map(r => {
+            const have = countFishInInventory(user, r.fish, r.mutation);
+            const done = have >= r.count ? '✅' : '▫️';
+            return `${done} ${r.mutation ? `${r.mutation} ` : ''}${r.fish} — **${have}/${r.count}**`;
+          }).join('\n');
 
-      // Все этапы пройдены — проверяем деньги
-      if (user.money < msQuest.finalCost) {
-        return message.reply(`💰 Need **$${msQuest.finalCost}** to get **${msQuest.rewardRod}**. You have **$${user.money}**.`);
-      }
+          return message.reply({
+            embeds: [
+              new EmbedBuilder()
+                .setTitle(`📜 ${msQuest.name} — Stage ${stageIndex + 1}/${totalStages}`)
+                .setColor(0x00AAFF)
+                .setDescription(
+                  `**Stage: ${stage.name || `Stage ${stageIndex + 1}`}**\n\n` +
+                  `**${q.npc}** wants you to bring:\n\n${reqLines}\n\n` +
+                  `After all stages, you'll need **$${msQuest.finalCost}** to obtain **${msQuest.rewardRod}**.`
+                )
+                .setThumbnail(q.npcImage || null)
+            ]
+          });
+        }
 
-      // Удаляем рыбы последнего этапа
-      const lastStage = msQuest.stages[msQuest.stages.length - 1];
-      for (const req of lastStage.requirements) {
-        let need = req.count;
-        for (let i = user.inventory.length - 1; i >= 0 && need > 0; i--) {
-          const f = user.inventory[i];
-          if (f.name.toLowerCase() !== req.fish.toLowerCase()) continue;
-          if (req.mutation) {
-            const muts = (f.mutation || '').split(' ').map(s => s.toLowerCase());
-            const reqMuts = req.mutation.split(' ').map(s => s.toLowerCase());
-            if (!reqMuts.every(m => muts.includes(m))) continue;
-          }
-          user.inventory.splice(i, 1);
-          need--;
+        // Рыба есть — списываем её и продвигаем этап
+        for (const r of reqs) consumeFishFromInventory(user, r.fish, r.mutation, r.count);
+        msState.stage = stageIndex + 1;
+        if (msState.stage >= totalStages) msState.completed = true;
+        user.quests[q.questId] = msState;
+
+        if (!msState.completed) {
+          saveData();
+          const nextStage = msQuest.stages[msState.stage];
+          const nextReqs = (nextStage.requirements || []).map(r =>
+            `• ${r.mutation ? `${r.mutation} ` : ''}${r.fish} ×${r.count}`
+          ).join('\n');
+          return message.reply({
+            embeds: [
+              new EmbedBuilder()
+                .setTitle(`✅ Stage ${stageIndex + 1}/${totalStages} Complete!`)
+                .setColor(0x00FF00)
+                .setDescription(
+                  `You handed over the offerings for **${stage.name || `Stage ${stageIndex + 1}`}**.\n\n` +
+                  `**Next — Stage ${msState.stage + 1}/${totalStages}: ${nextStage.name || `Stage ${msState.stage + 1}`}**\n${nextReqs}\n\n` +
+                  `Use \`!quest ${idx + 1}\` again when you have everything.`
+                )
+                .setThumbnail(q.npcImage || null)
+            ]
+          });
         }
       }
 
-      user.money -= msQuest.finalCost;
-      if (msQuest.rewardRod && !user.rods.includes(msQuest.rewardRod)) {
-        user.rods.push(msQuest.rewardRod);
+      // Все этапы пройдены — проверяем деньги и выдаём удочку
+      if (user.money < msQuest.finalCost) {
+        saveData();
+        return message.reply(
+          `🏁 All **${totalStages}** stages are complete! Bring **$${msQuest.finalCost}** to **${q.npc}** to get **${msQuest.rewardRod}** ` +
+          `(you have **$${user.money}**). Use \`!quest ${idx + 1}\` again when you have enough.`
+        );
       }
-      msState.claimed = true;
-      user.quests[q.questId] = msState;
-      user.stats.questsDone = (user.stats.questsDone || 0) + 1;
-      saveData();
+
+      claimMultistageReward(user, msQuest, msState);
 
       return message.reply({
         embeds: [
           new EmbedBuilder()
-            .setTitle('🎁 Castbound Rod Obtained!')
+            .setTitle(`🎁 ${msQuest.rewardRod} Obtained!`)
             .setColor(0x00FF00)
-            .setDescription(`You completed all trials and received **${msQuest.rewardRod}**!`)
+            .setDescription(
+              `You completed all **${totalStages}** trials of **${msQuest.name}** and paid **$${msQuest.finalCost}**.\n\n` +
+              `Reward: **${msQuest.rewardRod}**${msQuest.rewardXP ? `, +${msQuest.rewardXP} XP` : ''}`
+            )
             .setThumbnail(q.npcImage || null)
         ]
       });
