@@ -454,6 +454,14 @@ const IMG = {
   FlyingFish: 'https://static.wikitide.net/fischwiki/thumb/b/bc/Flying_Fish.png/200px-Flying_Fish.png',
   Oarfish: 'https://static.wikitide.net/fischwiki/thumb/6/6b/Oarfish.png/200px-Oarfish.png',
   ColossalSquid: 'https://static.wikitide.net/fischwiki/thumb/7/72/Colossal_Squid.png/200px-Colossal_Squid.png',
+  // Exotic rarity fish
+  AncientSeaSerpent: 'https://static.wikitide.net/fischwiki/thumb/6/67/Ancient_Depth_Serpent.png/200px-Ancient_Depth_Serpent.png',
+  PhantomMegalodon: 'https://static.wikitide.net/fischwiki/thumb/3/36/Megalodon.png/200px-Megalodon.png',
+  EtherealKraken: 'https://static.wikitide.net/fischwiki/thumb/1/12/The_Kraken.png/200px-The_Kraken.png',
+  VoidLeviathan: 'https://static.wikitide.net/fischwiki/thumb/4/41/Mosasaurus.png/200px-Mosasaurus.png',
+  AuroraColossus: 'https://static.wikitide.net/fischwiki/thumb/5/55/Frozen_Leviathan.png/200px-Frozen_Leviathan.png',
+  AbyssalEmperor: 'https://static.wikitide.net/fischwiki/thumb/b/bd/Emperor_Jellyfish.png/200px-Emperor_Jellyfish.png',
+  SunkenKing: 'https://static.wikitide.net/fischwiki/thumb/3/3d/Crowned_Anglerfish.png/200px-Crowned_Anglerfish.png',
   Sailfish: 'https://static.wikitide.net/fischwiki/thumb/5/56/Sailfish.png/200px-Sailfish.png',
   TomElf: 'https://static.wikitide.net/fischwiki/thumb/c/ca/Fischmas_3_Tom_Elf_NPC.png/200px-Fischmas_3_Tom_Elf_NPC.png',
   BenElf: 'https://static.wikitide.net/fischwiki/thumb/f/fa/Fischmas_2_Ben_Elf_NPC.png/200px-Fischmas_2_Ben_Elf_NPC.png',
@@ -494,6 +502,7 @@ const RARITY_COLOR = {
   Legendary: 0xFFAA00,
   Mythic: 0xFF00FF,
   Divine: 0xFFFF00,
+  Exotic: 0xFF5555,
   Secret: 0x000000,
 };
 
@@ -504,13 +513,14 @@ const RARITY_WEIGHT = {
   Epic: 5,
   Legendary: 2.5,
   Mythic: 1,
-  Divine: 0.3,
-  Secret: 0.05,
+  Divine: 0.35,
+  Exotic: 0.18,
+  Secret: 0.07,
 };
 
 const RARITY_ORDER = {
   Common: 1, Uncommon: 2, Rare: 3, Epic: 4,
-  Legendary: 5, Mythic: 6, Divine: 7, Secret: 8,
+  Legendary: 5, Mythic: 6, Divine: 7, Exotic: 8, Secret: 9,
 };
 
 // ─── Острова ────────────────────────────────────────────────────────────────
@@ -989,6 +999,7 @@ const FISH = [
   { name: 'Mosasaurus', rarity: 'Mythic', weight: [8000, 16000], price: 2967, xp: 280, island: 'Ancient Isle', image: IMG.Mosasaurus },
   { name: 'Megalodon', rarity: 'Secret', weight: [40000, 150000], price: 27285, xp: 1500, island: 'Ancient Isle', image: IMG.Megalodon },
   { name: 'Ancient Megalodon', rarity: 'Secret', weight: [40000, 150000], price: 32143, xp: 2000, island: 'Ancient Isle', image: IMG.AncientMegalodon },
+  { name: 'Void Leviathan', rarity: 'Exotic', weight: [60000, 200000], price: 90000, xp: 4500, island: 'Ancient Isle', image: IMG.VoidLeviathan },
 
   // Forsaken Shores
   { name: 'Corsair Grouper', rarity: 'Common', weight: [1.0, 5.0], price: 31, xp: 5, island: 'Forsaken Shores', image: IMG.CorsairGrouper },
@@ -1026,6 +1037,7 @@ const FISH = [
   { name: 'Gulper Eel', rarity: 'Rare', weight: [2.0, 10.0], price: 300, xp: 35, island: 'The Depths', image: IMG.GulperEel },
   { name: 'Anglerfish', rarity: 'Epic', weight: [5.0, 20.0], price: 600, xp: 80, island: 'The Depths', image: IMG.Anglerfish },
   { name: 'Abyssal Leviathan', rarity: 'Mythic', weight: [500, 1500], price: 4000, xp: 350, island: 'The Depths', image: IMG.AbyssalLeviathan },
+  { name: 'Ancient Sea Serpent', rarity: 'Exotic', weight: [5000, 15000], price: 95000, xp: 5000, island: 'The Depths', image: IMG.AncientSeaSerpent },
 
   // Desolate Deep
   { name: 'Horseshoe Crab', rarity: 'Common', weight: [4.0, 9.0], price: 39, xp: 5, island: 'Desolate Deep', image: IMG.HorseshoeCrab },
@@ -1038,6 +1050,7 @@ const FISH = [
   { name: 'Shadow Shark', rarity: 'Legendary', weight: [200, 600], price: 2500, xp: 150, island: 'Desolate Deep', image: IMG.ShadowShark },
   { name: 'Void Fish', rarity: 'Mythic', weight: [10, 40], price: 5000, xp: 400, island: 'Desolate Deep', image: IMG.VoidFish },
   { name: 'Elder Kraken', rarity: 'Secret', weight: [2000, 5000], price: 40000, xp: 2500, island: 'Desolate Deep', image: IMG.ElderKraken },
+  { name: 'Abyssal Emperor', rarity: 'Exotic', weight: [4000, 12000], price: 98000, xp: 5200, island: 'Desolate Deep', image: IMG.AbyssalEmperor },
 
   // Keepers Altar
   { name: 'Pale Tang', rarity: 'Uncommon', weight: [0.5, 1.5], price: 67, xp: 12, island: 'Keepers Altar', image: IMG.PaleTang },
@@ -1049,6 +1062,7 @@ const FISH = [
   { name: 'Sacred Koi', rarity: 'Divine', weight: [0.5, 2.0], price: 8000, xp: 700, island: 'Keepers Altar', image: IMG.SacredKoi },
   { name: 'Seraph of the Sea', rarity: 'Divine', weight: [100, 300], price: 15000, xp: 1000, island: 'Keepers Altar', image: IMG.SeraphOfTheSea },
   { name: 'Aether Fish', rarity: 'Secret', weight: [50, 150], price: 60000, xp: 3000, island: 'Keepers Altar', image: IMG.AetherFish },
+  { name: 'Sunken King', rarity: 'Exotic', weight: [300, 1200], price: 110000, xp: 5500, island: 'Keepers Altar', image: IMG.SunkenKing },
 
   // Atlantis
   { name: 'Aqua Scribe', rarity: 'Common', weight: [2, 5], price: 45, xp: 5, island: 'Atlantis', image: IMG.AquaScribe },
@@ -1080,6 +1094,7 @@ const FISH = [
   { name: 'King Jellyfish', rarity: 'Mythic', weight: [100, 300], price: 4000, xp: 480, island: 'Atlantis', image: IMG.KingJellyfish },
   { name: 'Ancient Kraken', rarity: 'Secret', weight: [1000, 3000], price: 23958, xp: 2500, island: 'Atlantis', image: IMG.AncientKraken },
   { name: 'The Kraken', rarity: 'Secret', weight: [1500, 5000], price: 37500, xp: 3000, island: 'Atlantis', image: IMG.Kraken },
+  { name: 'Ethereal Kraken', rarity: 'Exotic', weight: [3000, 9000], price: 85000, xp: 4200, island: 'Atlantis', image: IMG.EtherealKraken },
 
   // Nevermoor (Northern Expedition / Frozen Furnace)
   { name: 'Brown Trout', rarity: 'Common', weight: [1, 4], price: 49, xp: 5, island: 'Nevermoor', image: IMG.BrownTrout },
@@ -1096,6 +1111,7 @@ const FISH = [
   { name: 'Furred Salmon', rarity: 'Divine', weight: [2, 6], price: 10000, xp: 1500, island: 'Nevermoor', image: IMG.FurredSalmon },
   { name: 'Nevermoor Chunk', rarity: 'Divine', weight: [0.1, 1.0], price: 32000, xp: 3200, island: 'Nevermoor', image: IMG.NevermoorChunk },
   { name: 'Permafrost Hydra', rarity: 'Secret', weight: [100000, 300000], price: 51064, xp: 5000, island: 'Nevermoor', image: IMG.PermafrostHydra },
+  { name: 'Aurora Colossus', rarity: 'Exotic', weight: [150000, 400000], price: 120000, xp: 6000, island: 'Nevermoor', image: IMG.AuroraColossus },
 
   // ── Ocean (available while traveling between islands)
   { name: 'Cod', rarity: 'Common', weight: [2.0, 8.0], price: 60, xp: 12, island: 'Ocean', image: IMG.Cod },
@@ -1110,6 +1126,7 @@ const FISH = [
   { name: 'Sawfish', rarity: 'Legendary', weight: [150, 600], price: 2600, xp: 300, island: 'Ocean', image: IMG.Sawfish },
   { name: 'Oarfish', rarity: 'Mythic', weight: [200, 900], price: 6500, xp: 650, island: 'Ocean', image: IMG.Oarfish },
   { name: 'Colossal Squid', rarity: 'Secret', weight: [2000, 8000], price: 22000, xp: 2500, island: 'Ocean', image: IMG.ColossalSquid },
+  { name: 'Phantom Megalodon', rarity: 'Exotic', weight: [50000, 180000], price: 75000, xp: 3800, island: 'Ocean', image: IMG.PhantomMegalodon },
 
   // ── Fischmas Winter Event (event-only fish, catchable anywhere while the event is active)
   { name: 'Mistletoe Minnow', rarity: 'Common', weight: [0.2, 0.8], price: 120, xp: 15, island: 'Fischmas Village', event: true, image: IMG.MistletoeMinnow },
@@ -2065,14 +2082,20 @@ function createEventRewardItem(name) {
 function pickEventFish(luckMult) {
   const pool = FISH.filter(f => f.event);
   if (pool.length === 0) return null;
-  const luckBonus = Math.min(Math.floor(((luckMult || 1) - 1) * 100), 200);
+  const luckBonus = Math.min(Math.floor(((luckMult || 1) - 1) * 100), 320);
+  const lb = luckBonus;
   const weighted = [];
   for (const f of pool) {
     let w = RARITY_WEIGHT[f.rarity] || 1;
-    if (f.rarity === 'Uncommon') w *= (1 + luckBonus / 300);
-    if (f.rarity === 'Rare') w *= (1 + luckBonus / 200);
-    if (f.rarity === 'Epic') w *= (1 + luckBonus / 150);
-    if (f.rarity === 'Legendary') w *= (1 + luckBonus / 100);
+    if (f.rarity === 'Common')    w *= Math.max(0.06, 1 - lb / 220);
+    if (f.rarity === 'Uncommon')  w *= Math.max(0.22, 1 - lb / 420);
+    if (f.rarity === 'Rare')      w *= (1 + lb / 140);
+    if (f.rarity === 'Epic')      w *= (1 + lb / 85);
+    if (f.rarity === 'Legendary') w *= (1 + lb / 55);
+    if (f.rarity === 'Mythic')    w *= (1 + lb / 42);
+    if (f.rarity === 'Divine')    w *= (1 + lb / 32);
+    if (f.rarity === 'Exotic')    w *= (1 + lb / 26);
+    if (f.rarity === 'Secret')    w *= (1 + lb / 22);
     const count = Math.max(1, Math.round(w));
     for (let i = 0; i < count; i++) weighted.push(f);
   }
@@ -2984,7 +3007,8 @@ function pickFish(rodName, luckMult, island) {
   // Ивентовые рыбы ловятся только на острове Fischmas Village
   // (в FISH у них island === WINTER_EVENT.island, поэтому обычный фильтр ниже сам их и выбирает).
   const rawLuck = rod.luck + weather.rarityBoost + Math.floor((luckMult - 1) * 100);
-  const luckBonus = Math.min(rawLuck, 200);
+  const luckBonus = Math.min(rawLuck, 320);
+  const lb = luckBonus;
 
   let available = FISH.filter(f => f.island === island);
   // Megalodon / Ancient Megalodon только во время ивента Megalodon Hunt
@@ -2997,15 +3021,16 @@ function pickFish(rodName, luckMult, island) {
   for (const f of available) {
     let w = RARITY_WEIGHT[f.rarity] || 1;
 
-    if (f.rarity === 'Rare')      w *= (1 + luckBonus / 200);
-    if (f.rarity === 'Epic')      w *= (1 + luckBonus / 150);
-    if (f.rarity === 'Legendary') w *= (1 + luckBonus / 100);
-    if (f.rarity === 'Mythic')    w *= (1 + luckBonus / 80);
-    if (f.rarity === 'Divine')    w *= (1 + luckBonus / 60);
-    if (f.rarity === 'Secret')    w *= (1 + luckBonus / 40);
+    if (f.rarity === 'Rare')      w *= (1 + lb / 140);
+    if (f.rarity === 'Epic')      w *= (1 + lb / 85);
+    if (f.rarity === 'Legendary') w *= (1 + lb / 55);
+    if (f.rarity === 'Mythic')    w *= (1 + lb / 42);
+    if (f.rarity === 'Divine')    w *= (1 + lb / 32);
+    if (f.rarity === 'Exotic')    w *= (1 + lb / 26);
+    if (f.rarity === 'Secret')    w *= (1 + lb / 22);
 
-    if (f.rarity === 'Common') w *= Math.max(0.15, 1 - luckBonus / 250);
-    if (f.rarity === 'Uncommon') w *= Math.max(0.4, 1 - luckBonus / 400);
+    if (f.rarity === 'Common') w *= Math.max(0.06, 1 - lb / 220);
+    if (f.rarity === 'Uncommon') w *= Math.max(0.22, 1 - lb / 420);
 
     const count = Math.max(1, Math.round(w));
     for (let i = 0; i < count; i++) pool.push(f);
@@ -3819,6 +3844,20 @@ function buyPeppermintItem(user, item) {
 
 // ─── Чейнджлог обновлений ────────────────────────────────────────────────────
 const CHANGELOG = [
+  {
+    version: 'v2.6.0',
+    date: '2026-12-30',
+    title: 'Totems, Bait Crates, Megalodon Hunt & Exotic Balance',
+    changes: [
+      '🗿 **Totems:** find (rare), fish (very rare), or buy at island totem shops. Activate with `!totem use <name>`. Includes Day/Night totems, weather totems, and Luck/Lure/Progress totems. (`!totems`, `!totem shop/buy/use`)',
+      '📦 **Bait Crates:** buy with `!buybaitcrate [count]` ($350) or find them; open with `!useitem baitcrate` for random bait.',
+      '🦈 **Megalodon Hunt world event:** Megalodon & Ancient Megalodon are now catchable only during a random hunt event (announced in chat). Status shown in `!weather` / `!time`.',
+      '🌊 **Ocean travel:** Ocean is now a selectable island (`!travel Ocean`) and still works for fishing while traveling.',
+      '🔕 **Tip toggle:** `!tip on/off` to enable/disable reminder tips.',
+      '✨ **New rarity: Exotic** + new Exotic fish added to endgame islands (Ocean, Ancient Isle, The Depths, Desolate Deep, Keepers Altar, Atlantis, Nevermoor).',
+      '⚖️ **Luck balance:** high-luck rods now roll Epic/Legendary/Mythic/Divine/Exotic/Secret more consistently (less Rare-only spam at 300+ luck).',
+    ],
+  },
   {
     version: 'v2.5.0',
     date: '2026-12-30',
