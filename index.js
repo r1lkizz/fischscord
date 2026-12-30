@@ -1718,6 +1718,45 @@ function rodsEmbed(user, page = 0) {
   return embed;
 }
 
+const RODBOOK_PER_PAGE = 5;
+
+function rodbookEmbed(page = 1) {
+  const all = Object.values(RODS);
+  const totalPages = Math.max(1, Math.ceil(all.length / RODBOOK_PER_PAGE));
+  page = Math.max(1, Math.min(page, totalPages));
+  const start = (page - 1) * RODBOOK_PER_PAGE;
+  const slice = all.slice(start, start + RODBOOK_PER_PAGE);
+
+  const lines = slice.map(rod =>
+    `**${rod.name}**\n` +
+    `• Price: $${rod.price}\n` +
+    `• Lure: ${rod.lure}% | Luck: ${rod.luck}% | Progress: ×${rod.progress || 1}\n` +
+    `• Max Weight: ${rod.weight} kg | XP Mult: ×${rod.xpMult || 1}\n` +
+    `*${rod.desc}*`
+  ).join('\n\n');
+
+  return new EmbedBuilder()
+    .setTitle(`📚 Rodbook — page ${page}/${totalPages}`)
+    .setColor(0x00AAFF)
+    .setDescription(lines || '*(empty)*')
+    .setFooter({ text: 'Use ◀ / ▶ to browse rods' });
+}
+
+function rodbookButtons(userId, page, totalPages) {
+  return new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId(`rodbookpage:${userId}:prev:${page}`)
+      .setLabel('◀')
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(page <= 1),
+    new ButtonBuilder()
+      .setCustomId(`rodbookpage:${userId}:next:${page}`)
+      .setLabel('▶')
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(page >= totalPages),
+  );
+}
+
 function questsEmbed(user) {
   const lines = Object.values(QUESTS).map(q => {
     const s = user.quests[q.id] || { progress: 0, completed: false, claimed: false };
@@ -1783,7 +1822,8 @@ function infoEmbed() {
       '`!boats` — buy/equip boats\n\n' +
       '**Extras**\n' +
       '`!daily` — daily reward\n' +
-      '`!fishbook` — collection\n' +
+      '`!fishbook` — collection (paginated)\n' +
+      '`!rodbook` — all rods with stats (paginated)\n' +
       '`!weather` — current weather\n' +
       '`!aquarium` — aquarium\n' +
       '`!trade` — trade menu\n' +
@@ -1829,18 +1869,41 @@ function topEmbed(sortBy) {
   return new EmbedBuilder().setTitle(title).setColor(0x00AAFF).setDescription(lines || 'No data.');
 }
 
-function fishbookEmbed(user) {
+const FISHBOOK_PER_PAGE = 10;
+
+function fishbookEmbed(user, page = 1) {
   const total = FISH.length;
   const caught = Object.keys(user.fishbook || {}).length;
-  const lines = FISH.map(f => {
+  const totalPages = Math.max(1, Math.ceil(total / FISHBOOK_PER_PAGE));
+  page = Math.max(1, Math.min(page, totalPages));
+  const start = (page - 1) * FISHBOOK_PER_PAGE;
+  const slice = FISH.slice(start, start + FISHBOOK_PER_PAGE);
+
+  const lines = slice.map(f => {
     const c = (user.fishbook && user.fishbook[f.name]) || 0;
     return `${c > 0 ? '✅' : '❌'} **${f.name}** (${f.rarity}, ${f.island}) — ×${c}`;
   }).join('\n');
 
   return new EmbedBuilder()
-    .setTitle('📖 Fishbook')
+    .setTitle(`📖 Fishbook — page ${page}/${totalPages}`)
     .setColor(0x00AAFF)
-    .setDescription(`Collected **${caught}/${total}** fish.\n\n${lines.slice(0, 3900)}`);
+    .setDescription(`Collected **${caught}/${total}** fish.\n\n${lines || '*(empty)*'}`)
+    .setFooter({ text: 'Use ◀ / ▶ to browse fishbook' });
+}
+
+function fishbookButtons(userId, page, totalPages) {
+  return new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId(`fishbookpage:${userId}:prev:${page}`)
+      .setLabel('◀')
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(page <= 1),
+    new ButtonBuilder()
+      .setCustomId(`fishbookpage:${userId}:next:${page}`)
+      .setLabel('▶')
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(page >= totalPages),
+  );
 }
 
 function aquariumEmbed(user) {
@@ -2466,6 +2529,14 @@ for (const guild of client.guilds.cache.values()) {
     saveData();
     return message.reply(`♻️ Пользователь <@${targetId}> сброшен.`);
   }
+}
+
+if (cmd === 'rodbook') {
+  const totalPages = Math.max(1, Math.ceil(Object.keys(RODS).length / RODBOOK_PER_PAGE));
+  return message.reply({
+    embeds: [rodbookEmbed(1)],
+    components: [rodbookButtons(message.author.id, 1, totalPages)],
+  });
 }
 
   if (cmd === 'createprivate') {
@@ -3416,7 +3487,13 @@ for (const guild of client.guilds.cache.values()) {
     });
   }
 
-  if (cmd === 'fishbook') return message.reply({ embeds: [fishbookEmbed(user)] });
+  if (cmd === 'fishbook') {
+  const totalPages = Math.max(1, Math.ceil(FISH.length / FISHBOOK_PER_PAGE));
+  return message.reply({
+    embeds: [fishbookEmbed(user, 1)],
+    components: [fishbookButtons(message.author.id, 1, totalPages)],
+  });
+}
 
   if (cmd === 'weather') {
     weatherChannelId = message.channel.id;
@@ -3867,6 +3944,45 @@ client.on('interactionCreate', async (interaction) => {
           { name: 'New Balance', value: `$${user.money}`, inline: true },
         )],
       components: [],
+    });
+  }
+
+    if (action === 'fishbookpage') {
+    const subAction = parts[2];
+    let page = parseInt(parts[3], 10) || 1;
+
+    if (interaction.user.id !== userId) {
+      return interaction.reply({ content: '❌ Not your menu.', flags: 64 });
+    }
+
+    const user = getUser(userId);
+    const totalPages = Math.max(1, Math.ceil(FISH.length / FISHBOOK_PER_PAGE));
+
+    if (subAction === 'prev') page = Math.max(1, page - 1);
+    else if (subAction === 'next') page = Math.min(totalPages, page + 1);
+
+    return interaction.update({
+      embeds: [fishbookEmbed(user, page)],
+      components: [fishbookButtons(userId, page, totalPages)],
+    });
+  }
+
+    if (action === 'rodbookpage') {
+    const subAction = parts[2];
+    let page = parseInt(parts[3], 10) || 1;
+
+    if (interaction.user.id !== userId) {
+      return interaction.reply({ content: '❌ Not your menu.', flags: 64 });
+    }
+
+    const totalPages = Math.max(1, Math.ceil(Object.keys(RODS).length / RODBOOK_PER_PAGE));
+
+    if (subAction === 'prev') page = Math.max(1, page - 1);
+    else if (subAction === 'next') page = Math.min(totalPages, page + 1);
+
+    return interaction.update({
+      embeds: [rodbookEmbed(page)],
+      components: [rodbookButtons(userId, page, totalPages)],
     });
   }
 
