@@ -1558,30 +1558,31 @@ const RARITY_ANSI = {
 };
 
 function caughtEmbed(fish, user) {
-  const rarityColor = RARITY_ANSI[fish.rarity] || ANSI.white;
-  const fishName = `${rarityColor}${fish.name}${fish.mutation ? ` (${fish.mutation})` : ''}${ANSI.reset}`;
-  const rarityText = `${rarityColor}${fish.rarity}${ANSI.reset}`;
+  const rarityEmoji = {
+    Common: '⚪',
+    Uncommon: '🟢',
+    Rare: '🔵',
+    Epic: '🟣',
+    Legendary: '🟠',
+    Mythic: '🟣',
+    Divine: '🟡',
+    Secret: '⚫',
+  };
 
-  const weightColor = fish.weight > 10000 ? ANSI.red : ANSI.reset;
-  const weightText = `${weightColor}${fish.weight} kg${ANSI.reset}`;
-
-  const priceText = `${ANSI.green}$${fish.price}${ANSI.reset}`;
-  const xpText = `${ANSI.blue}+${fish.xp || 0}${ANSI.reset}`;
-  const islandText = `${ANSI.green}${fish.island || '?'}${ANSI.reset}`;
-  const levelText = `${ANSI.blue}${user.level} (${user.xp}/${xpForLevel(user.level)} XP)${ANSI.reset}`;
+  const weightEmoji = fish.weight > 10000 ? '🔴' : '⚖️';
 
   const embed = new EmbedBuilder()
     .setTitle('🎉 Fish Caught!')
     .setColor(RARITY_COLOR[fish.rarity] || 0x00AAFF)
     .addFields(
-      { name: 'Fish', value: fishName, inline: true },
-      { name: 'Rarity', value: rarityText, inline: true },
-      { name: 'Weight', value: weightText, inline: true },
-      { name: 'Sell Price', value: priceText, inline: true },
-      { name: 'XP', value: xpText, inline: true },
-      { name: 'Island', value: islandText, inline: true },
+      { name: 'Fish', value: `${rarityEmoji[fish.rarity] || '⚪'} **${fish.name}**${fish.mutation ? ` *(${fish.mutation})*` : ''}`, inline: true },
+      { name: 'Rarity', value: `${rarityEmoji[fish.rarity] || '⚪'} ${fish.rarity}`, inline: true },
+      { name: 'Weight', value: `${weightEmoji} ${fish.weight} kg`, inline: true },
+      { name: 'Sell Price', value: `🟢 $${fish.price}`, inline: true },
+      { name: 'XP', value: `🔵 +${fish.xp || 0}`, inline: true },
+      { name: 'Island', value: `🟢 ${fish.island || '?'}`, inline: true },
       { name: 'Total Caught', value: String(user.stats.caught), inline: true },
-      { name: 'Level', value: levelText, inline: true },
+      { name: 'Level', value: `🔵 ${user.level} (${user.xp}/${xpForLevel(user.level)} XP)`, inline: true },
     )
     .setFooter({ text: 'Added to your inventory' });
 
