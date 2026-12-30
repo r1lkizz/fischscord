@@ -3606,8 +3606,8 @@ if (cmd === 'rodbook') {
     });
   }
 
-  if (cmd === 'fishbook') {
-  const totalPages = Math.max(1, Math.ceil(FISH.length / FISHBOOK_PER_PAGE));
+if (cmd === 'fishbook') {
+  const totalPages = getFishbookTotalPages();
   return message.reply({
     embeds: [fishbookEmbed(user, 1)],
     components: [fishbookButtons(message.author.id, 1, totalPages)],
@@ -4313,4 +4313,4 @@ client.once('clientReady', async () => {
   startWeatherLoop();
 });
 
-client.login(process.env.DISCORD_TOKEN);п
+client.login(process.env.DISCORD_TOKEN);
