@@ -143,33 +143,24 @@ const ISLAND_IMAGES = {
 
 const IMG = {
   Minnow: wiki('https://static.wikitide.net/fischwiki/thumb/8/8e/Minnow.png/250px-Minnow.png'),
-  Bluegill: wiki('2/2a/Bluegill.png'),
-  Carp: wiki('3/3a/Carp.png'),
-  Sardine: wiki('4/4a/Sardine.png'),
-  Anchovy: wiki('5/5a/Anchovy.png'),
-  Bass: wiki('6/6a/Bass.png'),
-  Salmon: wiki('7/7a/Salmon.png'),
-  Trout: wiki('8/8a/Trout.png'),
-  Toadfish: wiki('9/9a/Toadfish.png'),
-  Snapper: wiki('0/0a/Snapper.png'),
-  Catfish: wiki('1/1b/Catfish.png'),
-  Pike: wiki('2/2b/Pike.png'),
-  Tuna: wiki('3/3b/Tuna.png'),
-  MorayEel: wiki('4/4b/Moray_Eel.png'),
-  Angelfish: wiki('5/5b/Angelfish.png'),
-  Marlin: wiki('6/6b/Marlin.png'),
-  GoldenFish: wiki('7/7b/Golden_Fish.png'),
+  Bluegill: 'https://static.wikitide.net/fischwiki/thumb/a/a2/Bluegill.png/250px-Bluegill.png',
+  Carp: 'https://static.wikitide.net/fischwiki/thumb/a/a8/Carp.png/250px-Carp.png',
+  Sardine: 'https://static.wikitide.net/fischwiki/thumb/0/04/Sardine.png/250px-Sardine.png',
+  Anchovy: 'https://static.wikitide.net/fischwiki/thumb/7/79/Anchovy.png/250px-Anchovy.png',
+  Salmon: 'https://static.wikitide.net/fischwiki/thumb/e/e0/Salmon.png/250px-Salmon.png',
+  Trout: 'https://static.wikitide.net/fischwiki/thumb/6/66/Trout.png/250px-Trout.png',
+  Catfish: 'https://static.wikitide.net/fischwiki/thumb/9/99/Catfish.png/250px-Catfish.png',
+  Pike: 'https://static.wikitide.net/fischwiki/thumb/3/31/Pike.png/250px-Pike.png',
+  Angelfish: 'https://static.wikitide.net/fischwiki/thumb/5/5c/Angelfish.png/250px-Angelfish.png',
   Kraken: 'https://static.wikitide.net/fischwiki/thumb/e/eb/The_Kraken.png/250px-The_Kraken.png',
-  LeviathanBass: wiki('9/9b/Leviathan_Bass.png'),
-  AbyssalDevourer: wiki('0/0b/Abyssal_Devourer.png'),
-  MythicKoi: wiki('1/1c/Mythic_Koi.png'),
-  CelestialKoi: wiki('2/2c/Celestial_Koi.png'),
+  LeviathanBass: 'https://static.wikitide.net/fischwiki/thumb/5/51/Leviathan_Bass.png/250px-Leviathan_Bass.png',
+  AbyssalDevourer: 'https://static.wikitide.net/fischwiki/thumb/4/47/Abyssal_Devourer.png/250px-Abyssal_Devourer.png',
+  CelestialKoi: 'https://static.wikitide.net/fischwiki/thumb/b/bb/Celestial_Koi.png/250px-Celestial_Koi.png',
   AncientKraken: 'https://static.wikitide.net/fischwiki/thumb/2/24/Ancient_Kraken.png/250px-Ancient_Kraken.png',
-  Moonfish: wiki('4/4c/Moonfish.png'),
-  Voidray: wiki('5/5c/Voidray.png'),
-  Starfish: wiki('6/6c/Starfish.png'),
-  Mackerel: wiki('...'),
-  RedSnapper: wiki('...'),
+  Moonfish: 'https://static.wikitide.net/fischwiki/thumb/3/39/Moonfish.png/250px-Moonfish.png',
+  Starfish: 'https://static.wikitide.net/fischwiki/thumb/5/52/Starfish.png/250px-Starfish.png',
+  Mackerel: 'https://static.wikitide.net/fischwiki/thumb/7/7e/Mackerel.png/250px-Mackerel.png',
+  RedSnapper: 'https://static.wikitide.net/fischwiki/thumb/d/d3/Red_Snapper.png/250px-Red_Snapper.png',
   SockeyeSalmon: wiki('...'),
   Barracuda: wiki('...'),
   Eel: wiki('...'),
@@ -322,7 +313,7 @@ const ISLAND_QUESTS = {
     {
       id: 'moosewood_angler',
       npc: 'Angler',
-      npcImage: null,
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
       fish: null, // случайная рыба с Moosewood (как в Fisch)
       rewardMoney: 500,
       rewardXP: 200,
@@ -333,7 +324,7 @@ const ISLAND_QUESTS = {
     {
       id: 'moosewood_bream',
       npc: 'Angler',
-      npcImage: null,
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
       fish: 'Bream',
       rewardMoney: 600,
       rewardXP: 200,
@@ -355,7 +346,7 @@ const ISLAND_QUESTS = {
     {
       id: 'roslit_angler',
       npc: 'Angler',
-      npcImage: null,
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
       fish: null,
       randomFromIsland: 'Roslit Bay',
       rewardMoney: 400,
@@ -366,7 +357,7 @@ const ISLAND_QUESTS = {
     {
       id: 'roslit_eel',
       npc: 'Fisherman',
-      npcImage: null,
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
       fish: 'Eel',
       rewardMoney: 500,
       rewardXP: 500,
@@ -378,7 +369,7 @@ const ISLAND_QUESTS = {
     {
       id: 'mushgrove_agaric',
       npc: 'Agaric',
-      npcImage: 'https://static.wikitide.net/fischwiki/thumb/1/19/Agaric_NPC.png/252px-Agaric_NPC.png',
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/7/74/Mushgrove_Swamp_Agaric_NPC.png/90px-Mushgrove_Swamp_Agaric_NPC.png',
       fish: 'Alligator',
       rewardMoney: 1250,
       rewardXP: 1500,
@@ -388,7 +379,7 @@ const ISLAND_QUESTS = {
     {
       id: 'mushgrove_angler',
       npc: 'Angler',
-      npcImage: null,
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/7/74/Mushgrove_Swamp_Agaric_NPC.png/90px-Mushgrove_Swamp_Agaric_NPC.png',
       fish: null,
       randomFromIsland: 'Mushgrove Swamp',
       rewardMoney: 600,
@@ -401,7 +392,7 @@ const ISLAND_QUESTS = {
     {
       id: 'snowcap_angler',
       npc: 'Angler',
-      npcImage: null,
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
       fish: null,
       randomFromIsland: 'Snowcap Island',
       rewardMoney: 700,
@@ -412,7 +403,7 @@ const ISLAND_QUESTS = {
     {
       id: 'snowcap_glacier',
       npc: 'Angler',
-      npcImage: null,
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
       fish: 'Glacierfish',
       rewardMoney: 1500,
       rewardXP: 600,
@@ -424,7 +415,7 @@ const ISLAND_QUESTS = {
     {
       id: 'ancient_angler',
       npc: 'Angler',
-      npcImage: null,
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
       fish: null,
       randomFromIsland: 'Ancient Isle',
       rewardMoney: 1000,
@@ -435,7 +426,7 @@ const ISLAND_QUESTS = {
     {
       id: 'ancient_megalodon',
       npc: 'Angler',
-      npcImage: null,
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
       fish: 'Megalodon',
       rewardMoney: 30000,
       rewardXP: 30000,
@@ -447,7 +438,7 @@ const ISLAND_QUESTS = {
     {
       id: 'forsaken_angler',
       npc: 'Angler',
-      npcImage: null,
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
       fish: null,
       randomFromIsland: 'Forsaken Shores',
       rewardMoney: 1200,
@@ -458,7 +449,7 @@ const ISLAND_QUESTS = {
     {
       id: 'forsaken_ghost',
       npc: 'Ghostly Fisherman',
-      npcImage: null,
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
       fish: 'Ghostfish',
       rewardMoney: 2500,
       rewardXP: 1000,
@@ -470,7 +461,7 @@ const ISLAND_QUESTS = {
     {
       id: 'terrapin_angler',
       npc: 'Angler',
-      npcImage: null,
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
       fish: null,
       randomFromIsland: 'Terrapin Island',
       rewardMoney: 1500,
@@ -481,7 +472,7 @@ const ISLAND_QUESTS = {
     {
       id: 'terrapin_turtle',
       npc: 'Turtle Keeper',
-      npcImage: null,
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
       fish: 'Sea Turtle',
       rewardMoney: 3000,
       rewardXP: 1200,
@@ -493,7 +484,7 @@ const ISLAND_QUESTS = {
     {
       id: 'depths_angler',
       npc: 'Angler',
-      npcImage: null,
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
       fish: null,
       randomFromIsland: 'The Depths',
       rewardMoney: 2000,
@@ -504,7 +495,7 @@ const ISLAND_QUESTS = {
     {
       id: 'depths_anglerfish',
       npc: 'Deep Sea Explorer',
-      npcImage: null,
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
       fish: 'Anglerfish',
       rewardMoney: 4000,
       rewardXP: 1500,
@@ -516,7 +507,7 @@ const ISLAND_QUESTS = {
     {
       id: 'desolate_angler',
       npc: 'Angler',
-      npcImage: null,
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
       fish: null,
       randomFromIsland: 'Desolate Deep',
       rewardMoney: 3000,
@@ -527,7 +518,7 @@ const ISLAND_QUESTS = {
     {
       id: 'desolate_void',
       npc: 'Void Hunter',
-      npcImage: null,
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
       fish: 'Void Fish',
       rewardMoney: 10000,
       rewardXP: 3000,
@@ -539,7 +530,7 @@ const ISLAND_QUESTS = {
     {
       id: 'keepers_sacred',
       npc: 'Keeper',
-      npcImage: null,
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
       fish: 'Sacred Koi',
       rewardMoney: 25000,
       rewardXP: 20000,
@@ -716,7 +707,7 @@ const RODS = {
   'Volcanic Rod':   { name: 'Volcanic Rod', price: 300000, lure: 80, luck: 180, weight: 60000, xpMult: 1.8, image: IMG.VolcanicRod, desc: 'Forged in fire.' },
   'Kraken Rod':     { name: 'Kraken Rod', price: 750000, lure: 90, luck: 220, weight: 100000, xpMult: 2.0, image: IMG.KrakenRod, desc: 'Double fish.' },
   'Seraphic Rod':   { name: 'Seraphic Rod', price: 2000000, lure: 100, luck: 300, weight: 250000, xpMult: 2.5, image: IMG.SeraphicRod, desc: 'Divine.' },
-  'Castbound Rod':   { name: 'Castbound Rod', price: 15000000, lure: 100, luck: 390, weight: 99999999999, xpMult: 4, image: IMG.CastboundRod, desc: 'Best rod for farming.' },
+  'Castbound Rod':   { name: 'Castbound Rod', price: 10000000, lure: 100, luck: 390, weight: 99999999999, xpMult: 4, image: IMG.CastboundRod, desc: 'Best rod for farming.' },
 
 };
 
