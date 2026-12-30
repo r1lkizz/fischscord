@@ -664,8 +664,8 @@ const FISH = [
   { name: 'Ginsu Shark', rarity: 'Legendary', weight: [600, 1200], price: 1672, xp: 90, island: 'Ancient Isle', image: IMG.GinsuShark },
   { name: 'Helicoprion', rarity: 'Legendary', weight: [250, 450], price: 2761, xp: 90, island: 'Ancient Isle', image: IMG.Helicoprion },
   { name: 'Mosasaurus', rarity: 'Mythic', weight: [8000, 16000], price: 2967, xp: 280, island: 'Ancient Isle', image: IMG.Mosasaurus },
-  { name: 'Megalodon', rarity: 'Secret', weight: [40000, 70000], price: 27285, xp: 1500, island: 'Ancient Isle', image: IMG.Megalodon },
-  { name: 'Ancient Megalodon', rarity: 'Secret', weight: [40000, 80000], price: 32143, xp: 2000, island: 'Ancient Isle', image: IMG.AncientMegalodon },
+  { name: 'Megalodon', rarity: 'Secret', weight: [40000, 150000], price: 27285, xp: 1500, island: 'Ancient Isle', image: IMG.Megalodon },
+  { name: 'Ancient Megalodon', rarity: 'Secret', weight: [40000, 150000], price: 32143, xp: 2000, island: 'Ancient Isle', image: IMG.AncientMegalodon },
 
   // Forsaken Shores
   { name: 'Corsair Grouper', rarity: 'Common', weight: [1.0, 5.0], price: 31, xp: 5, island: 'Forsaken Shores', image: IMG.CorsairGrouper },
@@ -865,18 +865,28 @@ const MUTATIONS = [
   { name: 'Golden',    mult: 3,  chance: 0.01 },
   { name: 'Shadow',    mult: 5,  chance: 0.005 },
   { name: 'Midas',     mult: 25, chance: 0.0001 },
+  // enchants
   { name: 'Translucent', mult: 1.3, chance: 0 },
   { name: 'Electric',    mult: 1.45, chance: 0 },
   { name: 'Abyssal',     mult: 3.5, chance: 0 },
   { name: 'Empyrean',    mult: 2.0, chance: 0 },
 ];
 
-function rollMutation() {
+function rollMutation(midasBonus = 0) {
   const result = [];
   for (const m of MUTATIONS) {
     if (m.chance <= 0) continue;
     if (Math.random() < m.chance) result.push(m);
   }
+
+  // Дополнительный шанс Midas от энчанта Golden
+  if (midasBonus > 0 && Math.random() < midasBonus) {
+    const midas = MUTATIONS.find(m => m.name === 'Midas');
+    if (midas && !result.some(r => r.name === 'Midas')) {
+      result.push(midas);
+    }
+  }
+
   return result;
 }
 
@@ -884,13 +894,19 @@ function rollMutation() {
 const ROD_ENCHANTS = {
   Lucky:  { name: 'Lucky',  emoji: '🍀', desc: '+30% luck',            buff: { luck: 1.3 } },
   Swift:  { name: 'Swift',  emoji: '⚡', desc: '+25% lure speed',       buff: { lure: 1.25 } },
-  Golden: { name: 'Golden', emoji: '🌟', desc: '+50% sell price',       buff: { money: 1.5 } },
   Mystic: { name: 'Mystic', emoji: '🔮', desc: '+20% XP, +10% luck',    buff: { xp: 1.2, luck: 1.1 } },
   Heavy:  { name: 'Heavy',  emoji: '⚖️', desc: '+25% weight',           buff: { weight: 1.25 } },
+
+  Golden: {
+  name: 'Golden',
+  emoji: '🌟',
+  desc: '+50% sell price, +0.1% chance for Midas mutation',
+  buff: { money: 1.5, midasChance: 0.001 },
+},
   Empyrean: {
     name: 'Empyrean', emoji: '☀️',
-    desc: '25% chance to duplicate caught fish with Empyrean',
-    buff: { progress: 1.3, duplicateChance: 0.25, duplicateMutation: 'Empyrean' },
+    desc: '25% chance to duplicate caught fish with Empyrean, +1.3 progress speed, + 5% Shiny/Sparkling chance',
+    buff: { progress: 1.3, duplicateChance: 0.25, shinychance: 0.05, duplicateMutation: 'Empyrean' },
   },
   Clever: {
     name: 'Clever', emoji: '🧠',
@@ -1295,6 +1311,7 @@ function getRodBuff(user) {
       weatherBoost: null, electricChance: 0,
       abyssalChance: 0, relicChance: 1,
       shinyChance: 0,
+      midasChance: 0,
     };
   }
   return {
@@ -1312,6 +1329,7 @@ function getRodBuff(user) {
     abyssalChance: enchant.buff.abyssalChance || 0,
     relicChance: enchant.buff.relicChance || 1,
     shinyChance: enchant.buff.shinyChance || 0,
+    midasChance: enchant.buff.midasChance || 0,
   };
 }
 
@@ -1404,7 +1422,7 @@ function makeFish(rodName, effect, island, user) {
 
   const rodBuff = getRodBuff(user || { equippedRod: rodName, rodEnchants: {} });
 
-  let mutations = rollMutation();
+  let mutations = rollMutation(rodBuff.midasChance || 0);
 
   if (rodBuff.forceMutation) {
     mutations.push({ name: rodBuff.forceMutation, mult: rodBuff.mutationMult || 1.3 });
@@ -1512,19 +1530,58 @@ function biteEmbed(fish, progress = 0, clicksNeeded = 5) {
     .setFooter({ text: 'Fisch Bot · Stage 3/3' });
 }
 
+// ANSI-цвета для Discord
+const ANSI = {
+  reset: '\u001b[0m',
+  red: '\u001b[0;31m',
+  green: '\u001b[0;32m',
+  yellow: '\u001b[0;33m',
+  blue: '\u001b[0;34m',
+  magenta: '\u001b[0;35m',
+  cyan: '\u001b[0;36m',
+  white: '\u001b[0;37m',
+  gray: '\u001b[0;30m',
+  orange: '\u001b[0;33m',
+  pink: '\u001b[0;35m',
+};
+
+// Цвет ANSI по редкости
+const RARITY_ANSI = {
+  Common: ANSI.gray,
+  Uncommon: ANSI.green,
+  Rare: ANSI.cyan,
+  Epic: ANSI.magenta,
+  Legendary: ANSI.orange,
+  Mythic: ANSI.pink,
+  Divine: ANSI.yellow,
+  Secret: ANSI.white,
+};
+
 function caughtEmbed(fish, user) {
+  const rarityColor = RARITY_ANSI[fish.rarity] || ANSI.white;
+  const fishName = `${rarityColor}${fish.name}${fish.mutation ? ` (${fish.mutation})` : ''}${ANSI.reset}`;
+  const rarityText = `${rarityColor}${fish.rarity}${ANSI.reset}`;
+
+  const weightColor = fish.weight > 10000 ? ANSI.red : ANSI.reset;
+  const weightText = `${weightColor}${fish.weight} kg${ANSI.reset}`;
+
+  const priceText = `${ANSI.green}$${fish.price}${ANSI.reset}`;
+  const xpText = `${ANSI.blue}+${fish.xp || 0}${ANSI.reset}`;
+  const islandText = `${ANSI.green}${fish.island || '?'}${ANSI.reset}`;
+  const levelText = `${ANSI.blue}${user.level} (${user.xp}/${xpForLevel(user.level)} XP)${ANSI.reset}`;
+
   const embed = new EmbedBuilder()
     .setTitle('🎉 Fish Caught!')
     .setColor(RARITY_COLOR[fish.rarity] || 0x00AAFF)
     .addFields(
-      { name: 'Fish', value: fish.name + (fish.mutation ? ` *(${fish.mutation})*` : ''), inline: true },
-      { name: 'Rarity', value: fish.rarity, inline: true },
-      { name: 'Weight', value: `${fish.weight} kg`, inline: true },
-      { name: 'Sell Price', value: `$${fish.price}`, inline: true },
-      { name: 'XP', value: `+${fish.xp || 0}`, inline: true },
-      { name: 'Island', value: fish.island || '?', inline: true },
+      { name: 'Fish', value: fishName, inline: true },
+      { name: 'Rarity', value: rarityText, inline: true },
+      { name: 'Weight', value: weightText, inline: true },
+      { name: 'Sell Price', value: priceText, inline: true },
+      { name: 'XP', value: xpText, inline: true },
+      { name: 'Island', value: islandText, inline: true },
       { name: 'Total Caught', value: String(user.stats.caught), inline: true },
-      { name: 'Level', value: `${user.level} (${user.xp}/${xpForLevel(user.level)} XP)`, inline: true },
+      { name: 'Level', value: levelText, inline: true },
     )
     .setFooter({ text: 'Added to your inventory' });
 
@@ -1642,7 +1699,7 @@ function rodsEmbed(user, page = 0) {
       { name: 'Status', value: (isEquipped ? '✅ Equipped' : isOwned ? 'Owned' : 'Not owned'), inline: true },
       { name: 'Page', value: `${page + 1}/${totalPages}`, inline: true },
     )
-    .setFooter({ text: 'Use ◀ / ▶ to browse rods' });
+    .setFooter({ text: 'Use ◀ / ▶ to browse rods OR `!page <number>`' });
 
   if (rod.image) embed.setThumbnail(rod.image);
   return embed;
