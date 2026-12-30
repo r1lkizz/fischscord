@@ -3310,6 +3310,15 @@ function inventoryEmbed(user, sortBy, page = 1) {
         `${i.emoji} **${i.name}** ×${i.uses}${i.count > 1 ? ` *(${i.count} stacks)*` : ''}`
       ).join('\n'));
 
+  const baitEntries = Object.entries(user.bait || {}).filter(([, v]) => (v || 0) > 0);
+  const baitList = baitEntries.length === 0
+    ? '*(empty)*'
+    : cut(baitEntries.map(([name, count]) => {
+        const b = getBait(name);
+        const eq = user.equippedBait === name ? ' ✅ equipped' : '';
+        return `${b?.emoji || '🪱'} **${name}** x${count}${eq}`;
+      }).join('\n'));
+
   const rodsList = user.rods.slice(0, 15).map(r => {
     const rod = RODS[r];
     const eq = user.equippedRod === r ? ' ✅' : '';
@@ -3328,6 +3337,7 @@ function inventoryEmbed(user, sortBy, page = 1) {
       { name: '💵 Value', value: `$${totalValue}`, inline: true },
       { name: 'Rods', value: rodsList || 'Basic Rod' },
       { name: 'Items', value: itemsList || '*(empty)*' },
+      { name: 'Baits', value: baitList || '*(empty)*' },
       { name: `Fish (page ${page}/${totalPages})`, value: fishList || '*(empty)*' },
     );
 }
@@ -3521,8 +3531,9 @@ function infoEmbed() {
       '`!useitem <name> [count]` — use potion/crate\n' +
       '`!useallitems [all|name]` — use all (confirm)\n' +
       '`!activepotions` — show active potion timers\n' +
-      '`!bait` — view/craft/equip bait (`!bait craft/use/none`)\n' +
-      '`!buybaitcrate [count]` — buy Bait Crate ($350)\n\n' +
+      '`!bait` — view/craft/equip bait (`!bait craft <name> [count]`, `!bait use/none`)\n' +
+      '`!buybaitcrate [count]` — buy Bait Crate ($350)\n' +
+      '`!opencrate [count]` — open Bait Crates\n\n' +
       '**Rods**\n' +
       '`!rods` — view/buy/equip rods (paginated)\n' +
       '`!page <number>` — jump to rod page\n' +
@@ -6148,7 +6159,37 @@ if (cmd === 'rodbook') {
       user.items.push({ id: ++itemCounter, type: 'bait_crate', name: 'Bait Crate', emoji: '📦', desc: 'Open to get random bait (1-3 types)', uses: 1, value: 250, rarity: 'Uncommon' });
     }
     saveData();
-    return message.reply(`📦 Bought **${count}x Bait Crate** for **$${price}**. Open with \`!useitem baitcrate\`.`);
+    return message.reply(`📦 Bought **${count}x Bait Crate** for **$${price}**. Open with \`!useitem baitcrate [count]\` or \`!opencrate [count]\`.`);
+  }
+
+  if (cmd === 'opencrate' || cmd === 'openbaitcrate' || cmd === 'opencrates') {
+    const count = Math.max(1, Math.min(20, parseInt(args[0], 10) || 1));
+    const crateIndexes = [];
+    for (let i = 0; i < user.items.length; i++) {
+      const it = user.items[i];
+      if (it && (it.type === 'bait_crate' || it.name === 'Bait Crate') && (it.uses || 0) > 0) crateIndexes.push(i);
+    }
+    if (crateIndexes.length === 0) return message.reply('❌ You have no Bait Crates. Buy with `!buybaitcrate [count]`.');
+    let remaining = count;
+    const allGot = [];
+    // consume from end
+    for (let i = crateIndexes.length - 1; i >= 0 && remaining > 0; i--) {
+      const it = user.items[crateIndexes[i]];
+      while ((it.uses || 0) > 0 && remaining > 0) {
+        allGot.push(...openBaitCrate(user));
+        it.uses -= 1;
+        remaining -= 1;
+      }
+    }
+    user.items = user.items.filter(it => !((it.type === 'bait_crate' || it.name === 'Bait Crate') && (it.uses || 0) <= 0));
+    saveData();
+    const opened = count - remaining;
+    return message.reply({
+      embeds: [new EmbedBuilder()
+        .setTitle('📦 Bait Crates Opened!')
+        .setColor(0x8D6E63)
+        .setDescription(`Opened **${opened}x Bait Crate**${opened < count ? ` (you asked for ${count})` : ''} and got:\n\n${allGot.map(x=>`• ${x}`).join('\n')}`)]
+    });
   }
 
   if (cmd === 'bait' || cmd === 'baits') {
@@ -6168,9 +6209,16 @@ if (cmd === 'rodbook') {
       return message.reply('✅ Bait unequipped.');
     }
     if (sub === 'craft') {
-      const name = args.slice(1).join(' ');
+      let parts = args.slice(1);
+      let craftCount = 1;
+      if (parts.length > 1 && /^\d+$/.test(parts[parts.length - 1])) {
+        craftCount = Math.max(1, Math.min(100, parseInt(parts.pop(), 10) || 1));
+      } else if (parts.length > 1 && /^\d+$/.test(parts[0])) {
+        craftCount = Math.max(1, Math.min(100, parseInt(parts.shift(), 10) || 1));
+      }
+      const name = parts.join(' ');
       const b = getBait(name);
-      if (!b) return message.reply('❌ Unknown bait. Use `!bait` to see recipes.');
+      if (!b) return message.reply('❌ Unknown bait. Use `!bait` to see recipes. Usage: `!bait craft <name> [count]`');
       const inv = user.inventory || [];
       // find matching fish indexes
       const matches = [];
@@ -6182,17 +6230,23 @@ if (cmd === 'rodbook') {
         else if (b.craft.oceanFish && base.island === 'Ocean') matches.push(i);
         else if (b.craft.anyRarity && base.rarity === b.craft.anyRarity) matches.push(i);
       }
-      if (matches.length < b.craft.count) {
+      const needPerCraft = b.craft.count;
+      const possible = Math.floor(matches.length / needPerCraft);
+      if (possible <= 0) {
         const need = b.craft.eventFish ? 'Fischmas event fish' : b.craft.oceanFish ? 'Ocean fish' : `${b.craft.anyRarity} fish`;
-        return message.reply(`❌ Need **${b.craft.count} ${need}** in inventory to craft **${b.name}** (you have ${matches.length}).`);
+        return message.reply(`❌ Need **${needPerCraft} ${need}** in inventory to craft **${b.name}** (you have ${matches.length}).`);
       }
+      const toCraft = Math.min(craftCount, possible);
+      const totalNeed = toCraft * needPerCraft;
       // remove from end to keep indexes stable
-      const toRemove = matches.slice(-b.craft.count).sort((a,b)=>b-a);
+      const toRemove = matches.slice(-totalNeed).sort((a,b)=>b-a);
       for (const idx of toRemove) inv.splice(idx, 1);
       if (!user.bait) user.bait = {};
-      user.bait[b.name] = (user.bait[b.name] || 0) + (b.craft.gives || 1);
+      const gained = toCraft * (b.craft.gives || 1);
+      user.bait[b.name] = (user.bait[b.name] || 0) + gained;
       saveData();
-      return message.reply(`${b.emoji} Crafted **${b.craft.gives || 1}x ${b.name}**! You now have x${user.bait[b.name]}. Equip with \`!bait use ${b.name}\`.`);
+      const skipped = craftCount > toCraft ? ` (crafted ${toCraft}/${craftCount} due to materials)` : '';
+      return message.reply(`${b.emoji} Crafted **${gained}x ${b.name}**${skipped}! You now have x${user.bait[b.name]}. Equip with \`!bait use ${b.name}\`.`);
     }
     // list
     const lines = Object.values(BAITS).map(b => {
@@ -6205,7 +6259,7 @@ if (cmd === 'rodbook') {
       embeds: [new EmbedBuilder()
         .setTitle('🪱 Bait')
         .setColor(0x8D6E63)
-        .setDescription(`Craft bait from fish, equip it, and get a bonus on your next catch.\n\n${lines}\n\nCommands: \`!bait craft <name>\`, \`!bait use <name>\`, \`!bait none\``)]
+        .setDescription(`Craft bait from fish, equip it, and get a bonus on your next catch.\n\n${lines}\n\nCommands: \`!bait craft <name> [count]\`, \`!bait use <name>\`, \`!bait none\``)]
     });
   }
 
@@ -7133,7 +7187,7 @@ client.once('clientReady', async () => {
         await ch.send({ embeds: [new EmbedBuilder()
           .setTitle('✅ Bot is online')
           .setColor(0x00FF88)
-          .setDescription(`**fischscord** был успешно запущен / перезапущен.\nTime: <t:${Math.floor(Date.now()/1000)}:F>`)
+          .setDescription(`**fischscord** was succesful started / rebooted.\nTime: <t:${Math.floor(Date.now()/1000)}:F>`)
         ] }).catch(() => {});
       }
     }
