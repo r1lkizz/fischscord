@@ -494,7 +494,7 @@ const ISLANDS = {
   'Keepers Altar':    { name: 'Keepers Altar',      travelTime: 450, price: 500000, desc: 'Sacred island — Divine fish only.' },
   Atlantis:           { name: 'Atlantis',           travelTime: 480, price: 1000000, desc: 'Sunken kingdom of Poseidon — trials, storms and ancient krakens.' },
   Nevermoor:          { name: 'Nevermoor',          travelTime: 540, price: 1500000, desc: 'Frozen realm beyond the Northern Expedition — Yorick\'s trials await.' },
-  'Fischmas Village': { name: 'Fischmas Village',   travelTime: 60,  price: 0,     desc: 'Fischmas event island — elves, Gingerbread Town, Santa and all event fish.' },
+  'Fischmas Village': { name: 'Fischmas Village',   travelTime: 10,  price: 0,     desc: 'Fischmas event island — elves, Gingerbread Town, Santa and all event fish.' },
 };
 
 // ─── Квесты на островах ─────────────────────────────────────────────────────
