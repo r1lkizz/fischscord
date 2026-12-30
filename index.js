@@ -109,7 +109,7 @@ function getUser(userId) {
       currentIsland: 'Moosewood',
       ownedBoats: ['Rowboat'], equippedBoat: 'Rowboat',
       travelUntil: 0, travelTarget: null,
-      unlockedIslands: ['Moosewood', 'Fischmas Village'],
+      unlockedIslands: ['Moosewood', 'Ocean', 'Fischmas Village'],
       autofind: null,
       lastAutofindStats: null,
       pendingConfirm: null,
@@ -125,6 +125,7 @@ function getUser(userId) {
       lastSeen: Date.now(),
       rodMastery: {},
       contracts: { dateKey: '', list: [], claimedDateKey: '' },
+      tipsEnabled: true,
     };
     saveData();
   }
@@ -152,6 +153,7 @@ function getUser(userId) {
   if (!u.rodEnchants) u.rodEnchants = {};
   if (!u.currentIsland) u.currentIsland = 'Moosewood';
   if (!Array.isArray(u.unlockedIslands)) u.unlockedIslands = ['Moosewood'];
+  if (!u.unlockedIslands.includes('Ocean')) u.unlockedIslands.push('Ocean');
   if (!u.unlockedIslands.includes('Fischmas Village')) u.unlockedIslands.push('Fischmas Village'); // event island is free for everyone
   if (u.autofind === undefined) u.autofind = null;
   if (u.lastAutofindStats === undefined) u.lastAutofindStats = null;
@@ -173,6 +175,7 @@ function getUser(userId) {
   if (typeof u.lastSeen !== 'number') u.lastSeen = Date.now();
   if (!u.rodMastery || typeof u.rodMastery !== 'object') u.rodMastery = {};
   if (!u.contracts || typeof u.contracts !== 'object') u.contracts = { dateKey: '', list: [], claimedDateKey: '' };
+  if (typeof u.tipsEnabled !== 'boolean') u.tipsEnabled = true;
 
   return u;
 }
@@ -204,6 +207,7 @@ function wiki(name) {
 
 const ISLAND_IMAGES = {
   Moosewood: 'https://static.wikitide.net/fischwiki/f/fd/Moosewood.png',
+  Ocean: 'https://static.wikitide.net/fischwiki/thumb/8/85/Desolate_Deep.png/275px-Desolate_Deep.png',
   'Ancient Isle': 'https://static.wikitide.net/fischwiki/c/c2/AncientIslesFar.png',
   'Roslit Bay': 'https://wsrv.nl/?url=static.wikitide.net/fischwiki/5/5f/RoslitFar.png&w=256&h=128&output=png',
   'Mushgrove Swamp': 'https://static.wikitide.net/fischwiki/thumb/3/32/RoslitFar.png/275px-RoslitFar.png',
@@ -512,6 +516,7 @@ const RARITY_ORDER = {
 // ─── Острова ────────────────────────────────────────────────────────────────
 const ISLANDS = {
   Moosewood:          { name: 'Moosewood',          travelTime: 0,   price: 0,      desc: 'Starting island.' },
+  Ocean:              { name: 'Ocean',              travelTime: 15,  price: 0,      desc: 'Open sea between islands — fish here while traveling or sail here directly.' },
   'Roslit Bay':       { name: 'Roslit Bay',         travelTime: 60,  price: 250,   desc: 'Warm bay with rare fish.' },
   'Mushgrove Swamp':  { name: 'Mushgrove Swamp',    travelTime: 120, price: 500,   desc: 'Swamp with tropical fish.' },
   'Snowcap Island':   { name: 'Snowcap Island',     travelTime: 180, price: 1000,  desc: 'Cold island with deep fish.' },
@@ -1174,6 +1179,7 @@ function getRodProgress(user) {
   let prog = rod.progress || 1.0;
   prog *= (ench.progress || 1);
   if (active.lure > 0) prog *= 1.1;
+  if (active.progress > 0) prog *= 1.25;
   return prog;
 }
 
@@ -1199,6 +1205,7 @@ const ITEMS = [
   { type: 'xp',     name: 'XP Potion',     uses: 3, value: 200, emoji: '✨', desc: '2x XP for 3 min per potion' },
   { type: 'weight', name: 'Weight Charm',  uses: 2, value: 180, emoji: '⚖️', desc: '+20% max weight for 2 min per potion' },
   { type: 'money',  name: 'Money Bag',     uses: 1, value: 500, emoji: '💰', desc: 'Sell fish for +25% for 1 min per potion' },
+  { type: 'bait_crate', name: 'Bait Crate', uses: 1, value: 250, emoji: '📦', desc: 'Open to get random bait (1-3 types)' },
 ];
 
 const ITEM_RARITY = {
@@ -1207,9 +1214,28 @@ const ITEM_RARITY = {
   'XP Potion': 'Rare',
   'Weight Charm': 'Rare',
   'Money Bag': 'Epic',
+  'Bait Crate': 'Uncommon',
 };
 
 // ─── Наживка (Bait) ─────────────────────────────────────────────────────────
+function openBaitCrate(user) {
+  const pool = Object.values(BAITS);
+  const count = 1 + Math.floor(Math.random() * 3); // 1-3
+  const got = [];
+  for (let i = 0; i < count; i++) {
+    // weighted: common baits more likely
+    const weights = pool.map(b => b.name === 'Worm Bait' ? 30 : b.name === 'Shrimp Bait' ? 25 : b.name === 'Fish Bait' ? 18 : b.name === 'Ocean Bait' ? 12 : b.name === 'Festive Bait' ? 10 : 5);
+    const total = weights.reduce((a,b)=>a+b,0);
+    let r = Math.random() * total;
+    let pick = pool[0];
+    for (let j=0;j<pool.length;j++){ r -= weights[j]; if (r <= 0) { pick = pool[j]; break; } }
+    const amount = 1 + Math.floor(Math.random() * 2); // 1-2 each
+    if (!user.bait) user.bait = {};
+    user.bait[pick.name] = (user.bait[pick.name] || 0) + amount;
+    got.push(`${pick.emoji} ${pick.name} x${amount}`);
+  }
+  return got;
+}
 const BAITS = {
   'Worm Bait':    { name: 'Worm Bait',    emoji: '🪱', desc: '+15% luck (1 cast)', luck: 15, mutationBonus: 0, festBonus: 0, craft: { anyRarity: 'Common', count: 2, gives: 1 } },
   'Shrimp Bait':  { name: 'Shrimp Bait',  emoji: '🦐', desc: '+25% luck (1 cast)', luck: 25, mutationBonus: 0, festBonus: 0, craft: { anyRarity: 'Uncommon', count: 2, gives: 1 } },
@@ -1559,6 +1585,7 @@ function startReminderLoop() {
     const channel = client.channels.cache.get(channelId);
     if (!channel) return;
     const activeUser = lastActiveUserId ? getUser(lastActiveUserId) : null;
+    if (activeUser && activeUser.tipsEnabled === false) return;
     const interval = getReminderIntervalMs(activeUser);
     const now = Date.now();
     if (now - lastReminderAt < interval) return;
@@ -1577,6 +1604,154 @@ let currentWeather = WEATHERS[0];
 let weatherChannelId = null;
 let weatherUntil = 0;
 let weatherLoopStarted = false;
+
+// ─── Мировое время (день/ночь) ───────────────────────────────────────────────
+let worldTime = { isDay: true, changedAt: Date.now() };
+
+function getWorldTime() { return worldTime.isDay ? 'Day' : 'Night'; }
+function toggleWorldTime() { worldTime.isDay = !worldTime.isDay; worldTime.changedAt = Date.now(); return getWorldTime(); }
+
+function weatherEmoji(w) {
+  const map = { Clear:'☀️', Windy:'💨', Rain:'🌧️', Stormy:'⛈️', Eclipse:'🌑', 'Aurora Borealis':'🌌', Rainbow:'🌈', 'Northstar Borealis':'🌟' };
+  return map[w] || '🌤️';
+}
+
+// ─── Тотемы ─────────────────────────────────────────────────────────────────
+const TOTEMS = {
+  'Totem of Day':     { name: 'Totem of Day', emoji: '☀️', desc: 'Switch world time to Day.', kind: 'time', value: 'Day' },
+  'Totem of Night':   { name: 'Totem of Night', emoji: '🌙', desc: 'Switch world time to Night.', kind: 'time', value: 'Night' },
+  'Totem of Luck':    { name: 'Totem of Luck', emoji: '🍀', desc: '+50% luck for 10 minutes.', kind: 'buff', buff: 'luck', minutes: 10 },
+  'Totem of Lure':    { name: 'Totem of Lure', emoji: '⚡', desc: '+30% lure speed for 10 minutes.', kind: 'buff', buff: 'lure', minutes: 10 },
+  'Totem of Progress':{ name: 'Totem of Progress', emoji: '📈', desc: '+25% progress for 10 minutes.', kind: 'buff', buff: 'progress', minutes: 10 },
+};
+for (const w of WEATHERS) {
+  TOTEMS[`Totem of ${w.name}`] = { name: `Totem of ${w.name}`, emoji: w.emoji, desc: `Set weather to ${w.name} for 10 minutes.`, kind: 'weather', weather: w.name, minutes: 10 };
+}
+
+function getTotem(name) {
+  if (!name) return null;
+  const raw = String(name).toLowerCase().replace(/[^a-z0-9]/g,'');
+  return Object.values(TOTEMS).find(t => t.name.toLowerCase().replace(/[^a-z0-9]/g,'') === raw)
+    || Object.values(TOTEMS).find(t => t.name.toLowerCase().replace(/[^a-z0-9]/g,'').includes(raw));
+}
+
+function createTotemItem(name) {
+  const t = TOTEMS[name];
+  if (!t) return null;
+  return { id: ++itemCounter, type: 'totem', name: t.name, emoji: t.emoji, desc: t.desc, uses: 1, value: 1000, rarity: 'Rare' };
+}
+
+const TOTEM_SHOP_BY_ISLAND = {
+  'Moosewood': [{ name: 'Totem of Luck', price: 5000 }],
+  'Ocean': [{ name: 'Totem of Lure', price: 5000 }],
+  'Sunstone Island': [{ name: 'Totem of Day', price: 4000 }, { name: 'Totem of Night', price: 4000 }],
+  'Roslit Bay': [{ name: 'Totem of Clear', price: 6000 }],
+  'Mushgrove Swamp': [{ name: 'Totem of Progress', price: 7000 }],
+  'Snowcap Island': [{ name: 'Totem of Aurora Borealis', price: 15000 }],
+  'Forsaken Shores': [{ name: 'Totem of Stormy', price: 8000 }],
+  'Terrapin Island': [{ name: 'Totem of Windy', price: 6000 }],
+  'Ancient Isle': [{ name: 'Totem of Eclipse', price: 12000 }],
+  'The Depths': [{ name: 'Totem of Rain', price: 7000 }],
+  'Desolate Deep': [{ name: 'Totem of Rain', price: 7000 }],
+  'Keepers Altar': [{ name: 'Totem of Rainbow', price: 25000 }],
+  'Atlantis': [{ name: 'Totem of Luck', price: 8000 }],
+  'Nevermoor': [{ name: 'Totem of Progress', price: 9000 }],
+  'Fischmas Village': [{ name: 'Totem of Northstar Borealis', price: 20000 }],
+};
+
+function rollRandomTotemItem() {
+  const names = Object.keys(TOTEMS);
+  const name = names[Math.floor(Math.random() * names.length)];
+  return createTotemItem(name);
+}
+
+function tryDropTotem(user, source = 'find') {
+  // small chance
+  const chance = source === 'fish' ? 0.01 : 0.03; // 1% fish, 3% find
+  if (Math.random() > chance) return null;
+  const item = rollRandomTotemItem();
+  if (!item) return null;
+  user.items.push(item);
+  return item;
+}
+
+function activateTotem(user, item) {
+  const t = TOTEMS[item.name] || getTotem(item.name);
+  if (!t) return { ok: false, message: 'Unknown totem.' };
+  if (t.kind === 'time') {
+    worldTime.isDay = (t.value === 'Day');
+    worldTime.changedAt = Date.now();
+    return { ok: true, message: `${t.emoji} World time changed to **${getWorldTime()}**.` };
+  }
+  if (t.kind === 'weather') {
+    const w = WEATHERS.find(x => x.name === t.weather);
+    if (!w) return { ok: false, message: 'Unknown weather.' };
+    currentWeather = w;
+    weatherUntil = Date.now() + (t.minutes || 10) * 60 * 1000;
+    return { ok: true, message: `${t.emoji} Weather changed to **${w.name}** for ${t.minutes || 10} minutes.` };
+  }
+  if (t.kind === 'buff') {
+    addActiveEffect(user, t.buff, t.minutes || 10);
+    return { ok: true, message: `${t.emoji} Activated **${t.name}**: ${t.desc}` };
+  }
+  return { ok: false, message: 'Totem cannot be activated.' };
+}
+
+// ─── Случайные мировые события (Megalodon Hunt и т.д.) ─────────────────────
+let worldEvent = { type: null, name: null, until: 0, startedAt: 0 };
+
+function isMegalodonHuntActive() {
+  return worldEvent.type === 'megalodon_hunt' && Date.now() < worldEvent.until;
+}
+
+function getWorldEventStatus() {
+  if (worldEvent.type && Date.now() < worldEvent.until) {
+    return { active: true, type: worldEvent.type, name: worldEvent.name, msLeft: worldEvent.until - Date.now() };
+  }
+  return { active: false, type: null, name: null, msLeft: 0 };
+}
+
+function startWorldEvent(type, name, durationMs) {
+  worldEvent = { type, name, until: Date.now() + durationMs, startedAt: Date.now() };
+  const channelId = lastActiveChannelId || weatherChannelId;
+  if (channelId) {
+    const ch = client.channels.cache.get(channelId);
+    if (ch) {
+      ch.send({ embeds: [new EmbedBuilder()
+        .setTitle('🦈 World Event Started!')
+        .setColor(0xFF4444)
+        .setDescription(`**${name}** is now active for **${Math.round(durationMs/60000)} minutes**!\n\nDuring this event you can catch **Megalodon** and **Ancient Megalodon** at Ancient Isle!`)
+      ] }).catch(() => {});
+    }
+  }
+}
+
+function endWorldEvent() {
+  if (!worldEvent.type) return;
+  const name = worldEvent.name;
+  worldEvent = { type: null, name: null, until: 0, startedAt: 0 };
+  const channelId = lastActiveChannelId || weatherChannelId;
+  if (channelId) {
+    const ch = client.channels.cache.get(channelId);
+    if (ch) {
+      ch.send({ embeds: [new EmbedBuilder()
+        .setTitle('🌊 World Event Ended')
+        .setColor(0x888888)
+        .setDescription(`**${name}** has ended. Megalodon and Ancient Megalodon are no longer catchable until the next hunt.`)
+      ] }).catch(() => {});
+    }
+  }
+}
+
+function rollWorldEvent() {
+  const now = Date.now();
+  if (worldEvent.type && now < worldEvent.until) return; // still active
+  if (worldEvent.type && now >= worldEvent.until) { endWorldEvent(); return; }
+  // random chance to start
+  if (Math.random() < 0.12) { // ~12% each check
+    startWorldEvent('megalodon_hunt', 'Megalodon Hunt', 10 * 60 * 1000);
+  }
+}
 
 function rollWeather() {
   const r = Math.random();
@@ -1633,6 +1808,7 @@ function startWeatherLoop() {
   weatherLoopStarted = true;
   setInterval(() => {
     getWeather();
+    rollWorldEvent();
   }, 60 * 1000);
 }
 
@@ -2524,6 +2700,7 @@ function startAutocast(userId, channel) {
       progressContracts(u, fish, getFishingIsland(u));
       tryDropRelic(u);
       const gotPep = grantCatchPeppermints(u, fish);
+      tryDropTotem(u, 'fish');
 
       u.autocast.casts += 1;
       u.autocast.caught += 1;
@@ -2569,7 +2746,7 @@ const pendingTrades = new Map();
 function getActiveEffects(user) {
   if (!user.activeEffects) user.activeEffects = {};
   const now = Date.now();
-  const out = { luck: 0, lure: 0, xp: 0, weight: 0, money: 0 };
+  const out = { luck: 0, lure: 0, xp: 0, weight: 0, money: 0, progress: 0 };
 
   for (const [type, exp] of Object.entries(user.activeEffects)) {
     if (exp > now) out[type] = exp - now;
@@ -2809,7 +2986,11 @@ function pickFish(rodName, luckMult, island) {
   const rawLuck = rod.luck + weather.rarityBoost + Math.floor((luckMult - 1) * 100);
   const luckBonus = Math.min(rawLuck, 200);
 
-  const available = FISH.filter(f => f.island === island);
+  let available = FISH.filter(f => f.island === island);
+  // Megalodon / Ancient Megalodon только во время ивента Megalodon Hunt
+  if (!isMegalodonHuntActive()) {
+    available = available.filter(f => f.name !== 'Megalodon' && f.name !== 'Ancient Megalodon');
+  }
   if (available.length === 0) return null;
 
   const pool = [];
@@ -3312,10 +3493,11 @@ function infoEmbed() {
       '`!sell` — sell a fish (menu)\n' +
       '`!sellall` — sell all fish (confirm)\n' +
       '`!items` — show items\n' +
-      '`!useitem <name> [count]` — use potion\n' +
+      '`!useitem <name> [count]` — use potion/crate\n' +
       '`!useallitems [all|name]` — use all (confirm)\n' +
       '`!activepotions` — show active potion timers\n' +
-      '`!bait` — view/craft/equip bait (`!bait craft/use/none`)\n\n' +
+      '`!bait` — view/craft/equip bait (`!bait craft/use/none`)\n' +
+      '`!buybaitcrate [count]` — buy Bait Crate ($350)\n\n' +
       '**Rods**\n' +
       '`!rods` — view/buy/equip rods (paginated)\n' +
       '`!page <number>` — jump to rod page\n' +
@@ -3326,7 +3508,8 @@ function infoEmbed() {
       '`!mastery [rod]` — rod mastery progress & bonus\n\n' +
       '**Items**\n' +
       '`!finditem` — search item (5s cd)\n' +
-      '`!autofinditems` — auto-find items 1h ($10,000)\n\n' +
+      '`!autofinditems` — auto-find items 1h ($10,000)\n' +
+      '`!totems` — view/use/buy totems (`!totem use <name>`, `!totem shop`, `!totem buy <name>`)\n\n' +
       '**Quests**\n' +
       '`!quests` — show global quests\n' +
       '`!claim <id>` — claim completed quest\n' +
@@ -3353,6 +3536,7 @@ function infoEmbed() {
       '`!fishbook` — collection (paginated)\n' +
       '`!rodbook` — all rods with stats (paginated)\n' +
       '`!weather` — current weather\n' +
+      '`!time` — world time (day/night)\n' +
       '`!aquarium` — aquarium\n' +
       '`!trade` — trade menu\n' +
       '`!accepttrade <id>` — accept trade\n' +
@@ -3367,7 +3551,8 @@ function infoEmbed() {
       '**Updates**\n' +
       '`!changelog` — update history (paginated)\n\n' +
       '**Settings**\n' +
-      '`!lang [en|ru|es|pt]` — change language / сменить язык / cambiar idioma / mudar idioma'
+      '`!lang [en|ru|es|pt]` — change language / сменить язык / cambiar idioma / mudar idioma\n' +
+      '`!tip on/off` — enable/disable reminder tips'
     );
 }
 
@@ -3411,9 +3596,11 @@ function getFishbookGroups() {
     const list = FISH.filter(f => f.island === island);
     if (list.length > 0) groups.push({ name: island, fish: list });
   }
-  // Ocean — special location (fishing while traveling)
-  const ocean = FISH.filter(f => f.island === 'Ocean');
-  if (ocean.length > 0) groups.push({ name: 'Ocean', fish: ocean });
+  // Ocean — special location (fishing while traveling) (fallback if not in ISLANDS)
+  if (!ISLANDS.Ocean) {
+    const ocean = FISH.filter(f => f.island === 'Ocean');
+    if (ocean.length > 0) groups.push({ name: 'Ocean', fish: ocean });
+  }
   return groups;
 }
 
@@ -3762,14 +3949,20 @@ function aquariumEmbed(user) {
 
 function weatherEmbed() {
   const w = getWeather();
+  const hunt = getWorldEventStatus();
+  const huntLine = hunt.active
+    ? `\n🦈 **Megalodon Hunt active!** (${Math.ceil(hunt.msLeft / 60000)} min left) — Megalodon & Ancient Megalodon can be caught at Ancient Isle.`
+    : `\n🦈 Megalodon Hunt: not active (Megalodon/Ancient Megalodon only during the hunt).`;
   return new EmbedBuilder()
-    .setTitle('🌦️ Weather')
+    .setTitle('🌦️ Weather & World')
     .setColor(0x00AAFF)
     .setDescription(
       `Current weather: ${w.emoji} **${w.name}**\n` +
       `• Rarity boost: **+${w.rarityBoost}**\n` +
       `• Weight boost: **+${Math.round(w.weightBoost * 100)}%**\n` +
-      `• ${w.desc}`
+      `• ${w.desc}\n\n` +
+      `Time: **${getWorldTime() === 'Day' ? '☀️ Day' : '🌙 Night'}**` +
+      huntLine
     );
 }
 
@@ -4149,6 +4342,7 @@ client.on('interactionCreate', async (interaction) => {
     const contractsDone = progressContracts(user, fish, getFishingIsland(user));
     const gotRelic = tryDropRelic(user);
     const gotPep = grantCatchPeppermints(user, fish);
+    const gotTotem = tryDropTotem(user, 'fish');
     saveData();
 
     clearSession(session);
@@ -4157,6 +4351,7 @@ client.on('interactionCreate', async (interaction) => {
     if (masteryUp && masteryUp.leveledUp) embed.addFields({ name: '🎣 Rod Mastery!', value: `**${user.equippedRod}** reached mastery **Lv.${masteryUp.after}** (${masteryUp.title})!` });
     if (gotRelic) embed.addFields({ name: '🔮 Enchant Relic!', value: 'You found an **Enchant Relic**!' });
     if (gotPep) embed.addFields({ name: '🍬 Peppermints!', value: `+**${gotPep}** Peppermints (total: **${user.peppermints}**)` });
+    if (gotTotem) embed.addFields({ name: '🗿 Totem Found!', value: `${gotTotem.emoji} **${gotTotem.name}** — ${gotTotem.desc}` });
     if (contractsDone && contractsDone.length) embed.addFields({ name: '📜 Contract Complete!', value: contractsDone.map(c => `**${c.desc}**`).join('\n') });
     if (hadDuplicate) embed.addFields({ name: '✨ Caught Fish Duplicated!', value: 'Your catch was duplicated!' });
 
@@ -4918,6 +5113,7 @@ if (cmd === 'rodbook') {
     const contractsDone = progressContracts(user, fish, getFishingIsland(user));
     const gotRelic = tryDropRelic(user);
     const gotPep = grantCatchPeppermints(user, fish);
+    const gotTotem = tryDropTotem(user, 'fish');
     saveData();
 
     clearSession(session);
@@ -4926,6 +5122,7 @@ if (cmd === 'rodbook') {
     if (masteryUp && masteryUp.leveledUp) embed.addFields({ name: '🎣 Rod Mastery!', value: `**${user.equippedRod}** reached mastery **Lv.${masteryUp.after}** (${masteryUp.title})!` });
     if (gotRelic) embed.addFields({ name: '🔮 Enchant Relic!', value: 'You found an **Enchant Relic**!' });
     if (gotPep) embed.addFields({ name: '🍬 Peppermints!', value: `+**${gotPep}** Peppermints (total: **${user.peppermints}**)` });
+    if (gotTotem) embed.addFields({ name: '🗿 Totem Found!', value: `${gotTotem.emoji} **${gotTotem.name}** — ${gotTotem.desc}` });
     if (contractsDone && contractsDone.length) embed.addFields({ name: '📜 Contract Complete!', value: contractsDone.map(c => `**${c.desc}**`).join('\n') });
     if (hadDuplicate) embed.addFields({ name: '✨ Caught Fish Duplicated!', value: 'Your catch was duplicated!' });
 
@@ -4961,6 +5158,21 @@ if (cmd === 'rodbook') {
       embeds: [inventoryEmbed(user, sort, page)],
       components: [inventoryButtons(message.author.id, page, totalPages, sort)],
     });
+  }
+
+  if (cmd === 'tip' || cmd === 'tips') {
+    const sub = (args[0] || '').toLowerCase();
+    if (sub === 'off' || sub === 'disable' || sub === '0') {
+      user.tipsEnabled = false;
+      saveData();
+      return message.reply('🔕 Tips/reminders disabled. Use `!tip on` to enable.');
+    }
+    if (sub === 'on' || sub === 'enable' || sub === '1') {
+      user.tipsEnabled = true;
+      saveData();
+      return message.reply('🔔 Tips/reminders enabled. Use `!tip off` to disable.');
+    }
+    return message.reply(`Tips are currently **${user.tipsEnabled === false ? 'OFF' : 'ON'}**. Use \`!tip on\` / \`!tip off\`.`);
   }
 
   if (cmd === 'lang' || cmd === 'language') {
@@ -5058,22 +5270,31 @@ if (cmd === 'rodbook') {
     user.lastFindItem = now;
     saveData();
 
+    // small chance to find a totem
+    const totemDrop = tryDropTotem(user, 'find');
     const item = rollItem();
-    if (!item) return message.reply('🔍 Nothing found this time.');
-
-    user.items.push(item);
-    user.stats.itemsFound += 1;
+    if (!item && !totemDrop) return message.reply('🔍 Nothing found this time.');
+    if (item) {
+      user.items.push(item);
+      user.stats.itemsFound += 1;
+    }
+    if (totemDrop) user.stats.itemsFound = (user.stats.itemsFound || 0) + 1;
     saveData();
 
     const embed = new EmbedBuilder()
       .setTitle('🔍 Item Found!')
-      .setColor(RARITY_COLOR[item.rarity] || 0x00AAFF)
-      .addFields(
+      .setColor(RARITY_COLOR[(item || totemDrop).rarity] || 0x00AAFF);
+    if (item) {
+      embed.addFields(
         { name: 'Item', value: `${item.emoji} ${item.name}`, inline: true },
         { name: 'Rarity', value: item.rarity, inline: true },
         { name: 'Uses', value: String(item.uses), inline: true },
         { name: 'Effect', value: item.desc },
       );
+    }
+    if (totemDrop) {
+      embed.addFields({ name: '🗿 Totem Found!', value: `${totemDrop.emoji} **${totemDrop.name}** — ${totemDrop.desc}` });
+    }
     return message.reply({ embeds: [embed] });
   }
 
@@ -5093,6 +5314,36 @@ if (cmd === 'rodbook') {
 
     const match = user.items.find(it => it.name.toLowerCase().replace(/[^a-z]/g, '') === rawName);
     if (!match) return message.reply(`❌ You don't have **${args[0]}**.`);
+
+    // Special: Bait Crate
+    if (match.type === 'bait_crate' || match.name === 'Bait Crate') {
+      const toOpen = Math.min(count, match.uses, 10);
+      const allGot = [];
+      for (let i = 0; i < toOpen; i++) allGot.push(...openBaitCrate(user));
+      match.uses -= toOpen;
+      if (match.uses <= 0) user.items = user.items.filter(i => i.id !== match.id);
+      saveData();
+      return message.reply({
+        embeds: [new EmbedBuilder()
+          .setTitle('📦 Bait Crate Opened!')
+          .setColor(0x8D6E63)
+          .setDescription(`Opened **${toOpen}x Bait Crate** and got:\n\n${allGot.map(x=>`• ${x}`).join('\n')}`)]
+      });
+    }
+
+    // Special: Totem
+    if (match.type === 'totem') {
+      const toUse = Math.min(count, match.uses, 10);
+      const results = [];
+      for (let i = 0; i < toUse; i++) {
+        const res = activateTotem(user, match);
+        results.push(res.message || 'Activated.');
+      }
+      match.uses -= toUse;
+      if (match.uses <= 0) user.items = user.items.filter(i => i.id !== match.id);
+      saveData();
+      return message.reply(results.join('\n'));
+    }
 
     const toUse = Math.min(count, match.uses);
     if (toUse <= 0) return message.reply('❌ No uses left.');
@@ -5805,6 +6056,62 @@ if (cmd === 'rodbook') {
     });
   }
 
+  if (cmd === 'totem' || cmd === 'totems' || cmd === 'usetotem') {
+    const sub = (args[0] || '').toLowerCase();
+    if (sub === 'use' || sub === 'activate' || cmd === 'usetotem') {
+      const name = (cmd === 'usetotem' ? args.join(' ') : args.slice(1).join(' ')).trim();
+      if (!name) return message.reply('Usage: `!totem use <totem name>`');
+      const idx = user.items.findIndex(i => i.type === 'totem' && i.name.toLowerCase().replace(/[^a-z0-9]/g,'').includes(name.toLowerCase().replace(/[^a-z0-9]/g,'')));
+      if (idx === -1) return message.reply(`❌ You don't have that totem. See your totems with \`!totems\`.`);
+      const item = user.items[idx];
+      item.uses -= 1;
+      const res = activateTotem(user, item);
+      if (item.uses <= 0) user.items.splice(idx, 1);
+      saveData();
+      return message.reply(res.message || 'Totem activated.');
+    }
+    if (sub === 'buy') {
+      const name = args.slice(1).join(' ').trim();
+      const shop = TOTEM_SHOP_BY_ISLAND[getFishingIsland(user)] || TOTEM_SHOP_BY_ISLAND[user.currentIsland] || [];
+      const found = shop.find(s => s.name.toLowerCase().replace(/[^a-z0-9]/g,'').includes(name.toLowerCase().replace(/[^a-z0-9]/g,'')) || name.toLowerCase().replace(/[^a-z0-9]/g,'').includes(s.name.toLowerCase().replace(/[^a-z0-9]/g,'')));
+      if (!found) return message.reply('❌ That totem is not sold here. Use `!totems shop` to see what is sold at this location.');
+      if (user.money < found.price) return message.reply(`❌ Need **$${found.price}** (you have $${user.money}).`);
+      user.money -= found.price;
+      const item = createTotemItem(found.name);
+      user.items.push(item);
+      saveData();
+      return message.reply(`${item.emoji} Bought **${item.name}** for **$${found.price}**. Activate with \`!totem use ${item.name}\`.`);
+    }
+    if (sub === 'shop' || sub === 'buylist' || sub === 'store') {
+      const loc = getFishingIsland(user);
+      const shop = TOTEM_SHOP_BY_ISLAND[loc] || TOTEM_SHOP_BY_ISLAND[user.currentIsland] || [];
+      if (shop.length === 0) return message.reply(`No totems sold at **${user.currentIsland}**. Travel to another island and check \`!totems shop\`.`);
+      const lines = shop.map(s => `${TOTEMS[s.name]?.emoji || '🗿'} **${s.name}** — $${s.price} — ${TOTEMS[s.name]?.desc || ''}`).join('\n');
+      return message.reply({ embeds: [new EmbedBuilder().setTitle(`🗿 Totem Shop — ${user.currentIsland}`).setColor(0x6D4C41).setDescription(lines + '\n\nBuy with `!totem buy <name>`. You can also find/fish totems rarely.')] });
+    }
+    // list owned
+    const owned = (user.items || []).filter(i => i.type === 'totem');
+    const lines = owned.length ? owned.map(i => `${i.emoji} **${i.name}** x${i.uses} — ${i.desc}`).join('\n') : '*(none)*';
+    return message.reply({
+      embeds: [new EmbedBuilder()
+        .setTitle('🗿 Totems')
+        .setColor(0x6D4C41)
+        .setDescription(`**Your totems:**\n${lines}\n\nUse \`!totem use <name>\` to activate.\nUse \`!totem shop\` to see totems sold at your current location.\nBuy with \`!totem buy <name>\`.\n\nTotems can also be found (rare) and fished (very rare).`)]
+    });
+  }
+
+  if (cmd === 'buybaitcrate' || cmd === 'buybait' || cmd === 'baitcrate') {
+    const count = Math.max(1, Math.min(20, parseInt(args[0], 10) || 1));
+    const price = 350 * count;
+    if (user.money < price) return message.reply(`❌ Need **$${price}** for ${count}x Bait Crate (you have $${user.money}).`);
+    user.money -= price;
+    for (let i = 0; i < count; i++) {
+      user.items.push({ id: ++itemCounter, type: 'bait_crate', name: 'Bait Crate', emoji: '📦', desc: 'Open to get random bait (1-3 types)', uses: 1, value: 250, rarity: 'Uncommon' });
+    }
+    saveData();
+    return message.reply(`📦 Bought **${count}x Bait Crate** for **$${price}**. Open with \`!useitem baitcrate\`.`);
+  }
+
   if (cmd === 'bait' || cmd === 'baits') {
     const sub = (args[0] || '').toLowerCase();
     if (sub === 'use' || sub === 'equip') {
@@ -5990,6 +6297,12 @@ if (cmd === 'fishbook') {
   if (cmd === 'weather') {
     weatherChannelId = message.channel.id;
     return message.reply({ embeds: [weatherEmbed()] });
+  }
+
+  if (cmd === 'time' || cmd === 'worldtime') {
+    const hunt = getWorldEventStatus();
+    const huntText = hunt.active ? `🦈 Megalodon Hunt is **ACTIVE** (${Math.ceil(hunt.msLeft/60000)} min left).` : '🦈 Megalodon Hunt is not active.';
+    return message.reply(`🕒 World time: **${getWorldTime() === 'Day' ? '☀️ Day' : '🌙 Night'}**\n${huntText}\nUse a totem (e.g. \`!totem use Totem of Day\`) to change time.`);
   }
 
   if (cmd === 'aquarium') return message.reply({ embeds: [aquariumEmbed(user)] });
@@ -6634,6 +6947,27 @@ client.on('interactionCreate', async (interaction) => {
     }
     const it = user.items[idx];
     if (it.uses <= 0) return interaction.reply({ content: '❌ No uses left.', flags: 64 });
+    if (it.type === 'bait_crate' || it.name === 'Bait Crate') {
+      it.uses -= 1;
+      const got = openBaitCrate(user);
+      if (it.uses <= 0) user.items = user.items.filter(i => i.id !== it.id);
+      saveData();
+      return interaction.update({
+        embeds: [new EmbedBuilder().setTitle('📦 Bait Crate Opened!').setColor(0x8D6E63)
+          .setDescription(`You got:\n\n${got.map(x=>`• ${x}`).join('\n')}`)],
+        components: [],
+      });
+    }
+    if (it.type === 'totem') {
+      it.uses -= 1;
+      const res = activateTotem(user, it);
+      if (it.uses <= 0) user.items = user.items.filter(i => i.id !== it.id);
+      saveData();
+      return interaction.update({
+        embeds: [new EmbedBuilder().setTitle('🗿 Totem Activated').setColor(0x6D4C41).setDescription(res.message || 'Activated.')],
+        components: [],
+      });
+    }
     it.uses -= 1;
     if (it.uses <= 0) user.items = user.items.filter(i => i.id !== it.id);
     addActiveEffect(user, it.type, 1);
