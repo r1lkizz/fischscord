@@ -109,8 +109,6 @@ function getUser(userId) {
       currentIsland: 'Moosewood',
       ownedBoats: ['Rowboat'], equippedBoat: 'Rowboat',
       travelUntil: 0, travelTarget: null,
-      autocast: null,
-      currentIsland: 'Moosewood',
       unlockedIslands: ['Moosewood'],
       autofind: null,
       lastAutofindStats: null,
@@ -278,7 +276,6 @@ const IMG = {
   SeraphOfTheSea: wiki('...'),
   AetherFish: wiki('...'),
 
-  // RODS
   BasicRod: wiki('1/1a/Basic_Rod.png'),
   FlimsyRod: 'https://static.wikitide.net/fischwiki/thumb/e/e5/Flimsy_Rod.png/200px-Flimsy_Rod.png',
   CarbonRod: 'https://static.wikitide.net/fischwiki/thumb/d/dc/Carbon_Rod.png/200px-Carbon_Rod.png',
@@ -306,8 +303,7 @@ const IMG = {
   CastboundRod: 'https://static.wikitide.net/fischwiki/thumb/6/6f/Castbound.png/200px-Castbound.png'
 };
 
-const QUEST_RODS = ['Magma Rod', 'Fungal Rod', 'Stone Rod', "RodOfTheDepths"];
-
+const QUEST_RODS = ['Magma Rod', 'Fungal Rod', 'Stone Rod', 'Rod Of The Depths'];
 
 const EXCLAMATION_BY_RARITY = {
   Legendary: 'https://static.wikitide.net/fischwiki/7/7c/LegendaryExclamation.gif',
@@ -352,20 +348,20 @@ const ISLANDS = {
   'Snowcap Island':   { name: 'Snowcap Island',     travelTime: 180, price: 1000,  desc: 'Cold island with deep fish.' },
   'Forsaken Shores':  { name: 'Forsaken Shores',    travelTime: 240, price: 20000,  desc: 'Abandoned shores with cursed fish.' },
   'Terrapin Island':  { name: 'Terrapin Island',    travelTime: 200, price: 30000,  desc: 'Island with turtle-like fish.' },
-  'Ancient Isle':     { name: 'Ancient Isle',       travelTime: 300, price: 50000,  desc: 'Far island with legendary/mythic/secret fish.' },  
+  'Ancient Isle':     { name: 'Ancient Isle',       travelTime: 300, price: 50000,  desc: 'Far island with legendary/mythic/secret fish.' },
   'The Depths':       { name: 'The Depths',         travelTime: 360, price: 100000, desc: 'Deep ocean — abyssal creatures.' },
-  'Desolate Deep':    { name: 'Desolate Deep',      travelTime: 400, price: 200000, desc: 'Dark waters with ancient monsters.' },  
+  'Desolate Deep':    { name: 'Desolate Deep',      travelTime: 400, price: 200000, desc: 'Dark waters with ancient monsters.' },
   'Keepers Altar':    { name: 'Keepers Altar',      travelTime: 450, price: 500000, desc: 'Sacred island — Divine fish only.' },
 };
 
-// ─── Квесты на островах (несколько на каждый) ───────────────────────────────
+// ─── Квесты на островах ─────────────────────────────────────────────────────
 const ISLAND_QUESTS = {
   'Moosewood': [
     {
       id: 'moosewood_angler',
       npc: 'Angler',
       npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
-      fish: null, // случайная рыба с Moosewood (как в Fisch)
+      fish: null,
       rewardMoney: 500,
       rewardXP: 200,
       rewardRod: null,
@@ -485,7 +481,7 @@ const ISLAND_QUESTS = {
       dialogue: 'Bring me a **Megalodon**. Only the brave dare fish here.',
     },
   ],
-    'Forsaken Shores': [
+  'Forsaken Shores': [
     {
       id: 'forsaken_angler',
       npc: 'Angler',
@@ -599,9 +595,9 @@ const BOATS = {
   Jetski:    { name: 'Jetski',    price: 50000, speed: 5.5, desc: 'Fastest boat.' },
 };
 
-// ─── Рыбы (с привязкой к острову) ───────────────────────────────────────────
+// ─── Рыбы ───────────────────────────────────────────────────────────────────
 const FISH = [
-  // ─── Moosewood ────────────────────────────────────────────────────────────
+  // Moosewood
   { name: 'Anchovy', rarity: 'Common', weight: [0.1, 0.4], price: 33, xp: 5, island: 'Moosewood', image: IMG.Anchovy },
   { name: 'Mackerel', rarity: 'Common', weight: [1.0, 4.0], price: 32, xp: 6, island: 'Moosewood', image: IMG.Mackerel },
   { name: 'Red Snapper', rarity: 'Common', weight: [2.0, 6.0], price: 30, xp: 6, island: 'Moosewood', image: IMG.RedSnapper },
@@ -616,7 +612,7 @@ const FISH = [
   { name: 'Moonfish', rarity: 'Epic', weight: [200, 500], price: 1469, xp: 60, island: 'Moosewood', image: IMG.Moonfish },
   { name: 'Whisker Bill', rarity: 'Mythic', weight: [40, 100], price: 2093, xp: 250, island: 'Moosewood', image: IMG.WhiskerBill },
 
-  // ─── Roslit Bay ───────────────────────────────────────────────────────────
+  // Roslit Bay
   { name: 'Chub', rarity: 'Common', weight: [1.0, 3.0], price: 26, xp: 5, island: 'Roslit Bay', image: IMG.Chub },
   { name: 'Minnow', rarity: 'Common', weight: [0.2, 0.8], price: 38, xp: 5, island: 'Roslit Bay', image: IMG.Minnow },
   { name: 'Perch', rarity: 'Common', weight: [0.4, 1.0], price: 42, xp: 6, island: 'Roslit Bay', image: IMG.Perch },
@@ -631,7 +627,7 @@ const FISH = [
   { name: 'Dumbo Octopus', rarity: 'Legendary', weight: [2.0, 6.0], price: 1253, xp: 90, island: 'Roslit Bay', image: IMG.DumboOctopus },
   { name: 'Manta Ray', rarity: 'Mythic', weight: [500, 1200], price: 2776, xp: 280, island: 'Roslit Bay', image: IMG.MantaRay },
 
-  // ─── Mushgrove Swamp ──────────────────────────────────────────────────────
+  // Mushgrove Swamp
   { name: 'Swamp Bass', rarity: 'Common', weight: [2.0, 6.0], price: 35, xp: 5, island: 'Mushgrove Swamp', image: IMG.SwampBass },
   { name: 'White Perch', rarity: 'Common', weight: [0.4, 1.0], price: 32, xp: 5, island: 'Mushgrove Swamp', image: IMG.WhitePerch },
   { name: 'Bowfin', rarity: 'Uncommon', weight: [3.0, 6.0], price: 83, xp: 12, island: 'Mushgrove Swamp', image: IMG.Bowfin },
@@ -641,7 +637,7 @@ const FISH = [
   { name: 'Alligator', rarity: 'Legendary', weight: [150, 300], price: 1424, xp: 90, island: 'Mushgrove Swamp', image: IMG.Alligator },
   { name: 'Handfish', rarity: 'Mythic', weight: [2.0, 6.0], price: 2094, xp: 280, island: 'Mushgrove Swamp', image: IMG.Handfish },
 
-  // ─── Snowcap Island ───────────────────────────────────────────────────────
+  // Snowcap Island
   { name: 'Bluegill', rarity: 'Common', weight: [0.2, 0.5], price: 30, xp: 5, island: 'Snowcap Island', image: IMG.Bluegill },
   { name: 'Herring', rarity: 'Common', weight: [0.5, 1.2], price: 38, xp: 5, island: 'Snowcap Island', image: IMG.Herring },
   { name: 'Pollock', rarity: 'Common', weight: [2.0, 4.0], price: 33, xp: 5, island: 'Snowcap Island', image: IMG.Pollock },
@@ -655,7 +651,7 @@ const FISH = [
   { name: 'Glacierfish', rarity: 'Mythic', weight: [30, 70], price: 2634, xp: 280, island: 'Snowcap Island', image: IMG.Glacierfish },
   { name: 'Ringle', rarity: 'Mythic', weight: [0.1, 0.4], price: 1846, xp: 280, island: 'Snowcap Island', image: IMG.Ringle },
 
-  // ─── Ancient Isle ─────────────────────────────────────────────────────────
+  // Ancient Isle
   { name: 'Cladoselache', rarity: 'Common', weight: [15, 30], price: 47, xp: 5, island: 'Ancient Isle', image: IMG.Cladoselache },
   { name: 'Piranha', rarity: 'Common', weight: [2.0, 5.0], price: 38, xp: 5, island: 'Ancient Isle', image: IMG.Piranha },
   { name: 'Starfish', rarity: 'Common', weight: [3.0, 6.0], price: 65, xp: 6, island: 'Ancient Isle', image: IMG.Starfish },
@@ -671,7 +667,7 @@ const FISH = [
   { name: 'Megalodon', rarity: 'Secret', weight: [40000, 70000], price: 27285, xp: 1500, island: 'Ancient Isle', image: IMG.Megalodon },
   { name: 'Ancient Megalodon', rarity: 'Secret', weight: [40000, 80000], price: 32143, xp: 2000, island: 'Ancient Isle', image: IMG.AncientMegalodon },
 
-  // ─── Forsaken Shores (вики: Corsair Grouper, Shortfin Mako Shark — Common) ──
+  // Forsaken Shores
   { name: 'Corsair Grouper', rarity: 'Common', weight: [1.0, 5.0], price: 31, xp: 5, island: 'Forsaken Shores', image: IMG.CorsairGrouper },
   { name: 'Shortfin Mako Shark', rarity: 'Common', weight: [10, 40], price: 33, xp: 6, island: 'Forsaken Shores', image: IMG.ShortfinMakoShark },
   { name: 'Buccaneer Barracuda', rarity: 'Uncommon', weight: [2.0, 8.0], price: 76, xp: 12, island: 'Forsaken Shores', image: IMG.BuccaneerBarracuda },
@@ -683,7 +679,7 @@ const FISH = [
   { name: 'Ghostfish', rarity: 'Epic', weight: [1.0, 3.0], price: 500, xp: 70, island: 'Forsaken Shores', image: IMG.Ghostfish },
   { name: 'Wraithfin', rarity: 'Legendary', weight: [5.0, 20.0], price: 1200, xp: 120, island: 'Forsaken Shores', image: IMG.Wraithfin },
 
-  // ─── Terrapin Island (вики: Gudgeon, Smallmouth Bass — Common) ─────────────
+  // Terrapin Island
   { name: 'Gudgeon', rarity: 'Common', weight: [0.1, 0.4], price: 28, xp: 4, island: 'Terrapin Island', image: IMG.Gudgeon },
   { name: 'Smallmouth Bass', rarity: 'Common', weight: [0.8, 2.0], price: 55, xp: 5, island: 'Terrapin Island', image: IMG.SmallmouthBass },
   { name: 'Walleye', rarity: 'Uncommon', weight: [2.0, 4.0], price: 59, xp: 12, island: 'Terrapin Island', image: IMG.Walleye },
@@ -695,7 +691,7 @@ const FISH = [
   { name: 'Sea Turtle', rarity: 'Rare', weight: [20, 80], price: 400, xp: 40, island: 'Terrapin Island', image: IMG.SeaTurtle },
   { name: 'Giant Tortoise', rarity: 'Legendary', weight: [100, 300], price: 1600, xp: 130, island: 'Terrapin Island', image: IMG.GiantTortoise },
 
-   // ─── The Depths (вики: Deep-sea Dragonfish, Hatchetfish — Common/Uncommon) ─
+  // The Depths
   { name: 'Deep-sea Dragonfish', rarity: 'Common', weight: [1.0, 4.0], price: 31, xp: 5, island: 'The Depths', image: IMG.DeepSeaDragonfish },
   { name: 'Deep-sea Hatchetfish', rarity: 'Common', weight: [1.0, 3.0], price: 29, xp: 5, island: 'The Depths', image: IMG.DeepSeaHatchetfish },
   { name: 'Depth Octopus', rarity: 'Uncommon', weight: [3.0, 8.0], price: 155, xp: 12, island: 'The Depths', image: IMG.DepthOctopus },
@@ -708,7 +704,7 @@ const FISH = [
   { name: 'Anglerfish', rarity: 'Epic', weight: [5.0, 20.0], price: 600, xp: 80, island: 'The Depths', image: IMG.Anglerfish },
   { name: 'Abyssal Leviathan', rarity: 'Mythic', weight: [500, 1500], price: 4000, xp: 350, island: 'The Depths', image: IMG.AbyssalLeviathan },
 
-  // ─── Desolate Deep (вики: Horseshoe Crab, Slate Tuna — Common) ─────────────
+  // Desolate Deep
   { name: 'Horseshoe Crab', rarity: 'Common', weight: [4.0, 9.0], price: 39, xp: 5, island: 'Desolate Deep', image: IMG.HorseshoeCrab },
   { name: 'Slate Tuna', rarity: 'Common', weight: [30, 60], price: 44, xp: 6, island: 'Desolate Deep', image: IMG.SlateTuna },
   { name: 'Phantom Ray', rarity: 'Uncommon', weight: [3.0, 7.0], price: 95, xp: 12, island: 'Desolate Deep', image: IMG.PhantomRay },
@@ -720,7 +716,7 @@ const FISH = [
   { name: 'Void Fish', rarity: 'Mythic', weight: [10, 40], price: 5000, xp: 400, island: 'Desolate Deep', image: IMG.VoidFish },
   { name: 'Elder Kraken', rarity: 'Secret', weight: [2000, 5000], price: 40000, xp: 2500, island: 'Desolate Deep', image: IMG.ElderKraken },
 
-  // ─── Keepers Altar (вики: Pale Tang — Uncommon, Bluefish — Unusual) ───────
+  // Keepers Altar
   { name: 'Pale Tang', rarity: 'Uncommon', weight: [0.5, 1.5], price: 67, xp: 12, island: 'Keepers Altar', image: IMG.PaleTang },
   { name: 'Bluefish', rarity: 'Uncommon', weight: [0.3, 0.8], price: 37, xp: 13, island: 'Keepers Altar', image: IMG.Bluefish },
   { name: 'Keepers Guardian', rarity: 'Rare', weight: [20, 40], price: 180, xp: 25, island: 'Keepers Altar', image: IMG.KeepersGuardian },
@@ -734,33 +730,64 @@ const FISH = [
 
 // ─── Удочки ─────────────────────────────────────────────────────────────────
 const RODS = {
-  'Basic Rod':      { name: 'Basic Rod', price: 0, lure: 10, luck: 10, weight: 100, xpMult: 1.0, image: IMG.BasicRod, desc: 'Starter rod.' },
-  'Flimsy Rod':     { name: 'Flimsy Rod', price: 50, lure: 15, luck: 15, weight: 150, xpMult: 1.0, image: IMG.FlimsyRod, desc: 'Weak rod.' },
-  'Carbon Rod':     { name: 'Carbon Rod', price: 300, lure: 25, luck: 20, weight: 300, xpMult: 1.05, image: IMG.CarbonRod, desc: 'Lightweight.' },
-  'Lucky Rod':      { name: 'Lucky Rod', price: 800, lure: 20, luck: 40, weight: 400, xpMult: 1.1, image: IMG.LuckyRod, desc: 'Better luck.' },
-  'Fast Rod':       { name: 'Fast Rod', price: 1200, lure: 45, luck: 25, weight: 500, xpMult: 1.1, image: IMG.FastRod, desc: 'Fast lure.' },
-  'Fortune Rod':    { name: 'Fortune Rod', price: 2500, lure: 30, luck: 55, weight: 800, xpMult: 1.15, image: IMG.FortuneRod, desc: 'Good luck.' },
-  'Steady Rod':     { name: 'Steady Rod',     price: 15000,  lure: 30,  luck: 35,  weight: 5000,  xpMult: 1.15, image: IMG.SteadyRod,     desc: 'Roslit Bay rod. Low lure, good resilience.' },
-  'Rapid Rod':      { name: 'Rapid Rod',      price: 12000,  lure: 89,  luck: 49,  weight: 800,   xpMult: 1.1,  image: IMG.RapidRod,      desc: 'Roslit Bay rod. High lure speed.' },
-  'Aurora Rod':     { name: 'Aurora Rod',     price: 70000,  lure: 45,  luck: 60,  weight: 6000,  xpMult: 1.35, image: IMG.AuroraRod,     desc: 'Vertigo rod.' },
-  'Arctic Rod':     { name: 'Arctic Rod',     price: 25000,  lure: 25,  luck: 45,  weight: 7500,  xpMult: 1.2,  image: IMG.ArcticRod,     desc: 'Northern Summit rod.' },
-  'Boreal Rod':     { name: 'Boreal Rod',     price: 42000,  lure: 60,  luck: 50,  weight: 14000, xpMult: 1.3,  image: IMG.BorealRod,     desc: 'Boreal Pines rod.' },
-  'Rod Of The Depths': { name: 'Rod Of The Depths', price: 750000, lure: 65, luck: 130, weight: 30000, xpMult: 1.8, image: IMG.RodOfTheDepths, desc: 'The Depths rod.' },
-  'Magma Rod':      { name: 'Magma Rod', price: 0, lure: 45, luck: 55, weight: 1200, xpMult: 1.2, image: IMG.MagmaRod, desc: 'Quest reward (Roslit Bay).' },
-  'Fungal Rod':     { name: 'Fungal Rod', price: 0, lure: 10, luck: 45, weight: 200, xpMult: 1.1, image: IMG.FungalRod, desc: 'Quest reward (Mushgrove).' },
-  'Stone Rod':      { name: 'Stone Rod', price: 3000, lure: 10, luck: 10, weight: 900, xpMult: 1.1, image: IMG.StoneRod, desc: 'Ancient Isle rod.' },
-  'Magnet Rod':     { name: 'Magnet Rod', price: 15000, lure: 10, luck: 0, weight: 10000, xpMult: 1.0, image: IMG.MagnetRod, desc: 'High crate chance.' },
-  'Precision Rod':  { name: 'Precision Rod', price: 4500, lure: 40, luck: 50, weight: 1500, xpMult: 1.2, image: IMG.PrecisionRod, desc: 'Balanced.' },
-  'Reinforced Rod': { name: 'Reinforced Rod', price: 8000, lure: 35, luck: 45, weight: 3000, xpMult: 1.2, image: IMG.ReinforcedRod, desc: 'Heavy fish.' },
-  'Sunken Rod':     { name: 'Sunken Rod', price: 20000, lure: 50, luck: 85, weight: 8000, xpMult: 1.3, image: IMG.SunkenRod, desc: 'Depths rod.' },
-  'Trident Rod':    { name: 'Trident Rod', price: 75000, lure: 60, luck: 120, weight: 15000, xpMult: 1.5, image: IMG.TridentRod, desc: 'Atlantean.' },
-  'Summit Rod':     { name: 'Summit Rod', price: 150000, lure: 70, luck: 150, weight: 30000, xpMult: 1.6, image: IMG.SummitRod, desc: 'High-altitude.' },
-  'Volcanic Rod':   { name: 'Volcanic Rod', price: 300000, lure: 80, luck: 180, weight: 60000, xpMult: 1.8, image: IMG.VolcanicRod, desc: 'Forged in fire.' },
-  'Kraken Rod':     { name: 'Kraken Rod', price: 750000, lure: 90, luck: 220, weight: 100000, xpMult: 2.0, image: IMG.KrakenRod, desc: 'Double fish.' },
-  'Seraphic Rod':   { name: 'Seraphic Rod', price: 2000000, lure: 100, luck: 300, weight: 250000, xpMult: 2.5, image: IMG.SeraphicRod, desc: 'Divine.' },
-  'Castbound Rod':   { name: 'Castbound Rod', price: 10000000, lure: 100, luck: 390, weight: 99999999999, xpMult: 4, image: IMG.CastboundRod, desc: 'Best rod for farming.' },
-
+  'Basic Rod':      { name: 'Basic Rod', price: 0, lure: 10, luck: 10, progress: 1.0, weight: 100, xpMult: 1.0, image: IMG.BasicRod, desc: 'Starter rod.' },
+  'Flimsy Rod':     { name: 'Flimsy Rod', price: 50, lure: 15, luck: 15, progress: 1.01, weight: 150, xpMult: 1.0, image: IMG.FlimsyRod, desc: 'Weak rod.' },
+  'Carbon Rod':     { name: 'Carbon Rod', price: 300, lure: 25, luck: 20, progress: 1.05, weight: 300, xpMult: 1.05, image: IMG.CarbonRod, desc: 'Lightweight.' },
+  'Lucky Rod':      { name: 'Lucky Rod', price: 800, lure: 20, luck: 40, progress: 1.067, weight: 400, xpMult: 1.1, image: IMG.LuckyRod, desc: 'Better luck.' },
+  'Fast Rod':       { name: 'Fast Rod', price: 1200, lure: 45, luck: 25, progress: 1.135, weight: 500, xpMult: 1.1, image: IMG.FastRod, desc: 'Fast lure.' },
+  'Fortune Rod':    { name: 'Fortune Rod', price: 2500, lure: 30, luck: 55, progress: 1.066, weight: 800, xpMult: 1.15, image: IMG.FortuneRod, desc: 'Good luck.' },
+  'Steady Rod':     { name: 'Steady Rod',     price: 15000,  lure: 30,  luck: 35, progress: 1.05,  weight: 5000,  xpMult: 1.15, image: IMG.SteadyRod,     desc: 'Roslit Bay rod. Low lure, good resilience.' },
+  'Rapid Rod':      { name: 'Rapid Rod',      price: 12000,  lure: 89,  luck: 49, progress: 1.1,  weight: 800,   xpMult: 1.1,  image: IMG.RapidRod,      desc: 'Roslit Bay rod. High lure speed.' },
+  'Aurora Rod':     { name: 'Aurora Rod',     price: 70000,  lure: 45,  luck: 60, progress: 1.151,  weight: 6000,  xpMult: 1.35, image: IMG.AuroraRod,     desc: 'Vertigo rod.' },
+  'Arctic Rod':     { name: 'Arctic Rod',     price: 25000,  lure: 25,  luck: 45, progress: 1.421,  weight: 7500,  xpMult: 1.2,  image: IMG.ArcticRod,     desc: 'Northern Summit rod.' },
+  'Boreal Rod':     { name: 'Boreal Rod',     price: 42000,  lure: 60,  luck: 50, progress: 1.2,  weight: 14000, xpMult: 1.3,  image: IMG.BorealRod,     desc: 'Boreal Pines rod.' },
+  'Rod Of The Depths': { name: 'Rod Of The Depths', price: 750000, lure: 65, luck: 130, progress: 1.6, weight: 30000, xpMult: 1.8, image: IMG.RodOfTheDepths, desc: 'The Depths rod.' },
+  'Magma Rod':      { name: 'Magma Rod', price: 0, lure: 45, luck: 55, weight: 1200, progress: 1.167, xpMult: 1.2, image: IMG.MagmaRod, desc: 'Quest reward (Roslit Bay).' },
+  'Fungal Rod':     { name: 'Fungal Rod', price: 0, lure: 10, luck: 45, progress: 1.3, weight: 200, xpMult: 1.1, image: IMG.FungalRod, desc: 'Quest reward (Mushgrove).' },
+  'Stone Rod':      { name: 'Stone Rod', price: 3000, lure: 67, luck: 10, progress: 1.5, weight: 900, xpMult: 1.1, image: IMG.StoneRod, desc: 'Ancient Isle rod.' },
+  'Magnet Rod':     { name: 'Magnet Rod', price: 15000, lure: 79, luck: 0, progress: 1.7, weight: 10000, xpMult: 1.0, image: IMG.MagnetRod, desc: 'High crate chance.' },
+  'Precision Rod':  { name: 'Precision Rod', price: 4500, lure: 40, luck: 50, progress: 1.4, weight: 1500, xpMult: 1.2, image: IMG.PrecisionRod, desc: 'Balanced.' },
+  'Reinforced Rod': { name: 'Reinforced Rod', price: 8000, lure: 35, luck: 45, progress: 1.3, weight: 3000, xpMult: 1.2, image: IMG.ReinforcedRod, desc: 'Heavy fish.' },
+  'Sunken Rod':     { name: 'Sunken Rod', price: 20000, lure: 50, luck: 85, progress: 1.42, weight: 8000, xpMult: 1.3, image: IMG.SunkenRod, desc: 'Depths rod.' },
+  'Trident Rod':    { name: 'Trident Rod', price: 75000, lure: 60, luck: 120, progress: 1.9, weight: 15000, xpMult: 1.5, image: IMG.TridentRod, desc: 'Atlantean.' },
+  'Summit Rod':     { name: 'Summit Rod', price: 150000, lure: 70, luck: 150, progress: 2.0, weight: 30000, xpMult: 1.6, image: IMG.SummitRod, desc: 'High-altitude.' },
+  'Volcanic Rod':   { name: 'Volcanic Rod', price: 300000, lure: 80, luck: 180, progress: 1.68, weight: 60000, xpMult: 1.8, image: IMG.VolcanicRod, desc: 'Forged in fire.' },
+  'Kraken Rod':     { name: 'Kraken Rod', price: 750000, lure: 90, luck: 220, progress: 2.1, weight: 100000, xpMult: 2.0, image: IMG.KrakenRod, desc: 'Double fish.' },
+  'Seraphic Rod':   { name: 'Seraphic Rod', price: 2000000, lure: 100, luck: 300, progress: 2.2, weight: 250000, xpMult: 2.5, image: IMG.SeraphicRod, desc: 'Divine.' },
+  'Castbound Rod':   { name: 'Castbound Rod', price: 10000000, lure: 100, luck: 390, progress: 2.5, weight: 99999999999, xpMult: 4, image: IMG.CastboundRod, desc: 'Best rod for farming.' },
 };
+
+// ─── Хелперы Shake / Reel ───────────────────────────────────────────────────
+function getRodLure(user) {
+  const rod = RODS[user.equippedRod] || RODS['Basic Rod'];
+  const ench = getRodBuff(user);
+  return (rod.lure || 10) * (ench.lure || 1);
+}
+
+function getRodProgress(user) {
+  const rod = RODS[user.equippedRod] || RODS['Basic Rod'];
+  const ench = getRodBuff(user);
+  const active = getActiveEffects(user);
+  let prog = rod.progress || 1.0;
+  prog *= (ench.progress || 1);
+  if (active.lure > 0) prog *= 1.1;
+  return prog;
+}
+
+function getShakeCount(user) {
+  const lure = getRodLure(user);
+  if (lure >= 100) return 0;
+  const maxShake = 5;
+  const minShake = 1;
+  const count = Math.round(maxShake - (lure / 100) * (maxShake - minShake));
+  return Math.max(minShake, Math.min(maxShake, count));
+}
+
+function getReelClicksNeeded(user) {
+  const progress = getRodProgress(user);
+  const baseClicks = 5;
+  return Math.max(1, Math.round(baseClicks / progress));
+}
 
 // ─── Предметы ───────────────────────────────────────────────────────────────
 const ITEMS = [
@@ -802,14 +829,12 @@ function rollItem() {
 }
 
 // ─── Enchant Relic ──────────────────────────────────────────────────────────
-const ENCHANT_RELIC_CHANCE = 0.01; // 1%
+const ENCHANT_RELIC_CHANCE = 0.01;
 
 function tryDropRelic(user) {
   const rodBuff = getRodBuff(user);
   const chance = ENCHANT_RELIC_CHANCE * (rodBuff.relicChance || 1);
-//  console.log('[Relic] chance =', chance, 'rand =', Math.random());
   if (Math.random() < chance) {
-//    console.log('[Relic] pushing to items, before len =', user.items.length);
     user.items.push({
       id: ++itemCounter,
       type: 'relic',
@@ -820,7 +845,6 @@ function tryDropRelic(user) {
       value: 0,
       rarity: 'Rare',
     });
-//    console.log('[Relic] after push, len =', user.items.length);
     user.stats.enchantRelics = (user.stats.enchantRelics || 0) + 1;
     const q7 = user.quests.q7 || { progress: 0, completed: false, claimed: false };
     q7.progress = Math.min(2, (q7.progress || 0) + 1);
@@ -834,19 +858,17 @@ function tryDropRelic(user) {
 
 // ─── Мутации ────────────────────────────────────────────────────────────────
 const MUTATIONS = [
-  { name: 'Silver',    mult: 2,  chance: 0.05 },  // 5%
-  { name: 'Shiny',     mult: 2,  chance: 0.03 },  // 3%
-  { name: 'Sparkling', mult: 2,  chance: 0.02 },  // 2%
-  { name: 'Rainbow',   mult: 5,  chance: 0.005 }, // 0.5%
-  { name: 'Golden',    mult: 3,  chance: 0.01 },  // 1%
-  { name: 'Shadow',    mult: 5,  chance: 0.005 }, // 0.5%
-  { name: 'Midas',     mult: 25, chance: 0.0001 },// 0.01%
-
-    // ─── Мутации от энчантов ──────────────────────────────────────────────────
-  { name: 'Translucent', mult: 1.3, chance: 0 },   // Ghastly
-  { name: 'Electric',    mult: 1.45, chance: 0 },  // Storming (в дождь)
-  { name: 'Abyssal',     mult: 3.5, chance: 0 },   // Abyssal enchant
-  { name: 'Empyrean',    mult: 2.0, chance: 0 },   // Empyrean (дубликат)
+  { name: 'Silver',    mult: 2,  chance: 0.05 },
+  { name: 'Shiny',     mult: 2,  chance: 0.03 },
+  { name: 'Sparkling', mult: 2,  chance: 0.02 },
+  { name: 'Rainbow',   mult: 5,  chance: 0.005 },
+  { name: 'Golden',    mult: 3,  chance: 0.01 },
+  { name: 'Shadow',    mult: 5,  chance: 0.005 },
+  { name: 'Midas',     mult: 25, chance: 0.0001 },
+  { name: 'Translucent', mult: 1.3, chance: 0 },
+  { name: 'Electric',    mult: 1.45, chance: 0 },
+  { name: 'Abyssal',     mult: 3.5, chance: 0 },
+  { name: 'Empyrean',    mult: 2.0, chance: 0 },
 ];
 
 function rollMutation() {
@@ -855,70 +877,58 @@ function rollMutation() {
     if (m.chance <= 0) continue;
     if (Math.random() < m.chance) result.push(m);
   }
-  return result; // массив мутаций (может быть пустым)
+  return result;
 }
 
 // ─── Энчанты удочек ─────────────────────────────────────────────────────────
 const ROD_ENCHANTS = {
-  // ─── Базовые (были) ───────────────────────────────────────────────────────
   Lucky:  { name: 'Lucky',  emoji: '🍀', desc: '+30% luck',            buff: { luck: 1.3 } },
   Swift:  { name: 'Swift',  emoji: '⚡', desc: '+25% lure speed',       buff: { lure: 1.25 } },
   Golden: { name: 'Golden', emoji: '🌟', desc: '+50% sell price',       buff: { money: 1.5 } },
   Mystic: { name: 'Mystic', emoji: '🔮', desc: '+20% XP, +10% luck',    buff: { xp: 1.2, luck: 1.1 } },
   Heavy:  { name: 'Heavy',  emoji: '⚖️', desc: '+25% weight',           buff: { weight: 1.25 } },
-
-  // ─── Новые (с вики Fisch) ─────────────────────────────────────────────────
   Empyrean: {
-    name: 'Empyrean',
-    emoji: '☀️',
+    name: 'Empyrean', emoji: '☀️',
     desc: '25% chance to duplicate caught fish with Empyrean',
     buff: { progress: 1.3, duplicateChance: 0.25, duplicateMutation: 'Empyrean' },
   },
   Clever: {
-    name: 'Clever',
-    emoji: '🧠',
+    name: 'Clever', emoji: '🧠',
     desc: 'All catches grant ×2.25 EXP',
     buff: { xp: 2.25 },
   },
   Ghastly: {
-    name: 'Ghastly',
-    emoji: '👻',
+    name: 'Ghastly', emoji: '👻',
     desc: '100% chance for Translucent (1.3×), 10% chance to duplicate caught fish',
     buff: { forceMutation: 'Translucent', mutationMult: 1.3, duplicateChance: 0.10 },
   },
   Breezed: {
-    name: 'Breezed',
-    emoji: '💨',
+    name: 'Breezed', emoji: '💨',
     desc: '+50% Luck, +20% Lure Speed, +10% Progress Speed (doubled during Windy)',
     buff: { luck: 1.5, lure: 1.2, progress: 1.1, weatherBoost: 'Windy' },
   },
   Storming: {
-    name: 'Storming',
-    emoji: '⛈️',
+    name: 'Storming', emoji: '⛈️',
     desc: '+50% Luck, +25% Lure Speed, 25% Electric chance (higher in Rain/Stormy)',
     buff: { luck: 1.5, lure: 1.25, electricChance: 0.25, weatherBoost: 'Rain' },
   },
   Blessed: {
-    name: 'Blessed',
-    emoji: '✨',
+    name: 'Blessed', emoji: '✨',
     desc: '+5% Shiny/Sparkling chance, +5% Lure Speed, +5% Progress Speed',
     buff: { lure: 1.05, progress: 1.05, shinyChance: 0.05 },
   },
   Abyssal: {
-    name: 'Abyssal',
-    emoji: '🌊',
+    name: 'Abyssal', emoji: '🌊',
     desc: '10% chance to reel fish with Abyssal Mutation (3.5× value), 80% chance 1.3× weight, 20% chance 0.8× weight',
     buff: { abyssalChance: 0.10, weightMult: 1.3 },
   },
   Scavenger: {
-    name: 'Scavenger',
-    emoji: '🔍',
+    name: 'Scavenger', emoji: '🔍',
     desc: '3× higher chance to catch Enchant Relics, Nukes, Treasure Maps, Threads',
     buff: { relicChance: 3.0 },
   },
   'Sea King': {
-    name: 'Sea King',
-    emoji: '👑',
+    name: 'Sea King', emoji: '👑',
     desc: '+30% Fish Weight',
     buff: { weight: 1.3 },
   },
@@ -966,13 +976,11 @@ function broadcastWeather(prev, next) {
     )
     .setTimestamp();
 
-  // 1. Канал последнего !cast / !weather
   if (weatherChannelId) {
     const ch = client.channels.cache.get(weatherChannelId);
     if (ch) ch.send({ embeds: [embed] }).catch(() => {});
   }
 
-  // 2. Все приватные каналы
   for (const userId in privateData) {
     const cid = privateData[userId];
     if (!cid) continue;
@@ -1056,7 +1064,16 @@ const sessions = new Map();
 function createSession(userId, channelId) {
   const key = `${userId}:${channelId}`;
   if (sessions.has(key)) return null;
-  const session = { key, userId, channelId, stage: 'idle', fish: null, timers: [], activeItem: null };
+  const session = {
+    key, userId, channelId,
+    stage: 'idle',
+    fish: null,
+    timers: [],
+    activeItem: null,
+    shakeLeft: 0,
+    reelProgress: 0,
+    reelClicksLeft: 0,
+  };
   sessions.set(key, session);
   return session;
 }
@@ -1081,11 +1098,7 @@ function stopAutofind(userId, reason) {
     saveData();
 
     if (reason === 'expired' || reason === 'cancelled') {
-      return {
-        searches: stats.searches,
-        found: stats.found,
-        reason,
-      };
+      return { searches: stats.searches, found: stats.found, reason };
     }
   }
   return null;
@@ -1095,19 +1108,14 @@ function startAutofind(userId, channel) {
   const user = getUser(userId);
   const now = Date.now();
   const COST = 10000;
-  const DURATION = 10 * 60 * 60 * 1000;//60 * 60 * 1000;
+  const DURATION = 10 * 60 * 60 * 1000;
 
   if (user.money < COST) {
     return { error: `❌ Not enough money. Need $${COST}, you have $${user.money}.` };
   }
 
   user.money -= COST;
-  user.autofind = {
-    startedAt: now,
-    endsAt: now + DURATION,
-    searches: 0,
-    found: 0,
-  };
+  user.autofind = { startedAt: now, endsAt: now + DURATION, searches: 0, found: 0 };
   saveData();
 
   const interval = setInterval(async () => {
@@ -1134,14 +1142,12 @@ function startAutofind(userId, channel) {
       }
 
       u.autofind.searches += 1;
-
       const item = rollItem();
       if (item) {
         u.items.push(item);
         u.stats.itemsFound = (u.stats.itemsFound || 0) + 1;
         u.autofind.found += 1;
       }
-
       saveData();
     } catch (e) {
       console.error('[Autofind] error:', e);
@@ -1170,13 +1176,7 @@ function stopAutocast(userId, reason) {
     saveData();
 
     if (reason === 'expired' || reason === 'cancelled') {
-      return {
-        casts: stats.casts,
-        caught: stats.caught,
-        xp: stats.xp,
-        money: stats.money,
-        reason,
-      };
+      return { casts: stats.casts, caught: stats.caught, xp: stats.xp, money: stats.money, reason };
     }
   }
   return null;
@@ -1193,14 +1193,7 @@ function startAutocast(userId, channel) {
   }
 
   user.money -= COST;
-  user.autocast = {
-    startedAt: now,
-    endsAt: now + DURATION,
-    casts: 0,
-    caught: 0,
-    xp: 0,
-    money: 0,
-  };
+  user.autocast = { startedAt: now, endsAt: now + DURATION, casts: 0, caught: 0, xp: 0, money: 0 };
   saveData();
 
   const interval = setInterval(async () => {
@@ -1231,9 +1224,7 @@ function startAutocast(userId, channel) {
       u.autocast.money += fish.price;
       saveData();
 
-      if (leveled) {
-        await channel.send(`🎉 <@${userId}> leveled up to **${u.level}**!`);
-      }
+      if (leveled) await channel.send(`🎉 <@${userId}> leveled up to **${u.level}**!`);
     } catch (e) {
       console.error('[Autocast] error:', e);
     }
@@ -1369,16 +1360,8 @@ function pickFish(rodName, luckMult, island) {
   const rod = RODS[rodName] || RODS['Basic Rod'];
   const weather = getWeather();
 
-    // реальный бонус удачи:
-  const rodLuck = rod.luck;
-  const weatherLuck = weather.rarityBoost;
-  const potionLuck = (luckMult > 1.5 ? 30 : 0); // грубо — если множитель > 1.5, зелье активно
-  const enchantMult = luckMult;
-
-
-  // ─── Общий бонус удачи ────────────────────────────────────────────────────
   const rawLuck = rod.luck + weather.rarityBoost + Math.floor((luckMult - 1) * 100);
-  const luckBonus = Math.min(rawLuck, 200); // потолок, чтобы не было 100% Secret
+  const luckBonus = Math.min(rawLuck, 200);
 
   const available = FISH.filter(f => f.island === island);
   if (available.length === 0) return null;
@@ -1387,9 +1370,6 @@ function pickFish(rodName, luckMult, island) {
   for (const f of available) {
     let w = RARITY_WEIGHT[f.rarity] || 1;
 
-    // ─── Умножение веса по редкости (не аддитивно!) ────────────────────────
-    // каждая редкость получает множитель, который растёт с luckBonus,
-    // но НЕ превышает разумные пределы
     if (f.rarity === 'Rare')      w *= (1 + luckBonus / 200);
     if (f.rarity === 'Epic')      w *= (1 + luckBonus / 150);
     if (f.rarity === 'Legendary') w *= (1 + luckBonus / 100);
@@ -1397,7 +1377,6 @@ function pickFish(rodName, luckMult, island) {
     if (f.rarity === 'Divine')    w *= (1 + luckBonus / 60);
     if (f.rarity === 'Secret')    w *= (1 + luckBonus / 40);
 
-    // ─── Common при высокой удаче получает «штраф» ──────────────────────────
     if (f.rarity === 'Common') w *= Math.max(0.15, 1 - luckBonus / 250);
     if (f.rarity === 'Uncommon') w *= Math.max(0.4, 1 - luckBonus / 400);
 
@@ -1422,26 +1401,19 @@ function makeFish(rodName, effect, island, user) {
 
   const weather = getWeather();
   const w = rollWeight(base, (effect.weightMult || 1) + weather.weightBoost);
-  
 
-  // ─── Мутация: базовая + от энчанта ────────────────────────────────────────
   const rodBuff = getRodBuff(user || { equippedRod: rodName, rodEnchants: {} });
-  // ВАЖНО: rodBuff нужно получить из user — см. ниже, передаём user в makeFish
 
-  // ─── Мутации: каждая независимо ────────────────────────────────────────────
-  let mutations = rollMutation(); // массив
+  let mutations = rollMutation();
 
-  // Ghastly: 100% Translucent
   if (rodBuff.forceMutation) {
     mutations.push({ name: rodBuff.forceMutation, mult: rodBuff.mutationMult || 1.3 });
   }
 
-  // Abyssal: 10%
   if (rodBuff.abyssalChance > 0 && Math.random() < rodBuff.abyssalChance) {
     mutations.push({ name: 'Abyssal', mult: 3.5 });
   }
 
-  // Storming: Electric
   if (rodBuff.electricChance > 0) {
     let chance = rodBuff.electricChance;
     if (weather.name === 'Rain') chance *= 2;
@@ -1451,15 +1423,12 @@ function makeFish(rodName, effect, island, user) {
     }
   }
 
-  // Суммарный множитель
   const mult = mutations.reduce((acc, m) => acc * (m.mult || 1), 1);
 
   const price = Math.round(base.price * (w / ((base.weight[0] + base.weight[1]) / 2)) * 10 * mult) / 10;
   const rod = RODS[rodName] || RODS['Basic Rod'];
 
-  const mutationNames = mutations.length > 0
-    ? mutations.map(m => m.name).join(' ')
-    : null;
+  const mutationNames = mutations.length > 0 ? mutations.map(m => m.name).join(' ') : null;
 
   const fish = {
     id: ++fishCounter,
@@ -1475,7 +1444,6 @@ function makeFish(rodName, effect, island, user) {
     island: base.island,
   };
 
-  // ─── Дубликат (Ghastly 10%, Empyrean 15%) ─────────────────────────────────
   const dupChance = rodBuff.duplicateChance || 0;
   if (dupChance > 0 && Math.random() < dupChance) {
     const dup = { ...fish, id: ++fishCounter };
@@ -1484,7 +1452,7 @@ function makeFish(rodName, effect, island, user) {
       dup.mutationMult = 2.0;
       dup.price = Math.round(dup.price * 2.0);
     }
-    fish._duplicate = dup; // сохраняем на объекте, потом в reel добавим в инвентарь
+    fish._duplicate = dup;
   }
 
   return fish;
@@ -1511,28 +1479,33 @@ function castEmbed(session, user) {
     .setFooter({ text: 'Fisch Bot · Stage 1/3' });
 }
 
-function shakeEmbed() {
+function shakeEmbed(left = 0) {
   return new EmbedBuilder()
     .setTitle('🎣 Fishing — Shake!')
     .setColor(0xFFAA00)
     .setDescription(
       `**Stage: Shake**\n\n` +
-      `Something is nibbling... Press **Shake** (or type \`!shake\`).\n` +
+      `Something is nibbling... Press all **Shake** buttons (or type \`!shake\`).\n` +
+      `Buttons left: **${left}**\n` +
       `⏱️ You have **10 seconds**.`
     )
     .setFooter({ text: 'Fisch Bot · Stage 2/3' });
 }
 
-function biteEmbed(fish) {
+function biteEmbed(fish, progress = 0, clicksNeeded = 5) {
   const rarity = fish && fish.rarity ? fish.rarity : null;
   const img = (rarity && EXCLAMATION_BY_RARITY[rarity]) || DEFAULT_EXCLAMATION;
+  const pct = Math.round(progress * 100);
+  const filled = Math.round(progress * 10);
+  const bar = '█'.repeat(filled) + '░'.repeat(10 - filled);
 
   return new EmbedBuilder()
-    .setTitle('🎣 Fishing — Bite!')
+    .setTitle('🎣 Fishing — Reel!')
     .setColor(0xFF0000)
     .setDescription(
-      `**Stage: Bite**\n\n` +
-      `A fish is on the line! Press **Reel** (or type \`!reel\`) **RIGHT NOW**!\n` +
+      `**Stage: Reel**\n\n` +
+      `A fish is on the line! Press **Reel** repeatedly!\n` +
+      `Progress: ${bar} **${pct}%** (${clicksNeeded} clicks left)\n` +
       `⏱️ You have **5 seconds**.`
     )
     .setThumbnail(img)
@@ -1566,7 +1539,6 @@ function failedEmbed(reason) {
 function inventoryEmbed(user, sortBy, page = 1) {
   const PER_PAGE = 15;
   const sort = sortBy || 'new';
-
   const MAX_LEN = 1000;
   const cut = (s) => {
     if (!s) return '*(empty)*';
@@ -1576,7 +1548,7 @@ function inventoryEmbed(user, sortBy, page = 1) {
   let inv = [...user.inventory];
   if (sort === 'rarity') inv.sort((a, b) => RARITY_ORDER[b.rarity] - RARITY_ORDER[a.rarity]);
   else if (sort === 'price') inv.sort((a, b) => b.price - a.price);
-  else inv.reverse(); // 'new' — новые сначала
+  else inv.reverse();
 
   const totalFish = inv.length;
   const totalPages = Math.max(1, Math.ceil(totalFish / PER_PAGE));
@@ -1592,12 +1564,9 @@ function inventoryEmbed(user, sortBy, page = 1) {
 
   const totalValue = user.inventory.reduce((a, f) => a + f.price, 0);
 
-  // ─── Items: стекируем по имени ──────────────────────────────────────────────
   const itemStacks = {};
   for (const it of user.items) {
-    if (!itemStacks[it.name]) {
-      itemStacks[it.name] = { ...it, uses: 0, count: 0 };
-    }
+    if (!itemStacks[it.name]) itemStacks[it.name] = { ...it, uses: 0, count: 0 };
     itemStacks[it.name].uses += it.uses;
     itemStacks[it.name].count += 1;
   }
@@ -1649,7 +1618,6 @@ function rodsEmbed(user, page = 0) {
   const all = Object.values(RODS).filter(r => !QUEST_RODS.includes(r.name) || user.rods.includes(r.name));
   const totalPages = all.length;
   const rod = all[page % totalPages] || all[0];
-  const perPage = 1;
   if (!rod) return null;
 
   const owned = new Set(user.rods);
@@ -1667,6 +1635,7 @@ function rodsEmbed(user, page = 0) {
       { name: 'Price', value: isOwned ? 'Owned' : `$${rod.price}`, inline: true },
       { name: 'Lure', value: `${rod.lure}%`, inline: true },
       { name: 'Luck', value: `${rod.luck}%`, inline: true },
+      { name: 'Progress', value: `×${rod.progress || 1}`, inline: true },
       { name: 'Max Weight', value: `${rod.weight} kg`, inline: true },
       { name: 'XP Mult', value: `×${rod.xpMult || 1}`, inline: true },
       { name: 'Enchant', value: enchStr, inline: true },
@@ -1692,7 +1661,7 @@ function questsEmbed(user) {
     .setTitle('📜 Quests')
     .setColor(0x00AAFF)
     .setDescription(lines)
-    .setFooter({ text: 'Use !claim <quest id>' });
+    .setFooter({ text: 'Use `!claim <quest id>`, exp: `!claim q1`' });
 }
 
 function infoEmbed() {
@@ -1838,18 +1807,44 @@ function castButtons(userId, channelId) {
     new ButtonBuilder().setCustomId(`cancel:${userId}:${channelId}`).setLabel('Cancel').setStyle(ButtonStyle.Danger),
   );
 }
-function shakeButtons(userId, channelId) {
-  return new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId(`shake:${userId}:${channelId}`).setLabel('Shake').setStyle(ButtonStyle.Success).setEmoji('⚡'),
-  );
+
+function shakeButtons(userId, channelId, left) {
+  const row = new ActionRowBuilder();
+  const total = 5;
+  for (let i = 0; i < total; i++) {
+    if (i < left) {
+      row.addComponents(
+        new ButtonBuilder()
+          .setCustomId(`shake:${userId}:${channelId}:${i}`)
+          .setLabel(`Shake ${i + 1}`)
+          .setStyle(ButtonStyle.Success)
+          .setEmoji('⚡')
+      );
+    } else {
+      row.addComponents(
+        new ButtonBuilder()
+          .setCustomId(`shake_done:${userId}:${channelId}:${i}`)
+          .setLabel(`✓ ${i + 1}`)
+          .setStyle(ButtonStyle.Secondary)
+          .setDisabled(true)
+      );
+    }
+  }
+  return row;
 }
+
 function reelButtons(userId, channelId) {
   return new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId(`reel:${userId}:${channelId}`).setLabel('Reel').setStyle(ButtonStyle.Danger).setEmoji('🪝'),
+    new ButtonBuilder()
+      .setCustomId(`reel:${userId}:${channelId}`)
+      .setLabel('Reel')
+      .setStyle(ButtonStyle.Danger)
+      .setEmoji('🪝')
   );
 }
+
 // ─── Взаимодействие с кнопками ──────────────────────────────────────────────
-const rodPages = new Map(); // userId → page index
+const rodPages = new Map();
 
 client.on('interactionCreate', async (interaction) => {
   if (!interaction.isButton()) return;
@@ -1858,7 +1853,6 @@ client.on('interactionCreate', async (interaction) => {
   const action = parts[0];
   const userId = parts[1];
 
-    // ─── Inventory pages ──────────────────────────────────────────────────────
   if (action === 'invpage') {
     const subAction = parts[2];
     const sort = parts[3] || 'new';
@@ -1869,7 +1863,7 @@ client.on('interactionCreate', async (interaction) => {
     }
 
     const user = getUser(userId);
-    let inv = [...user.inventory];
+    const inv = [...user.inventory];
     const totalPages = Math.max(1, Math.ceil(inv.length / 15));
 
     if (subAction === 'prev') page = Math.max(1, page - 1);
@@ -1881,7 +1875,6 @@ client.on('interactionCreate', async (interaction) => {
     });
   }
 
-  // ─── Rod pages ────────────────────────────────────────────────────────────
   if (action === 'rodpage') {
     const subAction = parts[2];
     if (interaction.user.id !== userId) {
@@ -1898,11 +1891,9 @@ client.on('interactionCreate', async (interaction) => {
     let page = rodPages.get(userId) || 0;
     const user = getUser(userId);
 
-    if (subAction === 'prev') {
-      page = (page - 1 + all.length) % all.length;
-    } else if (subAction === 'next') {
-      page = (page + 1) % all.length;
-    } else if (subAction === 'equip') {
+    if (subAction === 'prev') page = (page - 1 + all.length) % all.length;
+    else if (subAction === 'next') page = (page + 1) % all.length;
+    else if (subAction === 'equip') {
       const rod = all[page % all.length];
       if (!user.rods.includes(rod.name)) {
         return interaction.reply({ content: `❌ You don't own **${rod.name}**.`, flags: 64 });
@@ -1978,7 +1969,6 @@ client.on('interactionCreate', async (interaction) => {
     });
   }
 
-  // ─── Обычные кнопки рыбалки ───────────────────────────────────────────────
   const channelId = parts[2];
 
   if (interaction.user.id !== userId) {
@@ -1996,8 +1986,42 @@ client.on('interactionCreate', async (interaction) => {
   }
 
   if (action === 'cast' && session.stage === 'idle') {
+    const user = getUser(userId);
+    const shakeCount = getShakeCount(user);
+
+    if (shakeCount === 0) {
+      session.stage = 'bite';
+      const effect = consumeItemForCast(user);
+      session.fish = makeFish(user.equippedRod, effect, user.currentIsland, user);
+      if (!session.fish) {
+        clearSession(session);
+        return interaction.update({ embeds: [failedEmbed('No fish available at this island.')], components: [] });
+      }
+      session.reelProgress = 0;
+      session.reelClicksLeft = getReelClicksNeeded(user);
+
+      await interaction.update({
+        embeds: [biteEmbed(session.fish, 0, session.reelClicksLeft)],
+        components: [reelButtons(userId, channelId)],
+      });
+
+      const t = setTimeout(() => {
+        if (session.stage === 'bite') {
+          clearSession(session);
+          interaction.followUp({ embeds: [failedEmbed('Missed the reel — fish escaped.')] }).catch(() => {});
+        }
+      }, 5000);
+      session.timers.push(t);
+      return;
+    }
+
     session.stage = 'waiting_shake';
-    await interaction.update({ embeds: [shakeEmbed()], components: [shakeButtons(userId, channelId)] });
+    session.shakeLeft = shakeCount;
+
+    await interaction.update({
+      embeds: [shakeEmbed(session.shakeLeft)],
+      components: [shakeButtons(userId, channelId, session.shakeLeft)],
+    });
 
     const t = setTimeout(() => {
       if (session.stage === 'waiting_shake') {
@@ -2010,6 +2034,19 @@ client.on('interactionCreate', async (interaction) => {
   }
 
   if (action === 'shake' && session.stage === 'waiting_shake') {
+    if (session.shakeLeft <= 0) {
+      return interaction.reply({ content: '⚠️ Already done.', flags: 64 });
+    }
+
+    session.shakeLeft -= 1;
+
+    if (session.shakeLeft > 0) {
+      return interaction.update({
+        embeds: [shakeEmbed(session.shakeLeft)],
+        components: [shakeButtons(userId, channelId, session.shakeLeft)],
+      });
+    }
+
     session.stage = 'bite';
     const user = getUser(userId);
     const effect = consumeItemForCast(user);
@@ -2018,7 +2055,16 @@ client.on('interactionCreate', async (interaction) => {
       clearSession(session);
       return interaction.update({ embeds: [failedEmbed('No fish available at this island.')], components: [] });
     }
-    await interaction.update({ embeds: [biteEmbed(session.fish)], components: [reelButtons(userId, channelId)] });
+    session.reelProgress = 0;
+    session.reelClicksLeft = getReelClicksNeeded(user);
+
+    await interaction.update({
+      embeds: [biteEmbed(session.fish, 0, session.reelClicksLeft)],
+      components: [reelButtons(userId, channelId)],
+    });
+
+    for (const t of session.timers) clearTimeout(t);
+    session.timers = [];
 
     const t = setTimeout(() => {
       if (session.stage === 'bite') {
@@ -2032,11 +2078,36 @@ client.on('interactionCreate', async (interaction) => {
 
   if (action === 'reel' && session.stage === 'bite') {
     await interaction.deferUpdate();
+
     const user = getUser(userId);
+    const progressStep = 1 / Math.max(1, session.reelClicksLeft);
+    session.reelProgress = Math.min(1, (session.reelProgress || 0) + progressStep);
+    session.reelClicksLeft = Math.max(0, session.reelClicksLeft - 1);
+
+    if (session.reelProgress < 1) {
+      for (const t of session.timers) clearTimeout(t);
+      session.timers = [];
+
+      const t = setTimeout(() => {
+        if (session.stage === 'bite') {
+          clearSession(session);
+          interaction.followUp({ embeds: [failedEmbed('Missed the reel — fish escaped.')] }).catch(() => {});
+        }
+      }, 5000);
+      session.timers.push(t);
+
+      return interaction.editReply({
+        embeds: [biteEmbed(session.fish, session.reelProgress, session.reelClicksLeft)],
+        components: [reelButtons(userId, channelId)],
+      });
+    }
+
     const fish = session.fish;
+    const hadDuplicate = !!fish._duplicate;
     user.inventory.push(fish);
     if (fish._duplicate) {
       user.inventory.push(fish._duplicate);
+      delete fish._duplicate;
     }
     user.stats.caught += 1;
     user.fishbook[fish.name] = (user.fishbook[fish.name] || 0) + 1;
@@ -2050,13 +2121,13 @@ client.on('interactionCreate', async (interaction) => {
     const embed = caughtEmbed(fish, user);
     if (leveled) embed.addFields({ name: '🎉 LEVEL UP!', value: `You are now level **${user.level}**` });
     if (gotRelic) embed.addFields({ name: '🔮 Enchant Relic!', value: 'You found an **Enchant Relic**!' });
-    if (fish._duplicate) embed.addFields({ name: '✨ Caught Fish Duplicated!', value: `**${fish._duplicate.name}** duplicated!` });
+    if (hadDuplicate) embed.addFields({ name: '✨ Caught Fish Duplicated!', value: 'Your catch was duplicated!' });
+
     return interaction.editReply({ embeds: [embed], components: [] });
   }
 
   return interaction.reply({ content: '⚠️ Wrong stage.', flags: 64 });
 });
-
 
 // ─── Хелперы приватных каналов ──────────────────────────────────────────────
 async function getOrCreatePrivateCategory(guild) {
@@ -2124,7 +2195,6 @@ client.on('messageCreate', async (message) => {
   const cmd = args.shift().toLowerCase();
   const user = getUser(message.author.id);
 
-  // ─── !createprivate ───────────────────────────────────────────────────────
   if (cmd === 'createprivate') {
     if (privateData[message.author.id]) {
       const existing = message.guild.channels.cache.get(privateData[message.author.id]);
@@ -2164,7 +2234,6 @@ client.on('messageCreate', async (message) => {
     }
   }
 
-  // ─── !caststats ───────────────────────────────────────────────────────────
   if (cmd === 'caststats') {
     const embeds = [];
 
@@ -2215,7 +2284,6 @@ client.on('messageCreate', async (message) => {
     return message.reply({ embeds });
   }
 
-  // ─── !deleteprivate ───────────────────────────────────────────────────────
   if (cmd === 'deleteprivate') {
     const cid = privateData[message.author.id];
     if (!cid) return message.reply("❌ You don't have a private channel.");
@@ -2223,7 +2291,6 @@ client.on('messageCreate', async (message) => {
     return message.reply(`⚠️ Type \`!confirm\` to **delete** <#${cid}>.\nType anything else to abort.`);
   }
 
-  // ─── !confirm ─────────────────────────────────────────────────────────────
   if (cmd === 'confirm') {
     if (pendingDeletes.has(message.author.id)) {
       pendingDeletes.delete(message.author.id);
@@ -2267,14 +2334,14 @@ client.on('messageCreate', async (message) => {
           }
           user.items = user.items.filter(i => i.uses > 0);
           saveData();
-        return message.reply({
-          embeds: [
-            new EmbedBuilder()
-              .setTitle('🧪 All Items Used')
-              .setColor(0x00AAFF)
-              .setDescription(lines.join('\n') || '*(nothing to use)*')
-          ]
-        });
+          return message.reply({
+            embeds: [
+              new EmbedBuilder()
+                .setTitle('🧪 All Items Used')
+                .setColor(0x00AAFF)
+                .setDescription(lines.join('\n') || '*(nothing to use)*')
+            ]
+          });
         }
 
         const rawName = target.toLowerCase().replace(/[^a-z]/g, '');
@@ -2307,7 +2374,6 @@ client.on('messageCreate', async (message) => {
     return message.reply('❌ Nothing to confirm.');
   }
 
-  // ─── !cancel ──────────────────────────────────────────────────────────────
   if (cmd === 'cancel') {
     if (pendingDeletes.has(message.author.id)) {
       pendingDeletes.delete(message.author.id);
@@ -2324,7 +2390,7 @@ client.on('messageCreate', async (message) => {
       return;
     }
 
-        if (user.autofind) {
+    if (user.autofind) {
       const stats = stopAutofind(message.author.id, 'cancelled');
       if (stats) {
         message.channel.send({
@@ -2352,7 +2418,6 @@ client.on('messageCreate', async (message) => {
 
   if (pendingDeletes.has(message.author.id)) pendingDeletes.delete(message.author.id);
 
-  // ─── Блокировка fishing в общем канале ────────────────────────────────────
   const fishingCmds = ['cast', 'c', 'shake', 's', 'reel', 'r', 'f', 'focus'];
   if (fishingCmds.includes(cmd)) {
     if (privateData[message.author.id] && !isPrivateChannel(message.author.id, message.channel.id)) {
@@ -2360,7 +2425,6 @@ client.on('messageCreate', async (message) => {
     }
   }
 
-  // ─── !menu ────────────────────────────────────────────────────────────────
   if (cmd === 'menu') {
     const options = [
       { label: 'Cast', value: 'cast', description: 'Start fishing' },
@@ -2388,7 +2452,6 @@ client.on('messageCreate', async (message) => {
     });
   }
 
-  // ─── !autocast ────────────────────────────────────────────────────────────
   if (cmd === 'autocast') {
     if (user.autocast) {
       const left = Math.ceil((user.autocast.endsAt - Date.now()) / 60000);
@@ -2425,7 +2488,6 @@ client.on('messageCreate', async (message) => {
     });
   }
 
-  // ─── !cast ────────────────────────────────────────────────────────────────
   if (cmd === 'cast' || cmd === 'c') {
     weatherChannelId = message.channel.id;
 
@@ -2452,32 +2514,54 @@ client.on('messageCreate', async (message) => {
     });
   }
 
-  // ─── !shake ───────────────────────────────────────────────────────────────
   if (cmd === 'shake' || cmd === 's') {
     const session = sessions.get(`${message.author.id}:${message.channel.id}`);
     if (!session) return message.reply('❌ No active fishing session.');
     if (session.stage !== 'waiting_shake') return message.reply('⚠️ Nothing to shake right now.');
 
-    session.stage = 'bite';
-    const effect = consumeItemForCast(user);
-    session.fish = makeFish(user.equippedRod, effect, user.currentIsland, user);
-    if (!session.fish) {
-      clearSession(session);
-      return message.reply('❌ No fish available at this island.');
+    const shakeCount = getShakeCount(user);
+    session.shakeLeft = shakeCount;
+
+    if (shakeCount === 0) {
+      session.stage = 'bite';
+      const effect = consumeItemForCast(user);
+      session.fish = makeFish(user.equippedRod, effect, user.currentIsland, user);
+      if (!session.fish) {
+        clearSession(session);
+        return message.reply('❌ No fish available at this island.');
+      }
+      session.reelProgress = 0;
+      session.reelClicksLeft = getReelClicksNeeded(user);
+      await message.reply({
+        embeds: [biteEmbed(session.fish, 0, session.reelClicksLeft)],
+        components: [reelButtons(message.author.id, message.channel.id)],
+      });
+
+      const t = setTimeout(() => {
+        if (session.stage === 'bite') {
+          clearSession(session);
+          message.channel.send({ embeds: [failedEmbed('Missed the reel — fish escaped.')] }).catch(() => {});
+        }
+      }, 5000);
+      session.timers.push(t);
+      return;
     }
-    await message.reply({ embeds: [biteEmbed(session.fish)], components: [reelButtons(message.author.id, message.channel.id)] });
+
+    await message.reply({
+      embeds: [shakeEmbed(session.shakeLeft)],
+      components: [shakeButtons(message.author.id, message.channel.id, session.shakeLeft)],
+    });
 
     const t = setTimeout(() => {
-      if (session.stage === 'bite') {
+      if (session.stage === 'waiting_shake') {
         clearSession(session);
-        message.channel.send({ embeds: [failedEmbed('Missed the reel — fish escaped.')] }).catch(() => {});
+        message.channel.send({ embeds: [failedEmbed('Too slow to shake — fish got away.')] }).catch(() => {});
       }
-    }, 5000);
+    }, 10000);
     session.timers.push(t);
     return;
   }
 
-    // ─── !autofinditems ───────────────────────────────────────────────────────
   if (cmd === 'autofinditems') {
     if (user.autofind) {
       const left = Math.ceil((user.autofind.endsAt - Date.now()) / 60000);
@@ -2514,7 +2598,6 @@ client.on('messageCreate', async (message) => {
     });
   }
 
-    // ─── !page <number> ───────────────────────────────────────────────────────
   if (cmd === 'page') {
     const num = parseInt(args[0], 10);
     const all = Object.values(RODS).filter(r => !QUEST_RODS.includes(r.name) || user.rods.includes(r.name));
@@ -2534,13 +2617,34 @@ client.on('messageCreate', async (message) => {
     return message.reply({ embeds: [embed], components: [row] });
   }
 
-  // ─── !reel ────────────────────────────────────────────────────────────────
   if (cmd === 'reel' || cmd === 'r') {
     const session = sessions.get(`${message.author.id}:${message.channel.id}`);
     if (!session) return message.reply('❌ No active fishing session.');
     if (session.stage !== 'bite') return message.reply('⚠️ No fish on the line yet.');
 
+    const progressStep = 1 / Math.max(1, session.reelClicksLeft);
+    session.reelProgress = Math.min(1, (session.reelProgress || 0) + progressStep);
+    session.reelClicksLeft = Math.max(0, session.reelClicksLeft - 1);
+
+    if (session.reelProgress < 1) {
+      for (const t of session.timers) clearTimeout(t);
+      session.timers = [];
+      const t = setTimeout(() => {
+        if (session.stage === 'bite') {
+          clearSession(session);
+          message.channel.send({ embeds: [failedEmbed('Missed the reel — fish escaped.')] }).catch(() => {});
+        }
+      }, 5000);
+      session.timers.push(t);
+
+      return message.reply({
+        embeds: [biteEmbed(session.fish, session.reelProgress, session.reelClicksLeft)],
+        components: [reelButtons(message.author.id, message.channel.id)],
+      });
+    }
+
     const fish = session.fish;
+    const hadDuplicate = !!fish._duplicate;
     user.inventory.push(fish);
     if (fish._duplicate) {
       user.inventory.push(fish._duplicate);
@@ -2558,11 +2662,11 @@ client.on('messageCreate', async (message) => {
     const embed = caughtEmbed(fish, user);
     if (leveled) embed.addFields({ name: '🎉 LEVEL UP!', value: `You are now level **${user.level}**` });
     if (gotRelic) embed.addFields({ name: '🔮 Enchant Relic!', value: 'You found an **Enchant Relic**!' });
-    if (fish._duplicate) embed.addFields({ name: '✨ Caught Fish Duplicated!', value: `**${fish._duplicate.name}** duplicated!` });
+    if (hadDuplicate) embed.addFields({ name: '✨ Caught Fish Duplicated!', value: 'Your catch was duplicated!' });
+
     return message.reply({ embeds: [embed] });
   }
 
-  // ─── !f / !focus ──────────────────────────────────────────────────────────
   if (cmd === 'f' || cmd === 'focus') {
     const session = sessions.get(`${message.author.id}:${message.channel.id}`);
     if (!session) return message.reply('❌ No active fishing session.');
@@ -2571,22 +2675,21 @@ client.on('messageCreate', async (message) => {
       embed = castEmbed(session, user);
       components = [castButtons(message.author.id, message.channel.id)];
     } else if (session.stage === 'waiting_shake') {
-      embed = shakeEmbed();
-      components = [shakeButtons(message.author.id, message.channel.id)];
+      embed = shakeEmbed(session.shakeLeft);
+      components = [shakeButtons(message.author.id, message.channel.id, session.shakeLeft)];
     } else if (session.stage === 'bite') {
-      embed = biteEmbed(session.fish);
+      embed = biteEmbed(session.fish, session.reelProgress, session.reelClicksLeft);
       components = [reelButtons(message.author.id, message.channel.id)];
     } else return message.reply('⚠️ Unknown stage.');
     return message.reply({ embeds: [embed], components });
   }
 
-  // ─── !inventory [sort] ────────────────────────────────────────────────────
   if (cmd === 'inventory' || cmd === 'inv') {
     const sortBy = args[0] ? args[0].toLowerCase() : null;
     const page = parseInt(args[1], 10) || 1;
     const sort = sortBy || 'new';
 
-    let inv = [...user.inventory];
+    const inv = [...user.inventory];
     const totalPages = Math.max(1, Math.ceil(inv.length / 15));
 
     return message.reply({
@@ -2595,12 +2698,10 @@ client.on('messageCreate', async (message) => {
     });
   }
 
-  // ─── !balance ─────────────────────────────────────────────────────────────
   if (cmd === 'balance' || cmd === 'bal' || cmd === 'money') {
     return message.reply(`💰 You have **$${user.money}**.`);
   }
 
-  // ─── !sell ────────────────────────────────────────────────────────────────
   if (cmd === 'sell') {
     if (user.inventory.length === 0) return message.reply('🎒 Your inventory is empty.');
     const options = user.inventory.slice(0, 25).map((f, i) => ({
@@ -2618,7 +2719,6 @@ client.on('messageCreate', async (message) => {
     });
   }
 
-  // ─── !sellall ─────────────────────────────────────────────────────────────
   if (cmd === 'sellall') {
     if (user.inventory.length === 0) return message.reply('🎒 Your inventory is empty.');
     user.pendingConfirm = 'sellall';
@@ -2630,7 +2730,6 @@ client.on('messageCreate', async (message) => {
   if (cmd === 'rods') {
     const page = 0;
     const embed = rodsEmbed(user, page);
-    const total = Object.keys(RODS).length;
 
     const row = new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId(`rodpage:${message.author.id}:prev`).setLabel('◀').setStyle(ButtonStyle.Secondary),
@@ -2642,7 +2741,6 @@ client.on('messageCreate', async (message) => {
     return message.reply({ embeds: [embed], components: [row] });
   }
 
-  // ─── !equip ───────────────────────────────────────────────────────────────
   if (cmd === 'equip') {
     const rodName = args.join(' ');
     if (!rodName) return message.reply('Usage: `!equip <rod name>`');
@@ -2652,7 +2750,6 @@ client.on('messageCreate', async (message) => {
     return message.reply(`🎣 Equipped **${rodName}**.`);
   }
 
-  // ─── !finditem ────────────────────────────────────────────────────────────
   if (cmd === 'finditem') {
     const now = Date.now();
     if (now - user.lastFindItem < 5000) {
@@ -2681,14 +2778,12 @@ client.on('messageCreate', async (message) => {
     return message.reply({ embeds: [embed] });
   }
 
-  // ─── !items ───────────────────────────────────────────────────────────────
   if (cmd === 'items') {
     if (user.items.length === 0) return message.reply('🎒 You have no items.');
     const lines = user.items.map(i => `${i.emoji} **${i.name}** ×${i.uses} — ${i.desc}`).join('\n');
     return message.reply({ embeds: [new EmbedBuilder().setTitle('🎒 Items').setColor(0x00AAFF).setDescription(lines.slice(0, 3900))] });
   }
 
-  // ─── !useitem <name> [count] ──────────────────────────────────────────────
   if (cmd === 'useitem') {
     const rawName = (args[0] || '').toLowerCase().replace(/[^a-z]/g, '');
     const count = Math.max(1, parseInt(args[1], 10) || 1);
@@ -2723,7 +2818,6 @@ client.on('messageCreate', async (message) => {
     });
   }
 
-  // ─── !useallitems [all|name] ──────────────────────────────────────────────
   if (cmd === 'useallitems') {
     if (user.items.length === 0) return message.reply('🎒 You have no items.');
     const target = (args[0] || 'all').toLowerCase();
@@ -2732,12 +2826,10 @@ client.on('messageCreate', async (message) => {
     return message.reply(`⚠️ Type \`!confirm\` to use **${target === 'all' ? 'ALL items' : target}**.`);
   }
 
-    // ─── !quests ──────────────────────────────────────────────────────────────
   if (cmd === 'quests') {
     return message.reply({ embeds: [questsEmbed(user)] });
   }
 
-    // ─── !claim ───────────────────────────────────────────────────────────────
   if (cmd === 'claim') {
     const qid = args[0];
     if (!qid) return message.reply('Usage: `!claim <quest id>` (e.g. `!claim q1`)');
@@ -2761,11 +2853,8 @@ client.on('messageCreate', async (message) => {
     return message.reply(`🎁 Claimed **${q.name}**! +$${q.rewardMoney}, +${q.rewardXP} XP${q.rewardRod ? `, **${q.rewardRod}**` : ''}`);
   }
 
-  // ─── !activepotions ───────────────────────────────────────────────────────
   if (cmd === 'activepotions') {
     const active = getActiveEffects(user);
-    const now = Date.now();
-
     const lines = [];
     const names = {
       luck: '🍀 Luck Potion',
@@ -2781,30 +2870,23 @@ client.on('messageCreate', async (message) => {
       const h = Math.floor(totalSec / 3600);
       const m = Math.floor((totalSec % 3600) / 60);
       const s = totalSec % 60;
-      const left = h > 0
-        ? `**${h}h ${m}m ${s}s**`
-        : m > 0
-          ? `**${m}m ${s}s**`
-          : `**${s}s**`;
+      const left = h > 0 ? `**${h}h ${m}m ${s}s**` : m > 0 ? `**${m}m ${s}s**` : `**${s}s**`;
       lines.push(`${names[type] || type} — ${left}`);
     }
 
-    if (lines.length === 0) {
-      return message.reply('🧪 No active potions.');
-    }
+    if (lines.length === 0) return message.reply('🧪 No active potions.');
 
-        const desc = lines.join('\n') || '*(nothing to use)*';
-        return message.reply({
-          embeds: [
-            new EmbedBuilder()
-              .setTitle('🧪 Items Used')
-              .setColor(0x00AAFF)
-              .setDescription(desc.length > 4000 ? desc.slice(0, 3980) + '\n...' : desc)
-          ]
-        });
+    const desc = lines.join('\n');
+    return message.reply({
+      embeds: [
+        new EmbedBuilder()
+          .setTitle('🧪 Active Potions')
+          .setColor(0x00AAFF)
+          .setDescription(desc.length > 4000 ? desc.slice(0, 3980) + '\n...' : desc)
+      ]
+    });
   }
 
-  // ─── !quest [номер] ───────────────────────────────────────────────────────
   if (cmd === 'quest') {
     const island = user.currentIsland;
     const quests = ISLAND_QUESTS[island];
@@ -2815,7 +2897,6 @@ client.on('messageCreate', async (message) => {
 
     const numArg = args[0];
 
-    // ─── Без номера — показать список ───────────────────────────────────────
     if (!numArg) {
       const lines = quests.map((q, i) => {
         const state = user.quests[q.id] || {};
@@ -2837,7 +2918,6 @@ client.on('messageCreate', async (message) => {
       });
     }
 
-    // ─── С номером — взять/сдать ────────────────────────────────────────────
     const idx = parseInt(numArg, 10) - 1;
     if (isNaN(idx) || idx < 0 || idx >= quests.length) {
       return message.reply(`❌ Quest number must be 1..${quests.length}.`);
@@ -2846,22 +2926,15 @@ client.on('messageCreate', async (message) => {
     const q = quests[idx];
     const state = user.quests[q.id] || { progress: 0, completed: false, claimed: false, active: false };
 
-    // Уже выполнен
     if (state.completed) {
       return message.reply(`✅ You already completed **${q.npc}**'s quest.`);
     }
 
-    // Активен — проверяем рыбу
     if (state.active) {
       const required = state.requiredFish || q.fish;
-      if (!required) {
-        return message.reply('❌ Quest error: no required fish set.');
-      }
+      if (!required) return message.reply('❌ Quest error: no required fish set.');
 
-      const fishIdx = user.inventory.findIndex(
-        f => f.name.toLowerCase() === required.toLowerCase()
-      );
-
+      const fishIdx = user.inventory.findIndex(f => f.name.toLowerCase() === required.toLowerCase());
       if (fishIdx === -1) {
         return message.reply(`🎣 Quest active: catch **${required}** and use \`!quest ${idx + 1}\` again.`);
       }
@@ -2897,10 +2970,7 @@ client.on('messageCreate', async (message) => {
       });
     }
 
-    // ─── Взять квест ────────────────────────────────────────────────────────
     let requiredFish = q.fish;
-
-    // Если fish: null — выбираем случайную рыбу с острова
     if (!requiredFish && q.randomFromIsland) {
       const pool = FISH.filter(f => f.island === q.randomFromIsland);
       if (pool.length > 0) {
@@ -2935,16 +3005,13 @@ client.on('messageCreate', async (message) => {
     });
   }
 
-  // ─── !top ─────────────────────────────────────────────────────────────────
   if (cmd === 'top') {
     const sortBy = args[0] ? args[0].toLowerCase() : 'money';
     return message.reply({ embeds: [topEmbed(sortBy)] });
   }
 
-  // ─── !info ────────────────────────────────────────────────────────────────
   if (cmd === 'info' || cmd === 'help') return message.reply({ embeds: [infoEmbed()] });
 
-  // ─── !daily ───────────────────────────────────────────────────────────────
   if (cmd === 'daily') {
     const now = Date.now();
     const cooldown = 24 * 60 * 60 * 1000;
@@ -2984,26 +3051,21 @@ client.on('messageCreate', async (message) => {
     });
   }
 
-  // ─── !fishbook ────────────────────────────────────────────────────────────
   if (cmd === 'fishbook') return message.reply({ embeds: [fishbookEmbed(user)] });
 
-  // ─── !weather ─────────────────────────────────────────────────────────────
   if (cmd === 'weather') {
     weatherChannelId = message.channel.id;
     return message.reply({ embeds: [weatherEmbed()] });
   }
 
-  // ─── !aquarium ────────────────────────────────────────────────────────────
   if (cmd === 'aquarium') return message.reply({ embeds: [aquariumEmbed(user)] });
 
-  // ─── !cooldown ────────────────────────────────────────────────────────────
   if (cmd === 'cooldown') {
     const now = Date.now();
     const left = Math.max(0, 3000 - (now - user.lastCast));
     return message.reply(`⏳ Cast cooldown: **${Math.ceil(left / 1000)}s** left.`);
   }
 
-  // ─── !islands ─────────────────────────────────────────────────────────────
   if (cmd === 'islands') {
     const lines = Object.values(ISLANDS).map(i => {
       const t = i.travelTime === 0 ? 'start' : `${i.travelTime}s (Rowboat)`;
@@ -3031,12 +3093,11 @@ client.on('messageCreate', async (message) => {
     }
 
     return message.reply({
-      embeds: [new EmbedBuilder().setTitle('🏝️ Islands').setColor(0x00AAFF).setDescription(lines.join('\n\n') + '\n\nSelect an island below or use `!travel <island>`.')],
+      embeds: [new EmbedBuilder().setTitle('🏝️ Islands').setColor(0x00AAFF).setDescription(lines.join('\n\n') + '\n\nSelect an island below or use `!travel <island>` \n\nor unlock an island with `!unlock <island>`.')],
       components,
     });
   }
 
-    // ─── !unlock <island> ─────────────────────────────────────────────────────
   if (cmd === 'unlock') {
     const target = args.join(' ');
     if (!target) return message.reply('Usage: `!unlock <island>`');
@@ -3059,7 +3120,6 @@ client.on('messageCreate', async (message) => {
     return message.reply(`✅ **${target}** unlocked for **$${price}**! Use \`!travel ${target}\`.`);
   }
 
-  // ─── !travel ──────────────────────────────────────────────────────────────
   if (cmd === 'travel') {
     const target = args.join(' ');
     if (!target) return message.reply('Usage: `!travel <island>`');
@@ -3067,7 +3127,7 @@ client.on('messageCreate', async (message) => {
     if (user.travelUntil > Date.now()) return message.reply(`⛵ Already traveling to **${user.travelTarget}**.`);
     if (user.currentIsland === target) return message.reply('🏝️ You are already here.');
 
-      if (!user.unlockedIslands.includes(target)) {
+    if (!user.unlockedIslands.includes(target)) {
       const price = ISLANDS[target].price;
       return message.reply(`🔒 **${target}** is locked. Use \`!unlock ${target}\` to buy access for **$${price}**.`);
     }
@@ -3105,14 +3165,14 @@ client.on('messageCreate', async (message) => {
           .setColor(0x00FF00)
           .setImage(ISLAND_IMAGES[target] || null);
 
-        if (iq) {
+        if (iq && iq.length) {
           embed.setDescription(
             `You have arrived at **${target}**.\n\n` +
-            `**Quest available:** Talk to **${iq.npc}**\n` +
-            `"${iq.dialogue}"\n\n` +
+            `**Quest available:** Talk to **${iq[0].npc}**\n` +
+            `"${iq[0].dialogue}"\n\n` +
             `Use \`!quest\` to accept the quest.`
           );
-          embed.setThumbnail(iq.npcImage || null);
+          embed.setThumbnail(iq[0].npcImage || null);
         } else {
           embed.setDescription(`You have arrived at **${target}**.\nNow you can fish here with \`!cast\`.`);
         }
@@ -3120,11 +3180,9 @@ client.on('messageCreate', async (message) => {
         message.channel.send({ embeds: [embed] }).catch(() => {});
       } catch (e) {}
     }, time * 1000);
-    const iq = ISLAND_QUESTS[target];
     return;
   }
 
-  // ─── !boats ───────────────────────────────────────────────────────────────
   if (cmd === 'boats') {
     const owned = new Set(user.ownedBoats);
     const buyOptions = Object.values(BOATS).filter(b => !owned.has(b.name)).slice(0, 25).map(b => ({
@@ -3160,7 +3218,6 @@ client.on('messageCreate', async (message) => {
     });
   }
 
-  // ─── !enchant <rod> ───────────────────────────────────────────────────────
   if (cmd === 'enchant') {
     const rodName = args.join(' ');
     if (!rodName) return message.reply('Usage: `!enchant <rod name>` (needs Enchant Relic)');
@@ -3188,7 +3245,6 @@ client.on('messageCreate', async (message) => {
     });
   }
 
-  // ─── !reenchant <rod> ─────────────────────────────────────────────────────
   if (cmd === 'reenchant') {
     const rodName = args.join(' ');
     if (!rodName) return message.reply('Usage: `!reenchant <rod name>` (needs Enchant Relic)');
@@ -3216,7 +3272,6 @@ client.on('messageCreate', async (message) => {
     });
   }
 
-  // ─── !trade ───────────────────────────────────────────────────────────────
   if (cmd === 'trade') {
     if (user.inventory.length === 0 && user.items.length === 0) {
       return message.reply('🎒 You have nothing to trade.');
@@ -3245,7 +3300,6 @@ client.on('messageCreate', async (message) => {
     });
   }
 
-  // ─── !accepttrade ─────────────────────────────────────────────────────────
   if (cmd === 'accepttrade') {
     const key = `${args[0]}:${message.author.id}`;
     const offer = pendingTrades.get(key);
@@ -3276,7 +3330,6 @@ client.on('messageCreate', async (message) => {
     return message.reply(`✅ Trade accepted: **${moved.name}** moved to <@${message.author.id}>.`);
   }
 
-  // ─── !guild ───────────────────────────────────────────────────────────────
   if (cmd === 'guild') {
     const sub = args[0] ? args[0].toLowerCase() : 'info';
 
@@ -3333,7 +3386,6 @@ client.on('messageCreate', async (message) => {
     });
   }
 
-  // ─── !craft ───────────────────────────────────────────────────────────────
   if (cmd === 'craft') {
     const recipes = [
       { rod: 'Trident Rod', need: { 'Luck Potion': 3, 'Starfish': 1 } },
@@ -3358,7 +3410,6 @@ client.on('messageCreate', async (message) => {
     });
   }
 
-  // ─── !tournament ──────────────────────────────────────────────────────────
   if (cmd === 'tournament') {
     const gid = message.guild.id;
     const t = data.tournaments[gid];
@@ -3396,7 +3447,6 @@ client.on('messageCreate', async (message) => {
     });
   }
 });
-
 
 // ─── Меню ───────────────────────────────────────────────────────────────────
 client.on('interactionCreate', async (interaction) => {
@@ -3455,19 +3505,15 @@ client.on('interactionCreate', async (interaction) => {
     });
   }
 
-    if (action === 'travelpick') {
-    if (interaction.user.id !== userId) {
-      return interaction.reply({ content: '❌ Not your menu.', flags: 64 });
-    }
-      if (!user.unlockedIslands.includes(target)) {
-      return interaction.reply({ content: `🔒 **${target}** is locked. Use \`!unlock ${target}\`.`, flags: 64 });
-    }
-
+  if (action === 'travelpick') {
     const target = interaction.values[0];
     const user = getUser(userId);
 
     if (!ISLANDS[target]) {
       return interaction.reply({ content: '❌ Unknown island.', flags: 64 });
+    }
+    if (!user.unlockedIslands.includes(target)) {
+      return interaction.reply({ content: `🔒 **${target}** is locked. Use \`!unlock ${target}\`.`, flags: 64 });
     }
     if (user.travelUntil > Date.now()) {
       return interaction.reply({ content: `⛵ Already traveling to **${user.travelTarget}**.`, flags: 64 });
@@ -3495,7 +3541,6 @@ client.on('interactionCreate', async (interaction) => {
       components: [],
     });
 
-    // Тот же setTimeout с Arrived, что и в !travel
     setTimeout(async () => {
       try {
         const u = getUser(userId);
@@ -3513,14 +3558,14 @@ client.on('interactionCreate', async (interaction) => {
           .setColor(0x00FF00)
           .setImage(ISLAND_IMAGES[target] || null);
 
-        if (iq) {
+        if (iq && iq.length) {
           embed.setDescription(
             `You have arrived at **${target}**.\n\n` +
-            `**Quest available:** Talk to **${iq.npc}**\n` +
-            `"${iq.dialogue}"\n\n` +
+            `**Quest available:** Talk to **${iq[0].npc}**\n` +
+            `"${iq[0].dialogue}"\n\n` +
             `Use \`!quest\` to accept the quest.`
           );
-          embed.setThumbnail(iq.npcImage || null);
+          embed.setThumbnail(iq[0].npcImage || null);
         } else {
           embed.setDescription(`You have arrived at **${target}**.\nNow you can fish here with \`!cast\`.`);
         }
@@ -3655,8 +3700,6 @@ client.on('interactionCreate', async (interaction) => {
   }
 });
 
-
-
 // ─── Запуск ─────────────────────────────────────────────────────────────────
 client.once('clientReady', async () => {
   console.log(`[Fisch Bot] Logged in as ${client.user.tag}`);
@@ -3665,8 +3708,8 @@ client.once('clientReady', async () => {
   if (!data.users) data.users = {};
   if (!data.guilds) data.guilds = {};
   if (!data.tournaments) data.tournaments = {};
-  saveData();        // создаст data.json в B2 при первом запуске
-  savePrivate();     // создаст private.json в B2 при первом запуске
+  saveData();
+  savePrivate();
   startWeatherLoop();
 });
 
