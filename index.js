@@ -116,6 +116,7 @@ function getUser(userId) {
       lastWeatherSeen: null,
       eventQuests: {}, lastAdvent: 0,
       peppermints: 0,
+      lang: 'en',
     };
     saveData();
   }
@@ -154,6 +155,7 @@ function getUser(userId) {
   if (!u.eventQuests) u.eventQuests = {};
   if (typeof u.lastAdvent !== 'number') u.lastAdvent = 0;
   if (typeof u.peppermints !== 'number' || !isFinite(u.peppermints)) u.peppermints = 0;
+  if (!SUPPORTED_LANGS.includes(u.lang)) u.lang = 'en';
 
   return u;
 }
@@ -1397,6 +1399,85 @@ const WEATHERS = [
   { name: 'Rainbow',         emoji: '🌈', rarityBoost: 67, weightBoost: 0.5,  desc: 'Best luck weather.' },
   { name: 'Northstar Borealis', emoji: '🌟', rarityBoost: 80, weightBoost: 0.45, desc: 'Fischmas weather — rare fish are boosted and festive mutations appear far more often.' },
 ];
+
+// ─── i18n (минимальная поддержка 4 языков) ──────────────────────────────────
+const SUPPORTED_LANGS = ['en', 'ru', 'es', 'pt'];
+const LANG_NAMES = { en: 'English', ru: 'Русский', es: 'Español', pt: 'Português' };
+
+const I18N = {
+  balance: {
+    en: (m, p) => `💰 You have **$${m}** • 🍬 **${p}** Peppermints`,
+    ru: (m, p) => `💰 У тебя **$${m}** • 🍬 **${p}** Мятных леденцов`,
+    es: (m, p) => `💰 Tienes **$${m}** • 🍬 **${p}** Mentas`,
+    pt: (m, p) => `💰 Você tem **$${m}** • 🍬 **${p}** Hortelãs`,
+  },
+  lang_set: {
+    en: (name) => `✅ Language set to **${name}**.`,
+    ru: (name) => `✅ Язык переключён на **${name}**.`,
+    es: (name) => `✅ Idioma cambiado a **${name}**.`,
+    pt: (name) => `✅ Idioma alterado para **${name}**.`,
+  },
+  lang_info: {
+    en: (cur, list) => `🌐 Current language: **${cur}**\nAvailable: ${list}\nUse \`!lang <code>\` (e.g. \`!lang ru\`).`,
+    ru: (cur, list) => `🌐 Текущий язык: **${cur}**\nДоступно: ${list}\nИспользуй \`!lang <код>\` (например \`!lang ru\`).`,
+    es: (cur, list) => `🌐 Idioma actual: **${cur}**\nDisponibles: ${list}\nUsa \`!lang <código>\` (ej. \`!lang es\`).`,
+    pt: (cur, list) => `🌐 Idioma atual: **${cur}**\nDisponíveis: ${list}\nUse \`!lang <código>\` (ex. \`!lang pt\`).`,
+  },
+  enchants_title: {
+    en: (p, t) => `🔮 Rod Enchantments (${p}/${t})`,
+    ru: (p, t) => `🔮 Зачарования удочек (${p}/${t})`,
+    es: (p, t) => `🔮 Encantamientos de cañas (${p}/${t})`,
+    pt: (p, t) => `🔮 Encantamentos de varas (${p}/${t})`,
+  },
+  enchants_footer: {
+    en: 'Use ◀ / ▶ to browse • !enchant <rod> to apply (needs Enchant Relic)',
+    ru: 'Используй ◀ / ▶ для листания • !enchant <rod> чтобы зачаровать (нужен Enchant Relic)',
+    es: 'Usa ◀ / ▶ para navegar • !enchant <rod> para aplicar (necesita Enchant Relic)',
+    pt: 'Use ◀ / ▶ para navegar • !enchant <rod> para aplicar (precisa de Enchant Relic)',
+  },
+  reminder_prefix: {
+    en: '💡 Tip:',
+    ru: '💡 Совет:',
+    es: '💡 Consejo:',
+    pt: '💡 Dica:',
+  },
+};
+
+function t(user, key, ...args) {
+  const lang = (user && user.lang) || 'en';
+  const entry = I18N[key];
+  if (!entry) return '';
+  const fn = entry[lang] || entry.en;
+  return typeof fn === 'function' ? fn(...args) : fn;
+}
+
+const REMINDERS = [
+  { en: 'You can travel to other islands with `!islands` and `!travel <island>` — new islands mean new fish!', ru: 'Ты можешь путешествовать на другие острова через `!islands` и `!travel <остров>` — новые острова = новые рыбы!', es: 'Puedes viajar a otras islas con `!islands` y `!travel <isla>` — ¡nuevas islas significan nuevos peces!', pt: 'Você pode viajar para outras ilhas com `!islands` e `!travel <ilha>` — novas ilhas significam novos peixes!' },
+  { en: 'Visit **Fischmas Village** (`!travel Fischmas Village`) to catch all event fish and earn 🍬 Peppermints!', ru: 'Загляни в **Fischmas Village** (`!travel Fischmas Village`), чтобы ловить ивентовых рыб и зарабатывать 🍬 Peppermints!', es: '¡Visita **Fischmas Village** (`!travel Fischmas Village`) para pescar peces del evento y ganar 🍬 Mentas!', pt: 'Visite **Fischmas Village** (`!travel Fischmas Village`) para pescar peixes do evento e ganhar 🍬 Hortelãs!' },
+  { en: 'Merlin on **Sunstone Island** sells Luck Potions and Enchant Relics — use `!merlin` there.', ru: 'Мерлин на **Sunstone Island** продаёт зелья удачи и Enchant Relic — используй `!merlin` там.', es: 'Merlin en **Sunstone Island** vende Pociones de Suerte y Reliquias de Encantamiento — usa `!merlin` allí.', pt: 'Merlin em **Sunstone Island** vende Poções de Sorte e Relíquias de Encantamento — use `!merlin` lá.' },
+  { en: 'Got an Enchant Relic? Use `!enchant <rod>` to roll a powerful rod enchant. See them all with `!enchants`.', ru: 'Есть Enchant Relic? Используй `!enchant <rod>`, чтобы получить зачарование. Все зачарования — `!enchants`.', es: '¿Tienes una Reliquia de Encantamiento? Usa `!enchant <rod>`. Mira todas con `!enchants`.', pt: 'Tem uma Relíquia de Encantamento? Use `!enchant <rod>`. Veja todas com `!enchants`.' },
+  { en: 'Spend your 🍬 Peppermints in the `!pepshop` — you can buy Fischmas rods and the North-Star Rod!', ru: 'Трать 🍬 Peppermints в `!pepshop` — там можно купить ивентовые удочки и North-Star Rod!', es: 'Gasta tus 🍬 Mentas en `!pepshop` — ¡puedes comprar cañas de Fischmas y la North-Star Rod!', pt: 'Gaste suas 🍬 Hortelãs na `!pepshop` — você pode comprar varas de Fischmas e a North-Star Rod!' },
+  { en: 'Don\'t forget your daily reward: `!daily` and the Advent calendar: `!advent`.', ru: 'Не забывай про ежедневную награду: `!daily` и адвент-календарь: `!advent`.', es: 'No olvides tu recompensa diaria: `!daily` y el calendario de Adviento: `!advent`.', pt: 'Não esqueça sua recompensa diária: `!daily` e o calendário do Advento: `!advent`.' },
+  { en: 'Use `!quests` and `!quest` on each island to unlock powerful rods and rewards.', ru: 'Используй `!quests` и `!quest` на каждом острове, чтобы получать мощные удочки и награды.', es: 'Usa `!quests` y `!quest` en cada isla para desbloquear cañas poderosas y recompensas.', pt: 'Use `!quests` e `!quest` em cada ilha para desbloquear varas poderosas e recompensas.' },
+  { en: 'Check the weather with `!weather` — some weather boosts rare fish and mutations!', ru: 'Проверяй погоду через `!weather` — иногда она повышает шанс редких рыб и мутаций!', es: 'Revisa el clima con `!weather` — ¡algunos climas aumentan peces raros y mutaciones!', pt: 'Confira o clima com `!weather` — alguns climas aumentam peixes raros e mutações!' },
+];
+
+let lastActiveChannelId = null;
+let reminderLoopStarted = false;
+
+function startReminderLoop() {
+  if (reminderLoopStarted) return;
+  reminderLoopStarted = true;
+  setInterval(() => {
+    const channelId = lastActiveChannelId || weatherChannelId;
+    if (!channelId) return;
+    const channel = client.channels.cache.get(channelId);
+    if (!channel) return;
+    const tip = REMINDERS[Math.floor(Math.random() * REMINDERS.length)];
+    const text = `${I18N.reminder_prefix.en} ${tip.en}\n${I18N.reminder_prefix.ru} ${tip.ru}`;
+    channel.send({ embeds: [new EmbedBuilder().setColor(0xFFD166).setDescription(text)] }).catch(() => {});
+  }, 30 * 60 * 1000); // every 30 minutes
+}
 
 let currentWeather = WEATHERS[0];
 let weatherChannelId = null;
@@ -3008,7 +3089,8 @@ function infoEmbed() {
       '`!page <number>` — jump to rod page\n' +
       '`!equip <rod>` — equip owned rod\n' +
       '`!enchant <rod>` — enchant rod (needs Enchant Relic)\n' +
-      '`!reenchant <rod>` — re-enchant rod (needs Enchant Relic)\n\n' +
+      '`!reenchant <rod>` — re-enchant rod (needs Enchant Relic)\n' +
+      '`!enchants` — list all rod enchantments\n\n' +
       '**Items**\n' +
       '`!finditem` — search item (5s cd)\n' +
       '`!autofinditems` — auto-find items 1h ($10,000)\n\n' +
@@ -3048,7 +3130,9 @@ function infoEmbed() {
       '**Leaderboard**\n' +
       '`!top [money|fish|earned|level]`\n\n' +
       '**Updates**\n' +
-      '`!changelog` — update history (paginated)'
+      '`!changelog` — update history (paginated)\n\n' +
+      '**Settings**\n' +
+      '`!lang [en|ru|es|pt]` — change language / сменить язык / cambiar idioma / mudar idioma'
     );
 }
 
@@ -3224,6 +3308,17 @@ function buyPeppermintItem(user, item) {
 
 // ─── Чейнджлог обновлений ────────────────────────────────────────────────────
 const CHANGELOG = [
+  {
+    version: 'v2.3.0',
+    date: '2026-12-30',
+    title: 'Enchantments List, Reminders & Languages',
+    changes: [
+      '🔮 **`!enchants`** — shows every rod enchantment, its effect and emoji in one list.',
+      '💡 **Periodic reminders** in chat (every 30 min) with helpful tips (travel, Fischmas Village, Merlin, enchants, Peppermint Shop, daily/advent, quests, weather).',
+      '🌐 **Language setting:** `!lang [en|ru|es|pt]` — supports English, Русский, Español and Português (saved per player). Key commands/reminders are localized.',
+      '📋 Menu/info updated with Enchants and Language.',
+    ],
+  },
   {
     version: 'v2.2.0',
     date: '2026-12-30',
@@ -3785,6 +3880,7 @@ client.on('messageCreate', async (message) => {
   const args = message.content.slice(1).trim().split(/\s+/);
   const cmd = args.shift().toLowerCase();
   const user = getUser(message.author.id);
+  lastActiveChannelId = message.channel.id;
 
   // ─── Админ-команды ──────────────────────────────────────────────────────────
 const ADMIN_ID = '501333586490949634';
@@ -4233,6 +4329,7 @@ if (cmd === 'rodbook') {
       { label: 'Inventory', value: 'inventory', description: 'Show inventory' },
       { label: 'Sell All', value: 'sellall', description: 'Sell all fish' },
       { label: 'Rods', value: 'rods', description: 'View rods' },
+      { label: 'Enchants', value: 'enchants', description: 'All rod enchantments' },
       { label: 'Quests', value: 'quests', description: 'Show quests' },
       { label: 'Islands', value: 'islands', description: 'List islands' },
       { label: 'Boats', value: 'boats', description: 'Buy/equip boats' },
@@ -4240,10 +4337,10 @@ if (cmd === 'rodbook') {
       { label: 'Fischmas Event', value: 'event', description: 'Winter event hub & quests' },
       { label: 'Peppermint Shop', value: 'pepshop', description: 'Buy rods for Peppermints' },
       { label: 'Merlin Shop', value: 'merlin', description: 'Buy luck potions & relics (Sunstone)' },
-      { label: 'Changelog', value: 'changelog', description: 'Update history' },
       { label: 'Daily', value: 'daily', description: 'Daily reward' },
       { label: 'Fishbook', value: 'fishbook', description: 'Collection' },
       { label: 'Top', value: 'top', description: 'Leaderboard' },
+      { label: 'Changelog', value: 'changelog', description: 'Update history' },
       { label: 'Info', value: 'info', description: 'All commands' },
     ];
 
@@ -4506,8 +4603,42 @@ if (cmd === 'rodbook') {
     });
   }
 
+  if (cmd === 'lang' || cmd === 'language') {
+    const sub = (args[0] || '').toLowerCase();
+    if (!sub) {
+      const list = SUPPORTED_LANGS.map(c => `\`${c}\` ${LANG_NAMES[c]}`).join(', ');
+      return message.reply(t(user, 'lang_info', LANG_NAMES[user.lang] || 'English', list));
+    }
+    if (!SUPPORTED_LANGS.includes(sub)) {
+      return message.reply(`❌ Unsupported language. Use: ${SUPPORTED_LANGS.map(c => `\`${c}\``).join(', ')}`);
+    }
+    user.lang = sub;
+    saveData();
+    return message.reply(t(user, 'lang_set', LANG_NAMES[sub]));
+  }
+
+  if (cmd === 'enchants' || cmd === 'enchantments') {
+    const list = Object.values(ROD_ENCHANTS);
+    const lines = list.map(e => `${e.emoji} **${e.name}** — ${e.desc}`).join('\n');
+    const titles = { en: '🔮 Rod Enchantments', ru: '🔮 Зачарования удочек', es: '🔮 Encantamientos de cañas', pt: '🔮 Encantamentos de varas' };
+    const footers = {
+      en: 'Use !enchant <rod> to roll (needs Enchant Relic) • !reenchant <rod> to reroll',
+      ru: 'Используй !enchant <rod> для зачарования (нужен Enchant Relic) • !reenchant <rod> для переброса',
+      es: 'Usa !enchant <rod> para encantar (necesita Enchant Relic) • !reenchant <rod> para cambiar',
+      pt: 'Use !enchant <rod> para encantar (precisa de Enchant Relic) • !reenchant <rod> para rerolar',
+    };
+    const lang = user.lang || 'en';
+    return message.reply({
+      embeds: [new EmbedBuilder()
+        .setTitle(titles[lang] || titles.en)
+        .setColor(0x9B59B6)
+        .setDescription(lines)
+        .setFooter({ text: footers[lang] || footers.en })]
+    });
+  }
+
   if (cmd === 'balance' || cmd === 'bal' || cmd === 'money') {
-    return message.reply(`💰 You have **$${user.money}** • 🍬 **${user.peppermints || 0}** Peppermints`);
+    return message.reply(t(user, 'balance', user.money, user.peppermints || 0));
   }
 
   if (cmd === 'sell') {
@@ -6112,6 +6243,7 @@ client.once('clientReady', async () => {
   saveData();
   savePrivate();
   startWeatherLoop();
+  startReminderLoop();
 });
 
 client.login(process.env.DISCORD_TOKEN);
