@@ -584,6 +584,18 @@ const ISLAND_QUESTS = {
       rewardRod: null,
       dialogue: 'Bring me a **Sacred Koi** — a gift for the altar.',
     },
+    {
+      id: 'keepers_castbound',
+      npc: 'Castbound Keeper',
+      npcImage: 'https://static.wikitide.net/fischwiki/thumb/b/bf/Angler.png/90px-Angler.png',
+      type: 'multistage',
+      questId: 'q11',
+      fish: null,
+      rewardMoney: 0,
+      rewardXP: 0,
+      rewardRod: 'Castbound Rod',
+      dialogue: 'Prove yourself worthy of the **Castbound Rod**. Complete all three trials and pay its price.',
+    },
   ],
 };
 
@@ -3158,14 +3170,25 @@ for (const guild of client.guilds.cache.values()) {
 
     const numArg = args[0];
 
+    // Без номера — список
     if (!numArg) {
       const lines = quests.map((q, i) => {
         const state = user.quests[q.id] || {};
-        const status = state.completed
-          ? '✅ Completed'
-          : state.active
-            ? `🎣 Active — need **${state.requiredFish || q.fish || '?'}**`
-            : '📜 Available';
+        let status;
+        if (q.type === 'multistage') {
+          const ms = getMultistageState(user, q.questId);
+          status = ms.claimed
+            ? '✅ Claimed'
+            : ms.completed
+              ? '🎁 Ready to claim'
+              : `Stage ${ms.stage + 1}/${QUESTS[q.questId].stages.length}`;
+        } else {
+          status = state.completed
+            ? '✅ Completed'
+            : state.active
+              ? `🎣 Active — need **${state.requiredFish || q.fish || '?'}**`
+              : '📜 Available';
+        }
         return `**${i + 1}.** ${q.npc} — ${q.dialogue}\nStatus: ${status}`;
       });
 
@@ -3185,6 +3208,82 @@ for (const guild of client.guilds.cache.values()) {
     }
 
     const q = quests[idx];
+
+    // ─── Многоэтапный квест ────────────────────────────────────────────────
+    if (q.type === 'multistage') {
+      const msQuest = QUESTS[q.questId];
+      const msState = getMultistageState(user, q.questId);
+
+      if (msState.claimed) {
+        return message.reply(`✅ You already completed **${q.npc}**'s quest.`);
+      }
+
+      // Показываем текущий этап
+      if (!msState.completed) {
+        const stageIndex = msState.stage;
+        const stage = msQuest.stages[stageIndex];
+        const reqLines = stage.requirements.map(r => {
+          const have = countFishInInventory(user, r.fish, r.mutation);
+          return `• ${r.mutation ? `${r.mutation} ` : ''}${r.fish} — **${have}/${r.count}**`;
+        }).join('\n');
+
+        return message.reply({
+          embeds: [
+            new EmbedBuilder()
+              .setTitle(`📜 ${msQuest.name} — Stage ${stageIndex + 1}/${msQuest.stages.length}`)
+              .setColor(0x00AAFF)
+              .setDescription(
+                `**${q.npc}** wants you to bring:\n\n${reqLines}\n\n` +
+                `After all stages, you'll need **$${msQuest.finalCost}** to obtain **${msQuest.rewardRod}**.`
+              )
+              .setThumbnail(q.npcImage || null)
+          ]
+        });
+      }
+
+      // Все этапы пройдены — проверяем деньги
+      if (user.money < msQuest.finalCost) {
+        return message.reply(`💰 Need **$${msQuest.finalCost}** to get **${msQuest.rewardRod}**. You have **$${user.money}**.`);
+      }
+
+      // Удаляем рыбы последнего этапа
+      const lastStage = msQuest.stages[msQuest.stages.length - 1];
+      for (const req of lastStage.requirements) {
+        let need = req.count;
+        for (let i = user.inventory.length - 1; i >= 0 && need > 0; i--) {
+          const f = user.inventory[i];
+          if (f.name.toLowerCase() !== req.fish.toLowerCase()) continue;
+          if (req.mutation) {
+            const muts = (f.mutation || '').split(' ').map(s => s.toLowerCase());
+            const reqMuts = req.mutation.split(' ').map(s => s.toLowerCase());
+            if (!reqMuts.every(m => muts.includes(m))) continue;
+          }
+          user.inventory.splice(i, 1);
+          need--;
+        }
+      }
+
+      user.money -= msQuest.finalCost;
+      if (msQuest.rewardRod && !user.rods.includes(msQuest.rewardRod)) {
+        user.rods.push(msQuest.rewardRod);
+      }
+      msState.claimed = true;
+      user.quests[q.questId] = msState;
+      user.stats.questsDone = (user.stats.questsDone || 0) + 1;
+      saveData();
+
+      return message.reply({
+        embeds: [
+          new EmbedBuilder()
+            .setTitle('🎁 Castbound Rod Obtained!')
+            .setColor(0x00FF00)
+            .setDescription(`You completed all trials and received **${msQuest.rewardRod}**!`)
+            .setThumbnail(q.npcImage || null)
+        ]
+      });
+    }
+
+    // ─── Обычный квест ─────────────────────────────────────────────────────
     const state = user.quests[q.id] || { progress: 0, completed: false, claimed: false, active: false };
 
     if (state.completed) {
@@ -3193,9 +3292,14 @@ for (const guild of client.guilds.cache.values()) {
 
     if (state.active) {
       const required = state.requiredFish || q.fish;
-      if (!required) return message.reply('❌ Quest error: no required fish set.');
+      if (!required) {
+        return message.reply('❌ Quest error: no required fish set.');
+      }
 
-      const fishIdx = user.inventory.findIndex(f => f.name.toLowerCase() === required.toLowerCase());
+      const fishIdx = user.inventory.findIndex(
+        f => f.name.toLowerCase() === required.toLowerCase()
+      );
+
       if (fishIdx === -1) {
         return message.reply(`🎣 Quest active: catch **${required}** and use \`!quest ${idx + 1}\` again.`);
       }
