@@ -109,7 +109,7 @@ function getUser(userId) {
       currentIsland: 'Moosewood',
       ownedBoats: ['Rowboat'], equippedBoat: 'Rowboat',
       travelUntil: 0, travelTarget: null,
-      unlockedIslands: ['Moosewood'],
+      unlockedIslands: ['Moosewood', 'Fischmas Village'],
       autofind: null,
       lastAutofindStats: null,
       pendingConfirm: null,
@@ -142,6 +142,7 @@ function getUser(userId) {
   if (!u.rodEnchants) u.rodEnchants = {};
   if (!u.currentIsland) u.currentIsland = 'Moosewood';
   if (!Array.isArray(u.unlockedIslands)) u.unlockedIslands = ['Moosewood'];
+  if (!u.unlockedIslands.includes('Fischmas Village')) u.unlockedIslands.push('Fischmas Village'); // event island is free for everyone
   if (u.autofind === undefined) u.autofind = null;
   if (u.lastAutofindStats === undefined) u.lastAutofindStats = null;
   if (!u.ownedBoats) u.ownedBoats = ['Rowboat'];
@@ -194,6 +195,7 @@ const ISLAND_IMAGES = {
   'Sunstone Island': 'https://wsrv.nl/?url=static.wikia.nocookie.net/fisch/images/5/57/Sunstone.png&w=512&h=256&output=png',
   Atlantis: 'https://wsrv.nl/?url=static.wikia.nocookie.net/fisch/images/e/ee/Atlantis.png&w=512&h=256&output=png',
   Nevermoor: 'https://wsrv.nl/?url=static.wikia.nocookie.net/fisch/images/3/3e/Northern_Expedition_entrance_portal.png&w=512&h=256&output=png',
+  'Fischmas Village': 'https://static.wikitide.net/fischwiki/6/66/Fischmas_3.png',
 };
 
 const IMG = {
@@ -487,6 +489,7 @@ const ISLANDS = {
   'Keepers Altar':    { name: 'Keepers Altar',      travelTime: 450, price: 500000, desc: 'Sacred island — Divine fish only.' },
   Atlantis:           { name: 'Atlantis',           travelTime: 480, price: 1000000, desc: 'Sunken kingdom of Poseidon — trials, storms and ancient krakens.' },
   Nevermoor:          { name: 'Nevermoor',          travelTime: 540, price: 1500000, desc: 'Frozen realm beyond the Northern Expedition — Yorick\'s trials await.' },
+  'Fischmas Village': { name: 'Fischmas Village',   travelTime: 60,  price: 0,     desc: 'Fischmas event island — elves, Gingerbread Town, Santa and all event fish.' },
 };
 
 // ─── Квесты на островах ─────────────────────────────────────────────────────
@@ -1178,6 +1181,22 @@ function rollItem() {
   };
 }
 
+// Универсальное создание предмета по имени (используется в наградах и лавке Мерлина)
+function createItemByName(name) {
+  if (name === 'Enchant Relic') {
+    return {
+      id: ++itemCounter, type: 'relic', name: 'Enchant Relic', emoji: '🔮',
+      desc: 'Used to enchant or re-enchant a rod', uses: 1, value: 0, rarity: 'Rare',
+    };
+  }
+  const base = ITEMS.find(i => i.name === name);
+  if (!base) return null;
+  return {
+    id: ++itemCounter, type: base.type, name: base.name, emoji: base.emoji,
+    desc: base.desc, uses: base.uses, value: base.value, rarity: ITEM_RARITY[base.name] || 'Uncommon',
+  };
+}
+
 // ─── Enchant Relic ──────────────────────────────────────────────────────────
 const ENCHANT_RELIC_CHANCE = 0.01;
 
@@ -1372,7 +1391,7 @@ const WEATHERS = [
   { name: 'Eclipse',         emoji: '🌑', rarityBoost: 25,  weightBoost: 0.25, desc: 'Rare fish appear more.' },
   { name: 'Aurora Borealis', emoji: '🌌', rarityBoost: 50,  weightBoost: 0.3,  desc: 'Legendary / Mythic boosted.' },
   { name: 'Rainbow',         emoji: '🌈', rarityBoost: 67, weightBoost: 0.5,  desc: 'Best luck weather.' },
-  { name: 'Northstar Borealis', emoji: '🌟', rarityBoost: 80, weightBoost: 0.45, desc: 'Fischmas weather — event fish and festive mutations appear far more often.' },
+  { name: 'Northstar Borealis', emoji: '🌟', rarityBoost: 80, weightBoost: 0.45, desc: 'Fischmas weather — rare fish are boosted and festive mutations appear far more often.' },
 ];
 
 let currentWeather = WEATHERS[0];
@@ -1439,15 +1458,13 @@ function startWeatherLoop() {
 }
 
 // ─── Зимний ивент «Fischmas» ─────────────────────────────────────────────────
-// Эльфы, пряничные человечки и Санта со своими квестами; ивентовая рыба ловится
-// на любой локации с шансом, а новогодние мутации добавляются ивентовыми роллами,
-// пассивками ивентовых удочек и зачарованиями (Holiday, Northstar, Ribboned, Santa...).
+// Эльфы, пряничные человечки и Санта со своими квестами. Все ивентовые рыбы живут
+// на отдельном острове Fischmas Village (ISLANDS), новогодние мутации добавляются
+// ивентовыми роллами, пассивками ивентовых удочек и зачарованиями (Holiday, Northstar, Ribboned, Santa...).
 const WINTER_EVENT = {
   name: 'Fischmas',
   hub: 'Fischmas Village',
   island: 'Fischmas Village',
-  fishChance: 0.15,            // шанс поймать ивентовую рыбу вместо обычной
-  stormFishChanceMult: 2.0,    // во время Northstar Borealis
   naturalMutationChance: 0.08, // шанс естественной новогодней мутации на улов
   stormMutationChanceMult: 2.5,
   fishNames: FISH.filter(f => f.event).map(f => f.name),
@@ -1686,13 +1703,7 @@ function consumeEventRequirement(user, req) {
 }
 
 function createEventRewardItem(name) {
-  const presets = {
-    'Enchant Relic': { type: 'relic', emoji: '🔮', desc: 'Used to enchant or re-enchant a rod', uses: 1, value: 0, rarity: 'Rare' },
-    'Luck Potion': { type: 'luck', emoji: '🍀', desc: '+50% luck for 3 min per potion', uses: 3, value: 150, rarity: 'Uncommon' },
-    'XP Potion': { type: 'xp', emoji: '✨', desc: '2x XP for 3 min per potion', uses: 3, value: 200, rarity: 'Rare' },
-  };
-  const p = presets[name] || presets['Enchant Relic'];
-  return { id: ++itemCounter, name, type: p.type, emoji: p.emoji, desc: p.desc, uses: p.uses, value: p.value, rarity: p.rarity };
+  return createItemByName(name) || createItemByName('Enchant Relic');
 }
 
 // Выбор ивентовой рыбы (используется в pickFish)
@@ -1711,6 +1722,65 @@ function pickEventFish(luckMult) {
     for (let i = 0; i < count; i++) weighted.push(f);
   }
   return weighted[Math.floor(Math.random() * weighted.length)];
+}
+
+// ─── Лавка Мерлина (Sunstone Island) ─────────────────────────────────────────
+// Мерлин продаёт зелья удачи и реликвии зачарования. Цены на реликвии — как в Fisch
+// (1 — $11,000, 2 — $20,000, 5 — $48,000, 10 — $94,000, 25 — $225,000, 50 — $440,000).
+const MERLIN_SHOP = {
+  island: 'Sunstone Island',
+  npcImage: 'https://static.wikitide.net/fischwiki/thumb/2/2c/Merlin_NPC.png/200px-Merlin_NPC.png',
+  wares: [
+    {
+      key: 'luck', name: 'Luck Potion', emoji: '🍀',
+      desc: '+50% luck for 3 min per use',
+      bundles: [
+        { count: 1, price: 1500 },
+        { count: 3, price: 4000 },
+        { count: 10, price: 12000 },
+      ],
+    },
+    {
+      key: 'relic', name: 'Enchant Relic', emoji: '🔮',
+      desc: 'Used to enchant or re-enchant a rod',
+      bundles: [
+        { count: 1, price: 11000 },
+        { count: 2, price: 20000 },
+        { count: 5, price: 48000 },
+        { count: 10, price: 94000 },
+        { count: 25, price: 225000 },
+        { count: 50, price: 440000 },
+      ],
+    },
+  ],
+};
+
+function getMerlinWare(key) {
+  const raw = String(key || '').toLowerCase().replace(/[^a-z]/g, '');
+  if (raw === 'luck' || raw === 'luckpotion' || raw === 'luckypotion' || raw === 'potion') return MERLIN_SHOP.wares[0];
+  if (raw === 'relic' || raw === 'relics' || raw === 'enchantrelic' || raw === 'enchant') return MERLIN_SHOP.wares[1];
+  return null;
+}
+
+// Самая выгодная цена за count предметов по таблице наборов
+function getMerlinPrice(ware, count) {
+  count = Math.max(1, Math.floor(count));
+  const bundles = [...ware.bundles].sort((a, b) => b.count - a.count);
+  let left = count, total = 0;
+  for (const b of bundles) {
+    while (left >= b.count) { total += b.price; left -= b.count; }
+  }
+  return total;
+}
+
+function buyFromMerlin(user, ware, count) {
+  count = Math.max(1, Math.min(100, Math.floor(count || 1)));
+  const price = getMerlinPrice(ware, count);
+  if (user.money < price) return { ok: false, price, count };
+  user.money -= price;
+  for (let i = 0; i < count; i++) user.items.push(createItemByName(ware.name));
+  saveData();
+  return { ok: true, price, count };
 }
 
 function eventQuestStatus(user, q) {
@@ -2407,16 +2477,8 @@ function pickFish(rodName, luckMult, island) {
   const rod = RODS[rodName] || RODS['Basic Rod'];
   const weather = getWeather();
 
-  // Зимний ивент: шанс поймать ивентовую рыбу на любой локации (выше в Northstar Borealis)
-  if (isWinterEventActive()) {
-    let evChance = WINTER_EVENT.fishChance;
-    if (weather.name === 'Northstar Borealis') evChance *= WINTER_EVENT.stormFishChanceMult;
-    if (Math.random() < evChance) {
-      const evFish = pickEventFish(luckMult);
-      if (evFish) return evFish;
-    }
-  }
-
+  // Ивентовые рыбы ловятся только на острове Fischmas Village
+  // (в FISH у них island === WINTER_EVENT.island, поэтому обычный фильтр ниже сам их и выбирает).
   const rawLuck = rod.luck + weather.rarityBoost + Math.floor((luckMult - 1) * 100);
   const luckBonus = Math.min(rawLuck, 200);
 
@@ -2942,7 +3004,9 @@ function infoEmbed() {
       '`!islands` — list islands (with travel menu)\n' +
       '`!unlock <island>` — unlock island for money\n' +
       '`!travel <island>` — travel to island\n' +
-      '`!boats` — buy/equip boats\n\n' +
+      '`!boats` — buy/equip boats\n' +
+      '`!merlin` — Merlin\'s shop on Sunstone Island (Luck Potions & Enchant Relics)\n' +
+      '`!merlin buy <luck|relic> [count]` — buy from Merlin\n\n' +
       '**Fischmas Winter Event**\n' +
       '`!event` — event hub, weather & quest list\n' +
       '`!event <number|npc>` — accept / hand in an event quest\n' +
@@ -2963,7 +3027,9 @@ function infoEmbed() {
       '`!tournament` — 30-min tournament\n' +
       '`!menu` — quick command menu\n\n' +
       '**Leaderboard**\n' +
-      '`!top [money|fish|earned|level]`'
+      '`!top [money|fish|earned|level]`\n\n' +
+      '**Updates**\n' +
+      '`!changelog` — update history (paginated)'
     );
 }
 
@@ -3007,8 +3073,6 @@ function getFishbookGroups() {
     const list = FISH.filter(f => f.island === island);
     if (list.length > 0) groups.push({ name: island, fish: list });
   }
-  const eventFish = FISH.filter(f => f.event);
-  if (eventFish.length > 0) groups.push({ name: WINTER_EVENT.hub, fish: eventFish });
   return groups;
 }
 
@@ -3075,6 +3139,77 @@ function getFishbookTotalPages() {
   const groups = getFishbookGroups();
   const allPages = Math.max(1, Math.ceil(FISH.length / FISHBOOK_ALL_PER_PAGE));
   return groups.length + allPages;
+}
+
+// ─── Чейнджлог обновлений ────────────────────────────────────────────────────
+const CHANGELOG = [
+  {
+    version: 'v2.1.0',
+    date: '2026-12-30',
+    title: 'Fischmas Village, Merlin\'s Shop & Changelog',
+    changes: [
+      '🏝️ **New island: Fischmas Village** — a separate event island, free and already unlocked for everyone. Use `!travel Fischmas Village` (or pick it in `!islands`).',
+      '🐟 **All 9 Fischmas fish now live on Fischmas Village** — Mistletoe Minnow, Frozen Pike, Candy Cane Carp, Snowfish, Ornament Fish, Mistletoe Mullet, Santa Pufferfish, Santa Salmon and Olmdeer. Regular islands are back to their normal fish pools.',
+      '🎄 On Fischmas Village the `!quest` command points to the festive NPCs (`!event`, `!elf`, `!gingerbread`).',
+      '🧙 **Merlin\'s Shop** on Sunstone Island: `!merlin` opens his shop with a buy menu. He sells 🍀 **Luck Potions** (×1 — $1,500, ×3 — $4,000, ×10 — $12,000) and 🔮 **Enchant Relics** (×1 — $11,000, ×2 — $20,000, ×5 — $48,000, ×10 — $94,000, ×25 — $225,000, ×50 — $440,000). Text shortcut: `!merlin buy <luck|relic> [count]`.',
+      '📜 **`!changelog`** — paginated update history with ◀ / ▶ buttons.',
+      '🌟 **Northstar Borealis** weather now boosts rare fish and festive mutation chance (event fish are tied to Fischmas Village, not the weather).',
+    ],
+  },
+  {
+    version: 'v2.0.0',
+    date: '2026-12-30',
+    title: 'Fischmas Winter Event',
+    changes: [
+      '🎄 **Fischmas event**: 12 NPC quests with dialogue and art — elves (Tom Elf, Ben Elf, Station Elf, Cargo Elf), Gingerbread Town (Crumbs McGee, Cinnamon Cindy, Molasses Molly, Gingerbread Man, Mayor Molasses), Mistletoe Max, Mrs. Mittens and Santa\'s 3-stage questline.',
+      '🐟 9 event fish with wiki artwork; 🎣 5 event rods as quest rewards: Candy Cane Rod, Antler Rod, Gingerbread Rod, Peppermint Rod, Christmas Tree Rod.',
+      '✨ 12 festive mutations: Frozen, Festive, Jolly, Gingerbread, Peppermint, Merry, Baubled, Ribboned, Holly, Holiday, Jingle Bell and Northstar.',
+      '🔮 6 new enchantments: Sub-Zero, Holiday, Northstar, Ribboned, Santa and Frostbite. Fixed Empyrean\'s Shiny/Sparkling chance and added progress/duplicate-mutation support.',
+      '🌟 New weather: Northstar Borealis. Commands: `!event [number|npc]`, `!event fish|mutations|rods|weather`, `!elf [n]`, `!gingerbread [n]`, `!advent` (daily gift).',
+      '🖼️ Every fish and rod now has a working wiki image (225 verified URLs), including the previously missing fish and the Flimsy Rod render for Basic Rod.',
+    ],
+  },
+  {
+    version: 'v1.0.0',
+    date: '2026-12-30',
+    title: 'Islands & Quests Expansion',
+    changes: [
+      '🏝️ 3 new islands: **Sunstone Island** (Merlin, Nate\'s Cave), **Atlantis** (Poseidon\'s trials) and **Nevermoor** (Yorick\'s trials).',
+      '🎣 5 new rods: Nates Blade, Tempest Rod, Poseidon Rod, Zeus Rod and Rod of Nevermoor.',
+      '📜 10 new island quests, including 6 multi-stage questlines (q11–q16) with staged turn-ins and rod rewards.',
+      '🧩 Multi-stage quest helper system, updated `!quest` / `!claim`, `!quests` embed, fishbook and rodbook groups for the new content.',
+    ],
+  },
+];
+
+function getChangelogTotalPages() {
+  return Math.max(1, CHANGELOG.length);
+}
+
+function changelogEmbed(page = 1) {
+  const total = CHANGELOG.length;
+  page = Math.max(1, Math.min(page, total));
+  const e = CHANGELOG[page - 1];
+  return new EmbedBuilder()
+    .setTitle(`📜 Changelog — ${e.version}: ${e.title} (${page}/${total})`)
+    .setColor(0x9B59B6)
+    .setDescription(`**${e.title}** • ${e.date}\n\n${e.changes.map(c => `• ${c}`).join('\n')}`)
+    .setFooter({ text: 'Use ◀ / ▶ to browse updates' });
+}
+
+function changelogButtons(userId, page, totalPages) {
+  return new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId(`changelogpage:${userId}:prev:${page}`)
+      .setLabel('◀')
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(page <= 1),
+    new ButtonBuilder()
+      .setCustomId(`changelogpage:${userId}:next:${page}`)
+      .setLabel('▶')
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(page >= totalPages),
+  );
 }
 
 function aquariumEmbed(user) {
@@ -3215,6 +3350,25 @@ client.on('interactionCreate', async (interaction) => {
     return interaction.update({
       embeds: [rodbookEmbed(page)],
       components: [rodbookButtons(userId, page, totalPages)],
+    });
+  }
+
+  if (action === 'changelogpage') {
+    const subAction = parts[2];
+    let page = parseInt(parts[3], 10) || 1;
+
+    if (interaction.user.id !== userId) {
+      return interaction.reply({ content: '❌ Not your menu.', flags: 64 });
+    }
+
+    const totalPages = getChangelogTotalPages();
+
+    if (subAction === 'prev') page = Math.max(1, page - 1);
+    else if (subAction === 'next') page = Math.min(totalPages, page + 1);
+
+    return interaction.update({
+      embeds: [changelogEmbed(page)],
+      components: [changelogButtons(userId, page, totalPages)],
     });
   }
 
@@ -3990,6 +4144,8 @@ if (cmd === 'rodbook') {
       { label: 'Boats', value: 'boats', description: 'Buy/equip boats' },
       { label: 'Weather', value: 'weather', description: 'Current weather' },
       { label: 'Fischmas Event', value: 'event', description: 'Winter event hub & quests' },
+      { label: 'Merlin Shop', value: 'merlin', description: 'Buy luck potions & relics (Sunstone)' },
+      { label: 'Changelog', value: 'changelog', description: 'Update history' },
       { label: 'Daily', value: 'daily', description: 'Daily reward' },
       { label: 'Fishbook', value: 'fishbook', description: 'Collection' },
       { label: 'Top', value: 'top', description: 'Leaderboard' },
@@ -4450,6 +4606,18 @@ if (cmd === 'rodbook') {
     const quests = ISLAND_QUESTS[island];
 
     if (!quests || quests.length === 0) {
+      if (island === WINTER_EVENT.island) {
+        return message.reply({
+          embeds: [new EmbedBuilder()
+            .setTitle(`📜 Quests — ${island}`)
+            .setColor(0xE63946)
+            .setDescription(
+              'The folk of **Fischmas Village** have their own festive quests!\n\n' +
+              'Use `!event` to see every NPC, `!elf` for elf quests and `!gingerbread` for Gingerbread Town quests.'
+            )
+            .setThumbnail(IMG.Fischmas)]
+        });
+      }
       return message.reply('❌ No quests available on this island.');
     }
 
@@ -4696,8 +4864,8 @@ if (cmd === 'rodbook') {
           .setTitle('🐟 Fischmas Event Fish')
           .setColor(0xE63946)
           .setDescription(
-            `Event fish can be caught on **any island** with a **${Math.round(WINTER_EVENT.fishChance * 100)}%** chance per cast ` +
-            `(×${WINTER_EVENT.stormFishChanceMult} during 🌟 **Northstar Borealis**).\n\n${lines}`
+            `All **Fischmas event fish** live on the 🏝️ **${WINTER_EVENT.island}** island — ` +
+            `\`!unlock ${WINTER_EVENT.island}\` is free and \`!travel ${WINTER_EVENT.island}\` takes you there.\n\n${lines}`
           )
           .setThumbnail(IMG.Fischmas)]
       });
@@ -4760,7 +4928,7 @@ if (cmd === 'rodbook') {
             `Current weather: ${weather.emoji} **${weather.name}**\n` +
             `Rarity boost: **+${weather.rarityBoost}** • Weight boost: **+${Math.round(weather.weightBoost * 100)}%**\n\n` +
             `**${nsb.emoji} ${nsb.name}**\nRarity boost: **+${nsb.rarityBoost}** • Weight boost: **+${Math.round(nsb.weightBoost * 100)}%**\n` +
-            `While it is active: event fish chance ×${WINTER_EVENT.stormFishChanceMult} and festive mutation chance ×${WINTER_EVENT.stormMutationChanceMult}.\n\n` +
+            `While it is active: festive mutation chance ×${WINTER_EVENT.stormMutationChanceMult} on every catch.\n\n` +
             `*${nsb.desc}*`
           )]
       });
@@ -4794,16 +4962,16 @@ if (cmd === 'rodbook') {
       return `**${i + 1}.** ${g ? g.emoji : '🎁'} ${q.npc} — *${q.name}* — ${eventQuestStatus(user, q)}`;
     });
     const stormNote = weather.name === 'Northstar Borealis'
-      ? `\n🌟 **Northstar Borealis** is active! Event fish chance ×${WINTER_EVENT.stormFishChanceMult}, festive mutations ×${WINTER_EVENT.stormMutationChanceMult}.`
+      ? `\n🌟 **Northstar Borealis** is active! Festive mutation chance ×${WINTER_EVENT.stormMutationChanceMult}.`
       : '';
     return message.reply({
       embeds: [new EmbedBuilder()
         .setTitle('🎄 Fischmas Winter Event')
         .setColor(0xE63946)
         .setDescription(
-          `The **Fischmas** season is here! Elves, gingerbread folk and Santa need your help — festive fish and new year mutations are appearing in every sea.\n\n` +
-          `Weather: ${weather.emoji} **${weather.name}**${stormNote}\n` +
-          `Event fish chance per cast: **${Math.round(WINTER_EVENT.fishChance * 100)}%** on any island\n\n` +
+          `The **Fischmas** season is here! Elves, gingerbread folk and Santa need your help — and all festive fish live on their own island.\n\n` +
+          `🏝️ **Event island: ${WINTER_EVENT.island}** (free, already unlocked) — travel with \`!travel ${WINTER_EVENT.island}\` to catch every Fischmas fish.\n` +
+          `Weather: ${weather.emoji} **${weather.name}**${stormNote}\n\n` +
           `**Fischmas Quests**\n${lines.join('\n')}\n\n` +
           `Use \`!event <number>\` or \`!event <npc>\` to accept / hand in a quest.\n` +
           `\`!elf\` — elf quests • \`!gingerbread\` — Gingerbread Town quests • \`!advent\` — daily Advent Calendar gift\n` +
@@ -4923,6 +5091,89 @@ if (cmd === 'rodbook') {
         .setColor(0xE63946)
         .setDescription(`You open today's Fischmas door and find:\n\n${rewards.map(r => `• ${r}`).join('\n')}\n\nCome back tomorrow for another gift!`)
         .setThumbnail(IMG.Fischmas)]
+    });
+  }
+
+  // ─── Лавка Мерлина на Sunstone Island ───────────────────────────────────────
+  if (cmd === 'merlin' || cmd === 'merlinshop') {
+    if (user.currentIsland !== MERLIN_SHOP.island) {
+      return message.reply({
+        embeds: [new EmbedBuilder()
+          .setTitle('🧙 Merlin\'s Shop')
+          .setColor(0x9B59B6)
+          .setDescription(`Merlin lives at the top of **${MERLIN_SHOP.island}**. Travel there with \`!travel ${MERLIN_SHOP.island}\` to visit his shop.`)
+          .setThumbnail(MERLIN_SHOP.npcImage)]
+      });
+    }
+
+    const sub = (args[0] || '').toLowerCase();
+    if (['buy', 'luck', 'relic', 'relics', 'potion', 'luckpotion', 'luckypotion', 'enchantrelic'].includes(sub)) {
+      const isBuyWord = sub === 'buy';
+      const keyArg = isBuyWord ? args[1] : args[0];
+      const countArg = isBuyWord ? args[2] : args[1];
+      const ware = getMerlinWare(keyArg);
+      if (!ware) {
+        return message.reply('Usage: `!merlin buy <luck|relic> [count]` — e.g. `!merlin buy relic 2`');
+      }
+      const count = Math.max(1, Math.min(100, parseInt(countArg, 10) || 1));
+      const res = buyFromMerlin(user, ware, count);
+      if (!res.ok) {
+        return message.reply(`❌ Not enough money! **${count}× ${ware.emoji} ${ware.name}** costs **$${res.price}**, you have **$${user.money}**.`);
+      }
+      return message.reply({
+        embeds: [new EmbedBuilder()
+          .setTitle('🧙 Merlin\'s Shop — Purchase Complete')
+          .setColor(0x00FF00)
+          .setDescription(
+            `*"I was trying to recreate a Cosmic Relic... but for you, a fair trade."*\n\n` +
+            `Bought **${count}× ${ware.emoji} ${ware.name}** for **$${res.price}**.\n` +
+            `New balance: **$${user.money}**\n\n` +
+            (ware.key === 'relic'
+              ? 'Use `!enchant <rod>` or `!reenchant <rod>` to spend your relics.'
+              : 'Use `!useitem luckpotion [count]` to drink a potion.')
+          )
+          .setThumbnail(MERLIN_SHOP.npcImage)]
+      });
+    }
+
+    const lines = MERLIN_SHOP.wares.map(w => {
+      const bundles = w.bundles.map(b => `×${b.count} — $${b.price.toLocaleString('en-US')}`).join(' • ');
+      return `${w.emoji} **${w.name}** — *${w.desc}*\n${bundles}`;
+    }).join('\n\n');
+    const options = [];
+    for (const w of MERLIN_SHOP.wares) {
+      for (const b of w.bundles) {
+        options.push({
+          label: `${w.name} ×${b.count} — $${b.price.toLocaleString('en-US')}`,
+          description: w.desc,
+          value: `${w.key}:${b.count}`,
+        });
+      }
+    }
+    return message.reply({
+      embeds: [new EmbedBuilder()
+        .setTitle('🧙 Merlin\'s Shop — Sunstone Island')
+        .setColor(0x9B59B6)
+        .setDescription(
+          `*"I can grant you relics of power... and a little luck for the road."*\n\n${lines}\n\n` +
+          `Select a bundle below to buy it, or use \`!merlin buy <luck|relic> [count]\`.\n` +
+          `Balance: **$${user.money}**`
+        )
+        .setThumbnail(MERLIN_SHOP.npcImage)],
+      components: [new ActionRowBuilder().addComponents(
+        new StringSelectMenuBuilder()
+          .setCustomId(`merlinbuy:${message.author.id}`)
+          .setPlaceholder('Buy from Merlin')
+          .addOptions(options)
+      )],
+    });
+  }
+
+  if (cmd === 'changelog' || cmd === 'changelogs' || cmd === 'updates') {
+    const total = getChangelogTotalPages();
+    return message.reply({
+      embeds: [changelogEmbed(1)],
+      components: [changelogButtons(message.author.id, 1, total)],
     });
   }
 
@@ -5092,7 +5343,15 @@ if (cmd === 'fishbook') {
           .setColor(0x00FF00)
           .setImage(ISLAND_IMAGES[target] || null);
 
-        if (iq && iq.length) {
+        if (target === WINTER_EVENT.island) {
+          embed.setDescription(
+            `You have arrived at **${target}** — the heart of the Fischmas celebration!\n\n` +
+            `🎣 Every **Fischmas event fish** lives in these waters — cast with \`!cast\`.\n` +
+            `🎄 The elves, gingerbread folk and Santa have quests for you — use \`!event\`.\n` +
+            `✨ Festive mutations can appear on any catch — see \`!event mutations\`.`
+          );
+          embed.setThumbnail(IMG.Fischmas);
+        } else if (iq && iq.length) {
           embed.setDescription(
             `You have arrived at **${target}**.\n\n` +
             `**Quest available:** Talk to **${iq[0].npc}**\n` +
@@ -5386,6 +5645,32 @@ client.on('interactionCreate', async (interaction) => {
     return interaction.update({ content: `Use \`!${cmd}\` in chat.`, embeds: [], components: [] });
   }
 
+  if (action === 'merlinbuy') {
+    const user = getUser(userId);
+    if (user.currentIsland !== MERLIN_SHOP.island) {
+      return interaction.reply({ content: `🧙 Merlin is on ${MERLIN_SHOP.island}. Travel there with \`!travel ${MERLIN_SHOP.island}\`.`, flags: 64 });
+    }
+    const [key, countStr] = String(interaction.values[0] || '').split(':');
+    const ware = getMerlinWare(key);
+    if (!ware) return interaction.reply({ content: '❌ Unknown item.', flags: 64 });
+    const count = Math.max(1, Math.min(100, parseInt(countStr, 10) || 1));
+    const res = buyFromMerlin(user, ware, count);
+    if (!res.ok) {
+      return interaction.reply({ content: `❌ Not enough money! **${count}× ${ware.name}** costs **$${res.price}**, you have **$${user.money}**.`, flags: 64 });
+    }
+    return interaction.update({
+      embeds: [new EmbedBuilder()
+        .setTitle('🧙 Merlin\'s Shop — Purchase Complete')
+        .setColor(0x00FF00)
+        .setDescription(
+          `Bought **${count}× ${ware.emoji} ${ware.name}** for **$${res.price}**.\n` +
+          `New balance: **$${user.money}**`
+        )
+        .setThumbnail(MERLIN_SHOP.npcImage)],
+      components: [],
+    });
+  }
+
   if (action === 'sell') {
     const idx = parseInt(interaction.values[0], 10);
     const user = getUser(userId);
@@ -5524,7 +5809,15 @@ client.on('interactionCreate', async (interaction) => {
           .setColor(0x00FF00)
           .setImage(ISLAND_IMAGES[target] || null);
 
-        if (iq && iq.length) {
+        if (target === WINTER_EVENT.island) {
+          embed.setDescription(
+            `You have arrived at **${target}** — the heart of the Fischmas celebration!\n\n` +
+            `🎣 Every **Fischmas event fish** lives in these waters — cast with \`!cast\`.\n` +
+            `🎄 The elves, gingerbread folk and Santa have quests for you — use \`!event\`.\n` +
+            `✨ Festive mutations can appear on any catch — see \`!event mutations\`.`
+          );
+          embed.setThumbnail(IMG.Fischmas);
+        } else if (iq && iq.length) {
           embed.setDescription(
             `You have arrived at **${target}**.\n\n` +
             `**Quest available:** Talk to **${iq[0].npc}**\n` +
