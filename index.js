@@ -177,6 +177,19 @@ function getUser(userId) {
   if (!u.contracts || typeof u.contracts !== 'object') u.contracts = { dateKey: '', list: [], claimedDateKey: '' };
   if (typeof u.tipsEnabled !== 'boolean') u.tipsEnabled = true;
 
+  // Compact stored fish to reduce data.json size (image/island/xp can be derived from FISH)
+  if (Array.isArray(u.inventory)) {
+    for (const f of u.inventory) {
+      if (!f || typeof f !== 'object') continue;
+      if ('image' in f) delete f.image;
+      if ('island' in f) delete f.island;
+      if ('xp' in f) delete f.xp;
+      if ('enchanted' in f && !f.enchanted) delete f.enchanted;
+      if (f.mutation == null) delete f.mutation;
+      if (f.mutationMult === 1) delete f.mutationMult;
+    }
+  }
+
   return u;
 }
 
@@ -3126,12 +3139,8 @@ function makeFish(rodName, effect, island, user) {
     rarity: base.rarity,
     weight: w,
     price: Math.max(1, Math.round(price * (effect.moneyMult || 1))),
-    xp: Math.round(base.xp * (rod.xpMult || 1) * (effect.xpMult || 1) * mult),
-    image: base.image,
-    mutation: mutationNames,
-    mutationMult: mult,
-    enchanted: false,
-    island: base.island,
+    mutation: mutationNames || undefined,
+    mutationMult: mult !== 1 ? mult : undefined,
   };
 
   const dupChance = rodBuff.duplicateChance || 0;
@@ -3261,7 +3270,8 @@ function caughtEmbed(fish, user) {
     )
     .setFooter({ text: 'Added to your inventory' });
 
-  if (fish.image) embed.setThumbnail(fish.image);
+  const thumb = fish.image || (FISH.find(x => x.name === fish.name) || {}).image;
+  if (thumb) embed.setThumbnail(thumb);
   return embed;
 }
 
@@ -4536,12 +4546,6 @@ if (message.author.id === ADMIN_ID) {
       rarity: base.rarity,
       weight: rollWeight(base, 1),
       price: base.price,
-      xp: base.xp,
-      image: base.image,
-      mutation: null,
-      mutationMult: 1,
-      enchanted: false,
-      island: base.island,
     };
 
     target.inventory.push(fish);
@@ -5963,12 +5967,8 @@ if (cmd === 'rodbook') {
           rarity: ev.rarity,
           weight: +((ev.weight[0] + Math.random() * (ev.weight[1] - ev.weight[0]))).toFixed(2),
           price: Math.round(ev.price * (m ? m.mult : 1)),
-          xp: Math.round(ev.xp * (m ? m.mult : 1)),
-          image: ev.image,
-          mutation: m ? m.name : null,
-          mutationMult: m ? m.mult : 1,
-          enchanted: false,
-          island: ev.island,
+          mutation: m ? m.name : undefined,
+          mutationMult: m ? m.mult : undefined,
         };
         user.inventory.push(fish);
         if (!user.fishbook) user.fishbook = {};
