@@ -1,0 +1,53 @@
+Privacy Policy — fischscord
+
+Last updated: 2026-31-12
+
+This Privacy Policy explains what data fischscord ("the Bot") stores and how it is used.
+
+Data We Collect / Store
+
+The Bot may store:
+
+- Discord user IDs (to save game progress)
+- Discord server (guild) IDs and channel IDs (for server settings, reminders/notifications, private channel features)
+- In-game data (e.g., balance, inventory, rods, quests, stats, settings, cooldowns)
+- Basic command interaction data needed for bot functionality
+
+The Bot does not intentionally collect passwords, email addresses, or payment information.
+
+How We Use Data
+
+Data is used to:
+
+- provide bot features and save progress
+- remember server settings and channel configuration
+- operate gameplay systems (fishing, events, reminders, leaderboards)
+- troubleshoot bugs and improve stability
+
+Data Storage
+
+Game/configuration data may be stored in hosted storage (e.g., server storage and/or cloud object storage such as Backblaze B2) used by the bot operator.
+
+Data Sharing
+
+Data is not sold. Data may be processed by infrastructure providers required to run the Bot (Discord and hosting/storage providers).
+
+Data Retention
+
+Data is kept while needed for bot functionality. Some data may remain in backups/logs for a limited period.
+
+Data Removal
+
+You may request deletion of your stored bot data by contacting the bot owner through the official support server / Discord contact listed on the bot profile. Include your Discord user ID.
+
+Children / Discord Rules
+
+Use of the Bot is subject to Discord’s own age and platform requirements.
+
+Changes
+
+This policy may be updated. The "Last updated" date will be changed when updates are made.
+
+Contact
+
+For privacy questions or deletion requests, contact the bot owner via the official support server / Discord contact listed on the bot profile.
